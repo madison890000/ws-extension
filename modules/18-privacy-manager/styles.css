@@ -1,0 +1,372 @@
+/**
+ * Privacy Manager Styles
+ * 隐私管理器样式文件
+ */
+
+/* Import base styles if needed */
+@import url('../17-extension-options/styles.css');
+
+/* Privacy Manager specific styles */
+.privacy-manager-container {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Custom blur effects */
+.privacy-blur-light {
+    filter: blur(2px) !important;
+    transition: filter 0.3s ease !important;
+}
+
+.privacy-blur-medium {
+    filter: blur(4px) !important;
+    transition: filter 0.3s ease !important;
+}
+
+.privacy-blur-heavy {
+    filter: blur(8px) !important;
+    transition: filter 0.3s ease !important;
+}
+
+.privacy-blur-light:hover,
+.privacy-blur-medium:hover,
+.privacy-blur-heavy:hover {
+    filter: blur(0px) !important;
+}
+
+/* Stealth mode indicators */
+.privacy-stealth-active {
+    position: relative;
+}
+
+.privacy-stealth-active::after {
+    content: "🛡️";
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    font-size: 12px;
+    background: #00a884;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+/* Privacy quick toggle */
+.privacy-quick-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #00a884;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 168, 132, 0.3);
+    z-index: 999998;
+    transition: all 0.3s ease;
+}
+
+.privacy-quick-toggle:hover {
+    background: #008f72;
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 168, 132, 0.4);
+}
+
+.privacy-quick-toggle.active {
+    background: #f44336;
+}
+
+.privacy-quick-toggle.active:hover {
+    background: #d32f2f;
+}
+
+/* Privacy status bar */
+.privacy-status-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, #00a884, #008f72);
+    color: white;
+    padding: 8px 16px;
+    font-size: 12px;
+    text-align: center;
+    z-index: 999999;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+}
+
+.privacy-status-bar.show {
+    transform: translateY(0);
+}
+
+.privacy-status-bar .status-text {
+    font-weight: 500;
+}
+
+.privacy-status-bar .status-count {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 8px;
+}
+
+/* Privacy overlay for screenshots */
+.privacy-screenshot-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    z-index: 1000000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.privacy-screenshot-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Privacy watermark */
+.privacy-watermark {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    font-size: 10px;
+    color: rgba(0, 0, 0, 0.3);
+    font-family: monospace;
+    z-index: 999997;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Custom scrollbar for privacy modal */
+.privacy-tab-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.privacy-tab-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.privacy-tab-content::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.privacy-tab-content::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+
+/* Privacy badge for contacts */
+.privacy-contact-badge {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #00a884;
+    border-radius: 50%;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+.privacy-contact-badge.offline {
+    background: #ccc;
+}
+
+.privacy-contact-badge.away {
+    background: #ff9800;
+}
+
+/* Privacy animation keyframes */
+@keyframes privacyPulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes privacyShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+}
+
+@keyframes privacyFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes privacySlideIn {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+
+/* Privacy utility classes */
+.privacy-hidden {
+    display: none !important;
+}
+
+.privacy-invisible {
+    visibility: hidden !important;
+}
+
+.privacy-blur {
+    filter: blur(4px) !important;
+}
+
+.privacy-grayscale {
+    filter: grayscale(100%) !important;
+}
+
+.privacy-opacity-50 {
+    opacity: 0.5 !important;
+}
+
+.privacy-pointer-events-none {
+    pointer-events: none !important;
+}
+
+.privacy-user-select-none {
+    user-select: none !important;
+}
+
+/* Privacy responsive utilities */
+@media (max-width: 768px) {
+    .privacy-quick-toggle {
+        bottom: 15px;
+        right: 15px;
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+    }
+    
+    .privacy-status-bar {
+        font-size: 11px;
+        padding: 6px 12px;
+    }
+    
+    .privacy-watermark {
+        font-size: 8px;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .privacy-modal-content {
+        border: 2px solid #000;
+    }
+    
+    .privacy-btn {
+        border: 2px solid currentColor;
+    }
+    
+    .privacy-switch .privacy-slider {
+        border: 2px solid #000;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .privacy-modal,
+    .privacy-notification,
+    .privacy-quick-toggle,
+    .privacy-status-bar,
+    .privacy-blur-light,
+    .privacy-blur-medium,
+    .privacy-blur-heavy {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Print styles */
+@media print {
+    .privacy-modal,
+    .privacy-notification,
+    .privacy-quick-toggle,
+    .privacy-status-bar,
+    .privacy-watermark {
+        display: none !important;
+    }
+    
+    .privacy-blur-light,
+    .privacy-blur-medium,
+    .privacy-blur-heavy {
+        filter: none !important;
+    }
+}
+
+/* Focus styles for accessibility */
+.privacy-btn:focus,
+.privacy-tab:focus,
+.privacy-switch input:focus + .privacy-slider {
+    outline: 2px solid #00a884;
+    outline-offset: 2px;
+}
+
+/* Loading states */
+.privacy-loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.privacy-loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    animation: privacyLoading 1.5s infinite;
+}
+
+@keyframes privacyLoading {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* Error states */
+.privacy-error {
+    color: #f44336;
+    background-color: #ffebee;
+    border: 1px solid #ffcdd2;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+/* Success states */
+.privacy-success {
+    color: #4caf50;
+    background-color: #e8f5e8;
+    border: 1px solid #c8e6c9;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+/* Warning states */
+.privacy-warning {
+    color: #ff9800;
+    background-color: #fff3e0;
+    border: 1px solid #ffcc02;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 12px;
+}

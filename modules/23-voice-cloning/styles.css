@@ -1,0 +1,49 @@
+/**
+ * Voice Cloning Module - Styles
+ */
+
+.voice-item {
+    transition: background-color 0.2s;
+}
+
+.voice-item:hover {
+    background-color: #f8f9fa;
+}
+
+.voice-samples-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.voice-sample {
+    position: relative;
+    padding: 10px;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    background: #f8f9fa;
+}
+
+.voice-sample-remove {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    cursor: pointer;
+    color: #dc3545;
+}
+
+.recording-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #dc3545;
+    border-radius: 50%;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiliconFlow API 测试工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #667eea;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box.success {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .result-box.error {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .result-content {
+            color: #666;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.success {
+            background: #28a745;
+        }
+
+        .status-indicator.error {
+            background: #dc3545;
+        }
+
+        .status-indicator.pending {
+            background: #ffc107;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #0c5460;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 12px;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 SiliconFlow API 测试工具</h1>
+            <p>快速测试你的 AI API 配置</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                💡 <strong>提示：</strong>此页面用于测试 SiliconFlow API。输入你的 API Key 后，可以直接与 AI 对话。
+            </div>
+
+            <!-- API 配置 -->
+            <div class="section">
+                <div class="section-title">API 配置</div>
+                
+                <div class="input-group">
+                    <label for="apiKey">API Key *</label>
+                    <input type="password" id="apiKey" placeholder="sk-..." value="sk-aebqdtaxlkttibqvvxdxzumlciqnjwgkgouohdderqzwqhnj">
+                </div>
+
+                <div class="input-group">
+                    <label for="model">选择模型</label>
+                    <select id="model">
+                        <option value="Qwen/Qwen2.5-7B-Instruct">Qwen2.5-7B (推荐)</option>
+                        <option value="Qwen/Qwen2.5-14B-Instruct">Qwen2.5-14B</option>
+                        <option value="Qwen/Qwen2.5-32B-Instruct">Qwen2.5-32B</option>
+                        <option value="Qwen/QwQ-32B">QwQ-32B (推理)</option>
+                        <option value="deepseek-ai/DeepSeek-V3">DeepSeek-V3</option>
+                        <option value="meta-llama/Llama-3.3-70B-Instruct">Llama-3.3-70B</option>
+                        <option value="THUDM/glm-4-9b-chat">GLM-4-9B</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 对话测试 -->
+            <div class="section">
+                <div class="section-title">对话测试</div>
+                
+                <div class="input-group">
+                    <label for="systemPrompt">系统提示词（可选）</label>
+                    <textarea id="systemPrompt" placeholder="例如：你是一个专业的客服助手...">你是一个友好、专业的AI助手。请用简洁、清晰的语言回答用户的问题。</textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="userMessage">你的消息 *</label>
+                    <textarea id="userMessage" placeholder="输入你想问的问题...">你好，请介绍一下你自己</textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="sendMessage()">
+                        <span id="sendIcon">🚀</span>
+                        <span id="sendText">发送消息</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearResult()">清除结果</button>
+                </div>
+
+                <div id="result" class="result-box"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            SiliconFlow API 测试工具 | WhatsApp AI Assistant Module
+        </div>
+    </div>
+
+    <script src="siliconflow-api.js"></script>
+    <script>
+        // 加载保存的配置
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedApiKey = localStorage.getItem('siliconflow_api_key');
+            const savedModel = localStorage.getItem('siliconflow_model');
+            
+            if (savedApiKey) {
+                document.getElementById('apiKey').value = savedApiKey;
+            }
+            if (savedModel) {
+                document.getElementById('model').value = savedModel;
+            }
+        });
+
+        async function sendMessage() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const model = document.getElementById('model').value;
+            const systemPrompt = document.getElementById('systemPrompt').value.trim();
+            const userMessage = document.getElementById('userMessage').value.trim();
+            const resultBox = document.getElementById('result');
+            const sendBtn = document.querySelector('.btn-primary');
+            const sendIcon = document.getElementById('sendIcon');
+            const sendText = document.getElementById('sendText');
+
+            // 验证输入
+            if (!apiKey) {
+                showResult('error', '错误', '请输入 API Key');
+                return;
+            }
+
+            if (!userMessage) {
+                showResult('error', '错误', '请输入消息');
+                return;
+            }
+
+            // 保存配置
+            localStorage.setItem('siliconflow_api_key', apiKey);
+            localStorage.setItem('siliconflow_model', model);
+
+            // 显示加载状态
+            sendBtn.disabled = true;
+            sendIcon.innerHTML = '<span class="spinner"></span>';
+            sendText.textContent = '发送中...';
+            resultBox.className = 'result-box show';
+            resultBox.innerHTML = '<div class="result-title"><span class="status-indicator pending"></span>正在请求 AI...</div>';
+
+            const startTime = Date.now();
+
+            try {
+                // 设置 API Key
+                if (typeof SiliconFlowAPI !== 'undefined') {
+                    SiliconFlowAPI.setApiKey(apiKey);
+                } else {
+                    throw new Error('SiliconFlowAPI 未加载，请确保 siliconflow-api.js 文件存在');
+                }
+
+                // 调用 API
+                let response;
+                if (systemPrompt) {
+                    response = await SiliconFlowAPI.askWithSystem(systemPrompt, userMessage, { model });
+                } else {
+                    response = await SiliconFlowAPI.ask(userMessage, { model });
+                }
+
+                const duration = Date.now() - startTime;
+
+                // 显示成功结果
+                showResult('success', `✅ 成功 (${duration}ms)`, response);
+
+            } catch (error) {
+                console.error('API 调用失败:', error);
+                showResult('error', '❌ 失败', error.message);
+            } finally {
+                // 恢复按钮状态
+                sendBtn.disabled = false;
+                sendIcon.textContent = '🚀';
+                sendText.textContent = '发送消息';
+            }
+        }
+
+        function showResult(type, title, content) {
+            const resultBox = document.getElementById('result');
+            resultBox.className = `result-box show ${type}`;
+            resultBox.innerHTML = `
+                <div class="result-title">
+                    <span class="status-indicator ${type}"></span>${title}
+                </div>
+                <div class="result-content">${content}</div>
+            `;
+        }
+
+        function clearResult() {
+            const resultBox = document.getElementById('result');
+            resultBox.className = 'result-box';
+            resultBox.innerHTML = '';
+        }
+
+        // 支持回车发送
+        document.getElementById('userMessage').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
+

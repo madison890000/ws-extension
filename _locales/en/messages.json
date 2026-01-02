@@ -1,0 +1,34 @@
+{
+  "name": {
+    "message": "WhatsHelp+ for WhatsApp™ Web"
+  },
+  "appDesc": {
+    "message": "Have complete control over your WhatsApp™ Web, with several tools to increase your productivity and privacy."
+  },
+  "language_id": {
+    "message": "en"
+  },
+  "share_site": {
+    "message": "Share website on WhatsApp Web"
+  },
+  "share_text": {
+    "message": "Share text on WhatsApp Web"
+  },
+  "share_link": {
+    "message": "Share link on WhatsApp Web"
+  },
+  "share_image": {
+    "message": "Share image on WhatsApp Web"
+  },
+  "share_sticker": {
+    "message": "Share image as a sticker on WhatsApp Web"
+  },
+  "temaclaro": {
+    "message": "Light theme"
+  },
+  "temaescuro": {
+    "message": "Dark theme"
+  }
+}
+
+

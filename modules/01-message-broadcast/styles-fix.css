@@ -1,0 +1,359 @@
+/**
+ * 01-message-broadcast - 样式修复补丁
+ * 修复AI Assistant模块污染全局样式导致的问题
+ */
+
+/* ============================================
+   核心问题修复：隔离AI Assistant模块的样式污染
+   ============================================ */
+
+/* 
+ * 问题根源：
+ * modules/21-ai-assistant/styles.css 重写了大量全局class：
+ * 
+ * 1. WhatsApp原生class: .x1c4vz4f, .x1hx0egp, .x123j3cw
+ * 2. Bootstrap通用class: .card, .media, .badge, .text-*, .form-control, 
+ *    .btn-*, .custom-*, .nav-tabs-custom 等
+ * 
+ * 这导致整个页面的样式异常，包括Alertify对话框。
+ * 
+ * 解决方案：
+ * 在Alertify对话框内阻止AI Assistant样式的影响，
+ * 恢复Bootstrap和WhatsApp的默认样式。
+ */
+
+/* ============================================
+   方法1: 恢复WhatsApp原生class
+   ============================================ */
+
+/* 排除 img 元素，避免影响图片样式 */
+.alertify .x1c4vz4f:not(img),
+#msgBroadcastDialog .x1c4vz4f:not(img) {
+    all: revert !important;
+}
+
+/* 确保 img 元素保持原有样式 */
+.alertify img.x1c4vz4f,
+#msgBroadcastDialog img.x1c4vz4f {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    cursor: default !important;
+    display: inline !important;
+}
+
+.alertify .x1hx0egp,
+#msgBroadcastDialog .x1hx0egp {
+    all: revert !important;
+}
+
+.alertify .x123j3cw,
+#msgBroadcastDialog .x123j3cw {
+    all: revert !important;
+}
+
+/* ============================================
+   方法2: 恢复Bootstrap通用class
+   ============================================ */
+
+/* 恢复card样式（被AI Assistant全局重写了） */
+.alertify .card {
+    border-radius: 0.25rem !important;
+    box-shadow: none !important;
+}
+
+/* 恢复badge样式 */
+.alertify .badge {
+    padding: 0.25em 0.4em !important;
+    font-size: 75% !important;
+    border-radius: 0.25rem !important;
+}
+
+/* 恢复text样式 */
+.alertify .text-muted {
+    color: #6c757d !important;
+}
+
+.alertify .text-success {
+    color: #28a745 !important;
+}
+
+.alertify .text-danger {
+    color: #dc3545 !important;
+}
+
+.alertify .text-primary {
+    color: #007bff !important;
+}
+
+/* 恢复form-control样式 */
+.alertify .form-control:focus {
+    border-color: #80bdff !important;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25) !important;
+}
+
+.alertify .form-control:disabled,
+.alertify .form-control[readonly] {
+    background-color: #e9ecef !important;
+    opacity: 1 !important;
+}
+
+/* 恢复custom-control样式 */
+.alertify .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #007bff !important;
+    border-color: #007bff !important;
+}
+
+.alertify .custom-switch .custom-control-label::before {
+    left: -2.25rem !important;
+    width: 1.75rem !important;
+    border-radius: 0.5rem !important;
+    background-color: #dee2e6 !important;
+}
+
+.alertify .custom-switch .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #007bff !important;
+}
+
+/* 恢复btn样式 */
+.alertify .btn-block {
+    width: 100% !important;
+    display: block !important;
+}
+
+.alertify .btn-close {
+    position: static !important;
+    opacity: 1 !important;
+}
+
+.alertify .btn-group .btn {
+    margin-right: 0 !important;
+}
+
+/* 恢复media样式 */
+.alertify .media {
+    display: flex !important;
+    align-items: flex-start !important;
+}
+
+/* 恢复nav-tabs样式 */
+.alertify .nav-tabs-custom .nav-link {
+    border: 1px solid transparent !important;
+    border-top-left-radius: 0.25rem !important;
+    border-top-right-radius: 0.25rem !important;
+}
+
+.alertify .nav-tabs-custom .nav-link.active {
+    color: #495057 !important;
+    background-color: #fff !important;
+    border-color: #dee2e6 #dee2e6 #fff !important;
+}
+
+/* ============================================
+   Alertify对话框样式优化
+   ============================================ */
+
+/* 确保对话框有足够的宽度 */
+.alertify .ajs-dialog {
+    max-width: 90vw !important;
+    width: 85vw !important;
+}
+
+/* 修复resizable模式下的内容区域 */
+.alertify.ajs-resizable .ajs-body .ajs-content {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    overflow: visible !important;
+    padding: 1rem !important;
+}
+
+/* 确保对话框body有足够的空间 */
+.alertify.ajs-resizable .ajs-body {
+    min-height: auto !important;
+    height: auto !important;
+    display: block !important;
+}
+
+/* 移除主容器的高度限制 */
+#msgBroadcastDialog.msg-broadcast-container {
+    max-height: none !important;
+    overflow-y: visible !important;
+    overflow-x: hidden !important;
+}
+
+/* ============================================
+   Selectize下拉框z-index修复
+   ============================================ */
+
+/* 提升下拉框的z-index，确保在最顶层 */
+.msg-broadcast-container .selectize-dropdown {
+    z-index: 99999 !important;
+    position: fixed !important;
+}
+
+.msg-broadcast-container .selectize-control {
+    z-index: 10001 !important;
+}
+
+/* 确保下拉框不被父容器裁剪 */
+.msg-broadcast-container .recipient-select-panel,
+.msg-broadcast-container #recipientSelectContainer {
+    overflow: visible !important;
+    position: relative !important;
+    z-index: 1000 !important;
+}
+
+/* ============================================
+   Dropzone文件上传区域修复
+   ============================================ */
+
+/* 确保dropzone内容完全显示 */
+.msg-broadcast-container .dropzone {
+    overflow: visible !important;
+    min-height: 120px !important;
+}
+
+.msg-broadcast-container .dropzone .dz-preview {
+    position: relative !important;
+    z-index: 10 !important;
+}
+
+.msg-broadcast-container .dropzone .dz-image {
+    width: 100px !important;
+    height: 100px !important;
+}
+
+/* ============================================
+   确保所有容器不会裁剪内容
+   ============================================ */
+
+.msg-broadcast-container .card,
+.msg-broadcast-container .card-body,
+.msg-broadcast-container .tab-content,
+.msg-broadcast-container .tab-pane,
+.msg-broadcast-container .form-group,
+.msg-broadcast-container .recipient-section {
+    overflow: visible !important;
+}
+
+/* ============================================
+   修复对话框头部和底部
+   ============================================ */
+
+.alertify.ajs-resizable .ajs-header,
+.alertify.ajs-maximized .ajs-header {
+    position: static !important;
+    margin: 0 !important;
+}
+
+/* 确保底部按钮区域可见 */
+.alertify.ajs-resizable .ajs-footer,
+.alertify.ajs-maximized .ajs-footer {
+    position: static !important;
+    margin: 0 !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 1rem !important;
+    background-color: #f8f9fa !important;
+    border-top: 1px solid #dee2e6 !important;
+}
+
+/* 确保底部按钮可见且样式正确 */
+.alertify .ajs-footer .ajs-buttons button {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 0.5rem 1rem !important;
+    margin: 0 0.25rem !important;
+    font-size: 1rem !important;
+    border: none !important;
+    border-radius: 0.25rem !important;
+    cursor: pointer !important;
+}
+
+/* OK按钮（发送按钮）样式 */
+.alertify .ajs-footer .ajs-buttons button.ajs-ok {
+    background-color: #007bff !important;
+    color: #fff !important;
+}
+
+.alertify .ajs-footer .ajs-buttons button.ajs-ok:hover {
+    background-color: #0056b3 !important;
+}
+
+/* Cancel按钮样式 */
+.alertify .ajs-footer .ajs-buttons button.ajs-cancel {
+    background-color: #6c757d !important;
+    color: #fff !important;
+}
+
+.alertify .ajs-footer .ajs-buttons button.ajs-cancel:hover {
+    background-color: #5a6268 !important;
+}
+
+/* ============================================
+   滚动条优化
+   ============================================ */
+
+/* 确保对话框不超过视口高度，底部按钮始终可见 */
+.alertify .ajs-dialog {
+    max-height: 90vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.alertify.ajs-resizable .ajs-dialog {
+    padding: 24px !important;
+}
+
+.alertify .ajs-body {
+    overflow-y: auto !important;
+    max-height: calc(90vh - 200px) !important;
+    flex: 1 1 auto !important;
+}
+
+.alertify .ajs-body .ajs-content {
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+}
+
+/* 固定底部按钮区域 */
+.alertify .ajs-footer {
+    flex: 0 0 auto !important;
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 1000 !important;
+}
+
+/* ============================================
+   响应式支持
+   ============================================ */
+
+@media (max-width: 1200px) {
+    .alertify .ajs-dialog {
+        max-width: 90vw !important;
+        width: 90vw !important;
+    }
+}
+
+@media (max-width: 992px) {
+    .alertify .ajs-dialog {
+        max-width: 95vw !important;
+        width: 95vw !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .alertify .ajs-dialog {
+        max-width: 98vw !important;
+        width: 98vw !important;
+    }
+    
+    .msg-broadcast-container .selectize-dropdown {
+        max-height: 50vh !important;
+    }
+}

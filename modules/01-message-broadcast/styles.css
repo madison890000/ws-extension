@@ -1,0 +1,1972 @@
+/**
+ * 01-message-broadcast - 消息群发模块样式
+ * 参考 WA Sender 设计风格
+ */
+
+/* ========================================
+   SweetAlert2 弹窗层级修复
+   确保弹窗显示在模态框之上
+   ======================================== */
+.swal2-container {
+    z-index: 9999999 !important;
+}
+
+.swal2-container.msg-broadcast-swal-container {
+    z-index: 99999999 !important;
+}
+
+.swal2-popup {
+    z-index: 99999999 !important;
+}
+
+/* ========================================
+   自定义输入弹窗样式
+   ======================================== */
+.msg-broadcast-input-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999999;
+    animation: msgBroadcastFadeIn 0.2s ease;
+}
+
+.msg-broadcast-input-modal {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    width: 360px;
+    max-width: 90%;
+    animation: msgBroadcastSlideUp 0.2s ease;
+}
+
+@keyframes msgBroadcastSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.msg-broadcast-input-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e9ecef;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+.msg-broadcast-input-modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+.msg-broadcast-input-modal-close:hover {
+    color: #333;
+}
+
+.msg-broadcast-input-modal-body {
+    padding: 20px;
+}
+
+.msg-broadcast-input-modal-body label {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.msg-broadcast-input-modal-body input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.msg-broadcast-input-modal-body input:focus {
+    outline: none;
+    border-color: #3051d3;
+    box-shadow: 0 0 0 3px rgba(48, 81, 211, 0.1);
+}
+
+.msg-broadcast-input-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.msg-broadcast-input-modal-btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.msg-broadcast-input-modal-btn.cancel {
+    background: #f5f5f5;
+    color: #666;
+}
+
+.msg-broadcast-input-modal-btn.cancel:hover {
+    background: #e9ecef;
+}
+
+.msg-broadcast-input-modal-btn.confirm {
+    background: #25D366;
+    color: #fff;
+}
+
+.msg-broadcast-input-modal-btn.confirm:hover {
+    background: #1da851;
+}
+
+/* 保存弹窗中的附件信息 */
+.msg-broadcast-save-file-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 10px;
+    background: #f0f7ff;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #3051d3;
+}
+
+.msg-broadcast-save-file-info i {
+    font-size: 16px;
+}
+
+/* 保存弹窗中的联系人列表信息 */
+.msg-broadcast-save-list-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 10px;
+    background: #e8f5e9;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #2e7d32;
+}
+
+.msg-broadcast-save-list-info i {
+    font-size: 16px;
+}
+
+/* 已保存消息项中的附件图标 */
+.msg-broadcast-saved-item .mdi-attachment {
+    color: #3051d3;
+    font-size: 14px;
+    margin-left: auto;
+    margin-right: 4px;
+}
+
+/* ========================================
+   加载状态
+   ======================================== */
+.msg-broadcast-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    color: #54656f;
+    font-size: 13px;
+}
+
+.msg-broadcast-loading .mdi-loading {
+    font-size: 18px;
+    color: #3051d3;
+}
+
+@keyframes mdi-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.mdi-spin {
+    animation: mdi-spin 1s linear infinite;
+}
+
+/* ========================================
+   模态框遮罩层
+   ======================================== */
+.msg-broadcast-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
+    padding: 20px;
+    animation: msgBroadcastFadeIn 0.3s ease;
+}
+
+@keyframes msgBroadcastFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ========================================
+   模态框主体
+   ======================================== */
+.msg-broadcast-modal {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    width: 70%;
+    max-width: 900px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    animation: msgBroadcastSlideUp 0.3s ease;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@keyframes msgBroadcastSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   模态框标题栏
+   ======================================== */
+.msg-broadcast-modal-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: #f8f9fa;
+    border-radius: 8px 8px 0 0;
+}
+
+.msg-broadcast-modal-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.msg-broadcast-modal-title i {
+    color: #54656f;
+    font-size: 20px;
+}
+
+.msg-broadcast-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.msg-broadcast-header-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #54656f;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.msg-broadcast-header-btn:hover {
+    background: #e9ecef;
+    color: #333;
+}
+
+/* ========================================
+   模态框内容区 - WhatsApp 风格背景
+   ======================================== */
+.msg-broadcast-modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+    background: #efeae2;
+}
+
+.msg-broadcast-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ========================================
+   通用卡片样式
+   ======================================== */
+.msg-broadcast-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.msg-broadcast-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #54656f;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ========================================
+   开关组件样式
+   ======================================== */
+.toggle-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: #ccc;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.3s;
+    flex-shrink: 0;
+}
+
+.toggle-switch.active {
+    background: #25D366;
+}
+
+.toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.toggle-switch.active::after {
+    transform: translateX(20px);
+}
+
+/* 小号开关 */
+.toggle-switch-sm {
+    width: 36px;
+    height: 20px;
+}
+
+.toggle-switch-sm::after {
+    width: 16px;
+    height: 16px;
+}
+
+.toggle-switch-sm.active::after {
+    transform: translateX(16px);
+}
+
+/* ========================================
+   徽章样式
+   ======================================== */
+.badge-new {
+    background: #25D366;
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.badge-count {
+    background: #3051d3;
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.badge-offline {
+    background: #dc3545;
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+}
+
+.info-icon {
+    color: #54656f;
+    cursor: help;
+    font-size: 16px;
+}
+
+/* ========================================
+   定时发送区域
+   ======================================== */
+.msg-broadcast-schedule-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.msg-broadcast-schedule-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.msg-broadcast-schedule-toggle .toggle-label {
+    font-size: 14px;
+    color: #333;
+    font-weight: 500;
+}
+
+.msg-broadcast-schedule-datetime {
+    display: none;
+    flex: 1;
+    min-width: 180px;
+}
+
+.msg-broadcast-schedule-datetime.show {
+    display: block;
+}
+
+.msg-broadcast-schedule-datetime input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.msg-broadcast-schedule-datetime input:focus {
+    outline: none;
+    border-color: #3051d3;
+}
+
+.msg-broadcast-schedule-datetime input.error {
+    border-color: #dc3545;
+}
+
+/* ========================================
+   已保存消息区域
+   ======================================== */
+.msg-broadcast-saved-messages {
+    background: #acbdff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.msg-broadcast-saved-messages-header {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    color: #333;
+    transition: background 0.2s;
+}
+
+.msg-broadcast-saved-messages-header:hover {
+    background: rgba(0,0,0,0.05);
+}
+
+.msg-broadcast-saved-messages-header i {
+    transition: transform 0.3s;
+}
+
+.msg-broadcast-saved-messages-header.expanded i {
+    transform: rotate(180deg);
+}
+
+.msg-broadcast-saved-messages-content {
+    display: none;
+    padding: 10px 14px;
+    background: #dae3f5;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.msg-broadcast-saved-messages-content.show {
+    display: flex;
+}
+
+.msg-broadcast-saved-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #3051d3;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.msg-broadcast-saved-item:hover {
+    background: #e8ecff;
+    transform: translateY(-1px);
+}
+
+.msg-broadcast-saved-item .delete-btn {
+    color: #999;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.msg-broadcast-saved-item .delete-btn:hover {
+    color: #dc3545;
+}
+
+/* ========================================
+   消息输入区域
+   ======================================== */
+.msg-broadcast-message-section {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.msg-broadcast-save-btn {
+    background: #3051d3;
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.2s;
+}
+
+.msg-broadcast-save-btn:hover {
+    background: #2541b2;
+}
+
+.msg-broadcast-textarea-wrapper {
+    position: relative;
+}
+
+.msg-broadcast-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px 12px;
+    padding-bottom: 35px;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 14px;
+    resize: vertical;
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+.msg-broadcast-textarea:focus {
+    outline: none;
+    border-color: #3051d3;
+    box-shadow: 0 0 0 2px rgba(48, 81, 211, 0.1);
+}
+
+.msg-broadcast-emoji-btn {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #54656f;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.msg-broadcast-emoji-btn:hover {
+    background: #f0f0f0;
+}
+
+/* 变量插入区域 */
+.msg-broadcast-insert-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e9ecef;
+}
+
+.msg-broadcast-insert-label {
+    font-size: 12px;
+    color: #54656f;
+    font-weight: 500;
+}
+
+.msg-broadcast-insert-btn {
+    background: #3051d3;
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.msg-broadcast-insert-btn:hover {
+    background: #2541b2;
+    transform: translateY(-1px);
+}
+
+.msg-broadcast-insert-btn.orange {
+    background: linear-gradient(135deg, #ff9935 0%, #ff7b00 100%);
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 2px 6px rgba(255, 123, 0, 0.3);
+}
+
+.msg-broadcast-insert-btn.orange:hover {
+    background: linear-gradient(135deg, #ff7b00 0%, #e86a00 100%);
+    box-shadow: 0 4px 10px rgba(255, 123, 0, 0.4);
+    transform: translateY(-2px);
+}
+
+.msg-broadcast-insert-btn.orange i {
+    margin-right: 4px;
+}
+
+/* ========================================
+   选项开关区域
+   ======================================== */
+.msg-broadcast-options {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.msg-broadcast-option-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.msg-broadcast-option-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.msg-broadcast-option-item:first-child {
+    padding-top: 0;
+}
+
+.msg-broadcast-option-label {
+    font-size: 13px;
+    color: #333;
+    flex: 1;
+    line-height: 1.4;
+}
+
+.msg-broadcast-option-label .size-hint {
+    font-size: 11px;
+    color: #17a2b8;
+}
+
+/* ========================================
+   聊天机器人流程选择器
+   ======================================== */
+.msg-broadcast-funnel-section {
+    margin-left: 28px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding: 12px;
+    background: linear-gradient(135deg, #f0f7ff 0%, #fff 100%);
+    border-radius: 8px;
+    border: 1px solid #d0e3ff;
+}
+
+.msg-broadcast-funnel-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.msg-broadcast-funnel-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.msg-broadcast-funnel-label .mdi {
+    color: #3051d3;
+    font-size: 18px;
+}
+
+.msg-broadcast-funnel-section select.form-control {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 13px;
+    border: 1px solid #d0e3ff;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.msg-broadcast-funnel-section select.form-control:focus {
+    border-color: #3051d3;
+    box-shadow: 0 0 0 2px rgba(48, 81, 211, 0.1);
+    outline: none;
+}
+
+.msg-broadcast-funnel-refresh {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #d0e3ff;
+    border-radius: 6px;
+    background: #fff;
+    color: #3051d3;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.msg-broadcast-funnel-refresh:hover {
+    background: #3051d3;
+    color: #fff;
+    border-color: #3051d3;
+}
+
+.msg-broadcast-funnel-refresh .mdi {
+    font-size: 18px;
+}
+
+.msg-broadcast-funnel-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #d0e3ff;
+    font-size: 12px;
+    color: #666;
+}
+
+.msg-broadcast-funnel-info .funnel-node-count {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.msg-broadcast-funnel-info .funnel-node-count strong {
+    color: #3051d3;
+}
+
+.msg-broadcast-funnel-info .funnel-status {
+    color: #999;
+}
+
+.msg-broadcast-funnel-info .funnel-status.active {
+    color: #28a745;
+}
+
+/* ========================================
+   发送目标区域 - WA Sender 风格内嵌式
+   ======================================== */
+.msg-broadcast-sendto-section {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* 每个发送选项容器 */
+.msg-broadcast-sendto-option {
+    margin-bottom: 0;
+}
+
+/* 单选按钮行 */
+.msg-broadcast-radio-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.msg-broadcast-radio-row input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #3051d3;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.msg-broadcast-radio-row label {
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+
+/* 内嵌输入面板 - 默认隐藏 */
+.msg-broadcast-input-panel {
+    margin-left: 26px;
+    margin-bottom: 4px;
+    padding: 8px 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 1px solid #e9ecef;
+}
+
+/* 国家代码复选框行 */
+.msg-broadcast-country-code-row {
+    margin-bottom: 8px;
+}
+
+.msg-broadcast-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #3051d3;
+    cursor: pointer;
+}
+
+.msg-broadcast-checkbox-label input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: #3051d3;
+}
+
+/* 文件选择行 */
+.msg-broadcast-file-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.msg-broadcast-file-name {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    background: #fff;
+    color: #666;
+}
+
+.msg-broadcast-browse-btn {
+    padding: 8px 16px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.msg-broadcast-browse-btn:hover {
+    background: #f0f0f0;
+}
+
+/* 下载模板按钮 */
+.msg-broadcast-template-btn {
+    padding: 4px 10px;
+    background: #e8f5e9;
+    border: 1px solid #4caf50;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #2e7d32;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.msg-broadcast-template-btn:hover {
+    background: #c8e6c9;
+    border-color: #388e3c;
+}
+
+.msg-broadcast-template-btn i {
+    font-size: 14px;
+}
+
+.msg-broadcast-file-input-hidden {
+    display: none;
+}
+
+/* 排除区域样式 */
+.msg-broadcast-exclude-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+}
+
+.msg-broadcast-exclude-label {
+    font-size: 13px;
+    color: #54656f;
+    padding-top: 8px;
+    white-space: nowrap;
+}
+
+.msg-broadcast-exclude-section .selectize-control {
+    flex: 1;
+}
+
+/* 总数显示 */
+.msg-broadcast-total-count {
+    font-size: 12px;
+    color: #54656f;
+    margin-top: 8px;
+}
+
+.msg-broadcast-total-count span {
+    color: #3051d3;
+    font-weight: 500;
+}
+
+/* ========================================
+   已保存的联系人列表（展开/折叠样式）
+   ======================================== */
+.msg-broadcast-saved-contacts {
+    margin-bottom: 10px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.msg-broadcast-saved-contacts-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #e3f2fd;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-radius: 6px;
+}
+
+.msg-broadcast-saved-contacts-header:hover {
+    background: #bbdefb;
+}
+
+.msg-broadcast-saved-contacts-header i {
+    font-size: 18px;
+    transition: transform 0.2s;
+}
+
+.msg-broadcast-saved-contacts-header.expanded i {
+    transform: rotate(90deg);
+}
+
+.msg-broadcast-saved-contacts-header .badge-count {
+    background: #1976d2;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.msg-broadcast-saved-contacts-content {
+    display: none;
+    padding: 10px;
+    background: #f5f5f5;
+    border-radius: 0 0 6px 6px;
+}
+
+.msg-broadcast-saved-contacts-content.show {
+    display: block;
+}
+
+#msgBroadcastSavedContactsList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* 已保存联系人列表项 */
+.msg-broadcast-saved-contact-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.msg-broadcast-saved-contact-item:hover {
+    background: #e3f2fd;
+    border-color: #1976d2;
+}
+
+.msg-broadcast-saved-contact-item i.mdi-account-group-outline {
+    color: #1976d2;
+}
+
+.msg-broadcast-saved-contact-item .contact-count {
+    color: #666;
+    font-size: 11px;
+}
+
+.msg-broadcast-saved-contact-item .delete-btn {
+    color: #999;
+    cursor: pointer;
+    margin-left: 4px;
+}
+
+.msg-broadcast-saved-contact-item .delete-btn:hover {
+    color: #dc3545;
+}
+
+/* 空列表提示 */
+.msg-broadcast-empty-tip {
+    color: #999;
+    font-size: 12px;
+    padding: 8px;
+    text-align: center;
+}
+
+/* 保存列表按钮行 */
+.msg-broadcast-save-list-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.msg-broadcast-save-list-btn {
+    padding: 5px 10px;
+    background: #28a745;
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.msg-broadcast-save-list-btn:hover {
+    background: #218838;
+}
+
+.msg-broadcast-save-list-btn i {
+    font-size: 14px;
+}
+
+.msg-broadcast-clear-list-btn {
+    padding: 5px 10px;
+    background: #dc3545;
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.msg-broadcast-clear-list-btn:hover {
+    background: #c82333;
+}
+
+.msg-broadcast-clear-list-btn i {
+    font-size: 14px;
+}
+
+/* ========================================
+   发送间隔滑块区域
+   ======================================== */
+.msg-broadcast-delay-section {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.msg-broadcast-delay-slider-wrapper {
+    margin-top: 10px;
+    padding: 0 10px;
+}
+
+/* ionRangeSlider 样式覆盖 */
+.msg-broadcast-delay-section .irs {
+    font-family: inherit;
+}
+
+.msg-broadcast-delay-section .irs--flat .irs-bar {
+    background: #3051d3;
+}
+
+.msg-broadcast-delay-section .irs--flat .irs-handle {
+    background: #3051d3;
+}
+
+.msg-broadcast-delay-section .irs--flat .irs-handle > i:first-child {
+    background: #3051d3;
+}
+
+.msg-broadcast-delay-section .irs--flat .irs-from,
+.msg-broadcast-delay-section .irs--flat .irs-to,
+.msg-broadcast-delay-section .irs--flat .irs-single {
+    background: #3051d3;
+}
+
+.msg-broadcast-delay-section .irs--flat .irs-from::before,
+.msg-broadcast-delay-section .irs--flat .irs-to::before,
+.msg-broadcast-delay-section .irs--flat .irs-single::before {
+    border-top-color: #3051d3;
+}
+
+/* ========================================
+   模态框底部
+   ======================================== */
+.msg-broadcast-modal-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: #f8f9fa;
+    border-radius: 0 0 8px 8px;
+}
+
+.msg-broadcast-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.msg-broadcast-user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #54656f;
+}
+
+.msg-broadcast-user-info i {
+    font-size: 16px;
+}
+
+.msg-broadcast-user-info .user-details {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.msg-broadcast-user-info .user-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.msg-broadcast-user-info .user-phone {
+    font-size: 11px;
+    color: #54656f;
+}
+
+.msg-broadcast-support-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #25D366;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.msg-broadcast-support-link:hover {
+    color: #1da851;
+    text-decoration: underline;
+}
+
+.msg-broadcast-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.msg-broadcast-btn {
+    padding: 8px 20px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+.msg-broadcast-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.msg-broadcast-btn-primary {
+    background: #3051d3;
+    color: #fff;
+}
+
+.msg-broadcast-btn-primary:hover:not(:disabled) {
+    background: #2541b2;
+}
+
+.msg-broadcast-btn-secondary {
+    background: #fff;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.msg-broadcast-btn-secondary:hover:not(:disabled) {
+    background: #f8f9fa;
+}
+
+.msg-broadcast-btn-danger {
+    background: #dc3545;
+    color: #fff;
+}
+
+.msg-broadcast-btn-danger:hover:not(:disabled) {
+    background: #c82333;
+}
+
+.msg-broadcast-btn-success {
+    background: #28a745;
+    color: #fff;
+}
+
+.msg-broadcast-btn-success:hover:not(:disabled) {
+    background: #218838;
+}
+
+/* ========================================
+   进度显示区域
+   ======================================== */
+.msg-broadcast-progress-section {
+    display: none;
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+
+.msg-broadcast-progress-section.show {
+    display: block;
+}
+
+.msg-broadcast-progress-bar {
+    height: 24px;
+    background: #e9ecef;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.msg-broadcast-progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, #3051d3, #25D366);
+    border-radius: 12px;
+    transition: width 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 40px;
+}
+
+.msg-broadcast-progress-status {
+    font-size: 16px;
+    font-weight: 500;
+    color: #3051d3;
+    margin-bottom: 12px;
+}
+
+.msg-broadcast-progress-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 20px;
+}
+
+.msg-broadcast-progress-stat {
+    text-align: center;
+}
+
+.msg-broadcast-progress-stat-value {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.msg-broadcast-progress-stat-value.success {
+    color: #25D366;
+}
+
+.msg-broadcast-progress-stat-value.failed {
+    color: #dc3545;
+}
+
+.msg-broadcast-progress-stat-value.remaining {
+    color: #17a2b8;
+}
+
+.msg-broadcast-progress-stat-label {
+    font-size: 12px;
+    color: #54656f;
+    margin-top: 4px;
+}
+
+.msg-broadcast-progress-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* ========================================
+   Selectize 样式覆盖
+   ======================================== */
+.msg-broadcast-modal .selectize-control {
+    width: 100%;
+}
+
+.msg-broadcast-modal .selectize-input {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: none;
+}
+
+.msg-broadcast-modal .selectize-input.focus {
+    border-color: #3051d3;
+    box-shadow: 0 0 0 2px rgba(48, 81, 211, 0.1);
+}
+
+.msg-broadcast-modal .selectize-dropdown {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    margin-top: 4px;
+}
+
+.msg-broadcast-modal .selectize-dropdown .option {
+    padding: 8px 12px;
+}
+
+.msg-broadcast-modal .selectize-dropdown .option:hover,
+.msg-broadcast-modal .selectize-dropdown .option.active {
+    background: #3051d3;
+    color: #fff;
+}
+
+.msg-broadcast-modal .selectize-input .item {
+    background: #3051d3;
+    color: #fff;
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin: 2px;
+    font-size: 12px;
+}
+
+.msg-broadcast-modal .selectize-input .item .remove {
+    color: rgba(255,255,255,0.7);
+    margin-left: 4px;
+}
+
+.msg-broadcast-modal .selectize-input .item .remove:hover {
+    color: #fff;
+}
+
+/* Selectize 分组头部样式 */
+.msg-broadcast-modal .selectize-dropdown .optgroup-header {
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #54656f;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.msg-broadcast-modal .selectize-dropdown .optgroup {
+    border-bottom: 1px solid #e9ecef;
+}
+
+.msg-broadcast-modal .selectize-dropdown .optgroup:last-child {
+    border-bottom: none;
+}
+
+/* 选项项样式 */
+.msg-broadcast-modal .selectize-dropdown .option .option-item {
+    display: flex;
+    align-items: center;
+}
+
+.msg-broadcast-modal .selectize-dropdown .option .option-item .mdi {
+    font-size: 16px;
+}
+
+/* ========================================
+   Dropzone 样式
+   ======================================== */
+.msg-broadcast-dropzone {
+    border: 2px dashed #3051d3;
+    border-radius: 8px;
+    padding: 30px 20px;
+    text-align: center;
+    background: #f8f9fa;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 12px;
+}
+
+.msg-broadcast-dropzone:hover {
+    background: #eef1ff;
+    border-color: #2541b2;
+}
+
+.msg-broadcast-dropzone.dz-drag-hover {
+    background: #e0e7ff;
+    border-color: #2541b2;
+}
+
+.msg-broadcast-dropzone .dz-message {
+    margin: 0;
+}
+
+.msg-broadcast-dropzone .dz-message i {
+    font-size: 40px;
+    color: #3051d3;
+    margin-bottom: 10px;
+}
+
+.msg-broadcast-dropzone .dz-message p {
+    margin: 0;
+    color: #54656f;
+    font-size: 13px;
+}
+
+/* Dropzone 预览图片大小限制 */
+.msg-broadcast-dropzone .dz-preview {
+    display: inline-block;
+    max-width: 150px;
+    margin: 10px auto;
+    position: relative;
+}
+
+.msg-broadcast-dropzone .dz-preview .dz-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+.msg-broadcast-dropzone .dz-preview .dz-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.msg-broadcast-dropzone .dz-preview .dz-details {
+    font-size: 11px;
+    padding: 5px;
+    text-align: center;
+}
+
+.msg-broadcast-dropzone .dz-preview .dz-filename {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 隐藏成功/错误标记，保持简洁 */
+.msg-broadcast-dropzone .dz-preview .dz-success-mark,
+.msg-broadcast-dropzone .dz-preview .dz-error-mark {
+    display: none !important;
+}
+
+.msg-broadcast-dropzone .dz-preview .dz-remove {
+    display: block;
+    font-size: 12px;
+    margin-top: 8px;
+    color: #dc3545;
+    cursor: pointer;
+    text-align: center;
+}
+
+/* ========================================
+   粘贴号码文本框
+   ======================================== */
+.msg-broadcast-paste-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: monospace;
+    resize: vertical;
+}
+
+.msg-broadcast-paste-textarea:focus {
+    outline: none;
+    border-color: #3051d3;
+    box-shadow: 0 0 0 2px rgba(48, 81, 211, 0.1);
+}
+
+.msg-broadcast-paste-hint {
+    font-size: 11px;
+    color: #54656f;
+    margin-top: 6px;
+}
+
+/* ========================================
+   Excel 文件选择
+   ======================================== */
+.msg-broadcast-file-input-wrapper {
+    position: relative;
+}
+
+.msg-broadcast-file-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.msg-broadcast-file-input:focus {
+    outline: none;
+    border-color: #3051d3;
+}
+
+/* ========================================
+   响应式设计
+   ======================================== */
+@media (max-width: 768px) {
+    .msg-broadcast-modal {
+        max-width: 95%;
+        max-height: 95vh;
+    }
+    
+    .msg-broadcast-modal-footer {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .msg-broadcast-footer-left,
+    .msg-broadcast-footer-right {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .msg-broadcast-footer-right {
+        flex-direction: row-reverse;
+    }
+    
+    .msg-broadcast-footer-right .msg-broadcast-btn {
+        flex: 1;
+    }
+    
+    .msg-broadcast-progress-stats {
+        gap: 20px;
+    }
+    
+    .msg-broadcast-progress-stat-value {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .msg-broadcast-modal-overlay {
+        padding: 10px;
+    }
+    
+    .msg-broadcast-modal {
+        max-width: 100%;
+        max-height: 98vh;
+        border-radius: 12px;
+    }
+    
+    .msg-broadcast-modal-body {
+        padding: 12px;
+    }
+    
+    .msg-broadcast-insert-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .msg-broadcast-insert-btn.orange {
+        width: 100%;
+        justify-content: center;
+        margin-top: 8px;
+    }
+}
+
+/* ========================================
+   深色主题支持
+   ======================================== */
+/* 当模态框容器有 dark 类时 */
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal-footer {
+    background: #2a2f39 !important;
+    border-top-color: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal-header {
+    background: #2a2f39 !important;
+    border-bottom-color: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal-header .msg-broadcast-modal-title {
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal-header .msg-broadcast-header-btn {
+    color: #adb5bd;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal-header .msg-broadcast-header-btn:hover {
+    background: #3d4450;
+    color: #fff;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal {
+    background: #1e2329;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal-body {
+    background: #2a2f39;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-schedule-row,
+.msg-broadcast-modal-overlay.dark .msg-broadcast-message-section,
+.msg-broadcast-modal-overlay.dark .msg-broadcast-options,
+.msg-broadcast-modal-overlay.dark .msg-broadcast-sendto-section,
+.msg-broadcast-modal-overlay.dark .msg-broadcast-delay-section,
+.msg-broadcast-modal-overlay.dark .msg-broadcast-progress-section {
+    background: #1e2329;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-messages {
+    background: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-messages-header {
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-messages-content {
+    background: #2a2f39;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-item {
+    background: #3d4450;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-item:hover {
+    background: #4a5568;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-textarea {
+    background: #2a2f39;
+    border-color: #3d4450;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-textarea:focus {
+    border-color: #3051d3;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-option-item {
+    border-bottom-color: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-option-label {
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-radio-row label {
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-input-panel {
+    background: #2a2f39;
+    border-color: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-contacts-header {
+    background: #3d4450;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-contacts-header:hover {
+    background: #4a5568;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-contacts-content {
+    background: #2a2f39;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-contact-item {
+    background: #3d4450;
+    border-color: #4a5568;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-saved-contact-item:hover {
+    background: #4a5568;
+    border-color: #5a6a7a;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-user-info {
+    color: #adb5bd;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-user-info .user-name {
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-btn-secondary {
+    background: #3d4450;
+    color: #e9ecef;
+    border-color: #4a5568;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-btn-secondary:hover:not(:disabled) {
+    background: #4a5568;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-section-title {
+    color: #adb5bd;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-insert-row {
+    border-top-color: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-insert-label {
+    color: #adb5bd;
+}
+
+/* 深色主题下的 Selectize 样式 */
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-input {
+    background: #2a2f39;
+    border-color: #3d4450;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-input.focus {
+    border-color: #3051d3;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-dropdown {
+    background: #2a2f39;
+    border-color: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-dropdown .option {
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-dropdown .optgroup-header {
+    background: #1e2329;
+    color: #adb5bd;
+    border-bottom-color: #3d4450;
+}
+
+/* 深色主题下的 Dropzone 样式 */
+.msg-broadcast-modal-overlay.dark .msg-broadcast-dropzone {
+    background: #2a2f39;
+    border-color: #3051d3;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-dropzone:hover {
+    background: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-dropzone .dz-message p {
+    color: #adb5bd;
+}
+
+/* 深色主题下的输入框样式 */
+.msg-broadcast-modal-overlay.dark .msg-broadcast-paste-textarea,
+.msg-broadcast-modal-overlay.dark .msg-broadcast-file-name,
+.msg-broadcast-modal-overlay.dark .msg-broadcast-schedule-datetime input {
+    background: #2a2f39;
+    border-color: #3d4450;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-browse-btn {
+    background: #3d4450;
+    border-color: #4a5568;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-browse-btn:hover {
+    background: #4a5568;
+}
+
+/* 深色主题下的进度条样式 */
+.msg-broadcast-modal-overlay.dark .msg-broadcast-progress-bar {
+    background: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-progress-status {
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-progress-stat-label {
+    color: #adb5bd;
+}
+
+/* 深色主题下的聊天机器人流程选择器 */
+.msg-broadcast-modal-overlay.dark .msg-broadcast-funnel-section {
+    background: linear-gradient(135deg, #2a2f39 0%, #1e2329 100%);
+    border-color: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-funnel-label {
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-funnel-section select.form-control {
+    background: #2a2f39;
+    border-color: #3d4450;
+    color: #e9ecef;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-funnel-refresh {
+    background: #2a2f39;
+    border-color: #3d4450;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-funnel-info {
+    border-top-color: #3d4450;
+    color: #adb5bd;
+}
+
+/* ========================================
+   Excel 预览区域样式
+   ======================================== */
+.msg-broadcast-excel-preview {
+    margin-top: 10px;
+}
+
+.msg-broadcast-excel-preview .alert {
+    margin-bottom: 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+.msg-broadcast-excel-preview .alert-success {
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+}
+
+.msg-broadcast-excel-preview .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-right: 8px;
+}
+
+.msg-broadcast-excel-preview .badge-primary {
+    background: #3051d3;
+    color: #fff;
+}
+
+.msg-broadcast-excel-preview .badge-info {
+    background: #17a2b8;
+    color: #fff;
+}
+
+/* 深色主题下的 Excel 预览样式 */
+.msg-broadcast-modal-overlay.dark .msg-broadcast-excel-preview .alert-success {
+    background: #1e4620;
+    border-color: #2d5a2e;
+    color: #a3d9a5;
+}

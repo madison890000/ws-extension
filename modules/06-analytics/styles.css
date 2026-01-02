@@ -1,0 +1,837 @@
+/**
+ * WhatsUp+ Analytics Styles
+ * 分析模块专用样式
+ */
+
+/* 主模态框样式 - 现代化设计 */
+#analytics_wup {
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s ease-out;
+}
+
+#analytics_wup.show {
+    display: flex;
+}
+
+#analytics_wup .modal-dialog {
+    max-width: 1400px;
+    margin: 2rem auto;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease-out;
+}
+
+/* 确保模态框内部容器不会超出 */
+#analytics_wup .modal-dialog * {
+    box-sizing: border-box;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+#analytics_wup .modal-content {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    width: 100% !important;  /* 强制使用100%宽度，覆盖全局样式 */
+    max-width: 100% !important;
+    /* 移除 padding，使用 HTML 中的 p-3 类 */
+}
+
+/* Logo样式 - 更大更突出 */
+#logo-anal {
+    width: 220px;
+    height: auto;
+    display: flex;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.1));
+}
+
+/* 关闭按钮样式 - 现代化圆形按钮 */
+.btn-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: #6b7280;
+    background: #f3f4f6;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.btn-close::before {
+    content: '×';
+    font-size: 28px;
+    font-weight: 300;
+}
+
+.btn-close:hover {
+    background: #e5e7eb;
+    color: #1f2937;
+    transform: rotate(90deg);
+}
+
+/* 统计卡片样式 - 现代化卡片设计 */
+.card {
+    margin-bottom: 24px;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    background: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    position: relative;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+.card:hover::before {
+    opacity: 1;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* 数字样式 - 更大更醒目 */
+.doidera {
+    margin: 16px 0 8px;
+    font-family: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #1a202c;
+    font-weight: 700;
+    font-size: 2.5rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+/* 边框样式 */
+.bordadark {
+    border-color: #dee2e6 !important;
+}
+
+/* 图表容器样式 - 更好的视觉效果 */
+.apex-charts {
+    min-height: auto;
+    border-radius: 8px;
+    padding: 8px;
+    width: 100% !important;  /* 强制100%宽度，避免计算错误 */
+}
+
+/* 小型统计图表样式 - 稍微放大 */
+.apex-charts[id*="today-"] {
+    width: 100px !important;
+    height: 50px !important;
+}
+
+/* 主图表最小宽度 */
+#revenue-chart {
+    min-width: 400px !important;
+}
+
+#targets-chart {
+    min-width: 200px !important;
+}
+
+#sales-by-category-chart {
+    min-width: 280px !important;
+}
+
+/* 图表卡片特殊样式 */
+.card:has(.apex-charts) {
+    background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+}
+
+.card:has(.apex-charts):hover {
+    background: white;
+}
+
+/* 表格样式 - 现代化表格设计 */
+.table {
+    font-size: 0.9375rem;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table th {
+    border-top: none;
+    border-bottom: 2px solid #e5e7eb;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.8125rem;
+    color: #374151;
+    letter-spacing: 0.5px;
+    padding: 1rem 0.75rem;
+    background: #f9fafb;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid #f3f4f6;
+    color: #4b5563;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: #f9fafb;
+    transform: scale(1.01);
+}
+
+/* 徽章样式 - 更现代的设计 */
+.badge-soft-success {
+    color: #059669;
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    border: none;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.3px;
+}
+
+/* 导航链接样式 */
+.nav-link.text-muted {
+    color: #6c757d !important;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.nav-link.text-muted:hover {
+    color: #495057 !important;
+}
+
+/* 滚动条样式 */
+div[style*="overflow-y: scroll"] {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e0 #f7fafc;
+}
+
+div[style*="overflow-y: scroll"]::-webkit-scrollbar {
+    width: 6px;
+}
+
+div[style*="overflow-y: scroll"]::-webkit-scrollbar-track {
+    background: #f7fafc;
+    border-radius: 3px;
+}
+
+div[style*="overflow-y: scroll"]::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 3px;
+}
+
+div[style*="overflow-y: scroll"]::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+
+/* 图标样式 */
+.icon-dual {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+    color: #6c757d;
+}
+
+/* 百分比指示器样式 - 更醒目的颜色 */
+.text-success {
+    color: #10b981 !important;
+    font-weight: 600;
+}
+
+.text-danger {
+    color: #ef4444 !important;
+    font-weight: 600;
+}
+
+.font-weight-bold {
+    font-weight: 700 !important;
+}
+
+.font-size-13 {
+    font-size: 0.875rem !important;
+}
+
+/* 标签和徽章样式美化 */
+.text-muted {
+    color: #6b7280 !important;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* 标题样式美化 */
+.modal-body h4,
+.modal-body h5 {
+    color: #1a202c;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.modal-body h4 {
+    font-size: 1.5rem;
+}
+
+.modal-body h5 {
+    font-size: 1.125rem;
+}
+
+/* 响应式样式 */
+@media (max-width: 1400px) {
+    #analytics_wup .modal-dialog {
+        max-width: 90%;
+        margin: 20px auto;
+        width: 90%;
+    }
+}
+
+@media (max-width: 992px) {
+    #analytics_wup .modal-dialog {
+        max-width: 95%;
+        margin: 1rem auto;
+        width: 95%;
+    }
+    
+    .doidera {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    #analytics_wup .modal-content {
+        padding: 1rem;
+    }
+    
+    .card-body {
+        padding: 0.75rem;
+    }
+    
+    .table {
+        font-size: 0.75rem;
+    }
+}
+
+/* ApexCharts自定义样式 - 更好的视觉效果 */
+.apexcharts-legend-text {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #4b5563 !important;
+}
+
+.apexcharts-legend-marker {
+    height: 10px !important;
+    width: 10px !important;
+    border-radius: 50% !important;
+}
+
+.apexcharts-tooltip {
+    color: #fff !important;
+    background: rgba(17, 24, 39, 0.95) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+}
+
+.apexcharts-tooltip-title {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: none !important;
+    margin-bottom: 6px !important;
+    padding: 6px 8px !important;
+    font-weight: 600 !important;
+}
+
+/* 图表网格线优化 */
+.apexcharts-gridline {
+    stroke: #f3f4f6 !important;
+}
+
+.apexcharts-xaxis-label,
+.apexcharts-yaxis-label {
+    fill: #6b7280 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+/* 加载动画 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* 按钮样式 - 现代渐变按钮 */
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-sm {
+    padding: 6px 16px;
+    font-size: 0.875rem;
+    border-radius: 6px;
+}
+
+/* 统计概览样式 */
+.media {
+    display: flex;
+    align-items: flex-start;
+}
+
+.media-body {
+    flex: 1;
+}
+
+.text-uppercase {
+    text-transform: uppercase;
+}
+
+.font-size-12 {
+    font-size: 0.75rem;
+}
+
+.font-size-22 {
+    font-size: 1.375rem;
+}
+
+/* 图表颜色主题 */
+:root {
+    --chart-primary: #5369f8;
+    --chart-success: #43d39e;
+    --chart-warning: #f77e53;
+    --chart-info: #ffbe0b;
+    --chart-secondary: #6c757d;
+}
+
+/* 深色主题支持 */
+@media (prefers-color-scheme: dark) {
+    #analytics_wup .modal-content {
+        background-color: #2d3748;
+        color: #e2e8f0;
+    }
+    
+    .card {
+        background-color: #4a5568;
+        color: #e2e8f0;
+    }
+    
+    .text-muted {
+        color: #a0aec0 !important;
+    }
+    
+    .table {
+        color: #e2e8f0;
+    }
+    
+    .table th {
+        color: #a0aec0;
+    }
+    
+    .bordadark {
+        border-color: #4a5568 !important;
+    }
+}
+
+/* 打印样式 */
+@media print {
+    #analytics_wup {
+        position: static !important;
+        background: white !important;
+    }
+    
+    #analytics_wup .modal-dialog {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+    
+    .btn-close {
+        display: none !important;
+    }
+    
+    .card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+
+/* 辅助功能样式 */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 焦点样式 */
+.btn:focus,
+.nav-link:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}
+
+/* 数据卡片图标美化 */
+.mini-stat-icon i {
+    font-size: 2rem;
+    opacity: 0.15;
+    transition: all 0.3s ease;
+}
+
+.card:hover .mini-stat-icon i {
+    opacity: 0.25;
+    transform: scale(1.1);
+}
+
+/* 百分比标签美化 */
+.text-success::before {
+    content: '↑';
+    margin-right: 4px;
+    font-weight: bold;
+}
+
+.text-danger::before {
+    content: '↓';
+    margin-right: 4px;
+    font-weight: bold;
+}
+
+/* 数据行容器 - 优化间距 */
+#analytics_wup .row {
+    margin-left: -12px;
+    margin-right: -12px;
+    margin-bottom: 0;
+}
+
+#analytics_wup .row > [class*='col-'] {
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+/* 确保列宽度正确 */
+#analytics_wup .col-xl-3 {
+    flex: 0 0 25%;
+    max-width: 25%;
+}
+
+#analytics_wup .col-xl-5 {
+    flex: 0 0 41.666667%;
+    max-width: 41.666667%;
+}
+
+#analytics_wup .col-xl-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+}
+
+#analytics_wup .col-xl-7 {
+    flex: 0 0 58.333333%;
+    max-width: 58.333333%;
+}
+
+/* 统计指标标签 */
+.text-uppercase.text-muted {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+/* 图标容器优化 */
+.icon-dual-container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    margin-right: 12px;
+}
+
+/* 自定义滚动条（美化版本） */
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e0 transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+
+/* ============================================
+   额外美化样式 - 现代化设计
+   ============================================ */
+
+/* 数据卡片顶部装饰条 */
+.card.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white;
+    border: none;
+}
+
+.card.bg-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: white;
+}
+
+.card.bg-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: white;
+}
+
+.card.bg-info {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+    color: white;
+}
+
+/* 统计数字区域美化 */
+.media-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* 时间选择器美化 */
+.flatpickr-input,
+select.form-control {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 0.9375rem;
+    transition: all 0.2s ease;
+}
+
+.flatpickr-input:focus,
+select.form-control:focus {
+    border-color: #667eea;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* 图表容器卡片增强 */
+.card .apex-charts {
+    padding: 16px;
+}
+
+/* 表格行斑马纹优化 */
+.table tbody tr:nth-child(even) {
+    background: rgba(249, 250, 251, 0.5);
+}
+
+/* 页眉美化 */
+.text-center {
+    position: relative;
+}
+
+.text-center::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    border-radius: 2px;
+}
+
+/* 内容区域间距优化 */
+#analytics_wup .container-fluid {
+    padding: 0;
+    max-width: 100%;
+}
+
+#analytics_wup .content-page,
+#analytics_wup .content {
+    width: 100%;
+}
+
+/* 修复 modal-body 的异常边距 */
+#analytics_wup .modal-body {
+    padding: 0;
+    margin: 0;
+}
+
+/* 卡片标题美化 */
+.card-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1rem;
+}
+
+/* 空状态样式 */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #9ca3af;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    opacity: 0.3;
+    margin-bottom: 1rem;
+}
+
+/* 加载状态动画 */
+.skeleton {
+    animation: skeleton-loading 1.5s infinite;
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+}
+
+@keyframes skeleton-loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* 数字增长动画 */
+@keyframes countUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.doidera {
+    animation: countUp 0.5s ease-out;
+}
+
+/* 导出按钮特殊样式 */
+button[onclick*="EXCEL"],
+.btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+button[onclick*="EXCEL"]:hover,
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+}
+
+/* 响应式优化 - 更好的移动端体验 */
+@media (max-width: 768px) {
+    #analytics_wup .modal-dialog {
+        margin: 0;
+        width: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+    
+    #analytics_wup .modal-content {
+        border-radius: 0;
+        padding: 1rem;
+    }
+    
+    .doidera {
+        font-size: 2rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+}
+

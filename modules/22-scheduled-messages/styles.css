@@ -1,0 +1,240 @@
+/**
+ * Scheduled Messages Module - Styles
+ */
+
+/* Container */
+.scheduled-messages-container {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header Card */
+.scheduled-messages-container .mini-stat {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.scheduled-messages-container .mini-stat-desc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.scheduled-messages-container .mini-stat-icon {
+    opacity: 0.3;
+}
+
+/* Table */
+.scheduled-messages-container .table {
+    margin-bottom: 0;
+}
+
+.scheduled-messages-container .table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+.scheduled-messages-container .table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.scheduled-messages-container .table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.scheduled-messages-container .table td {
+    vertical-align: middle;
+}
+
+/* Status badges */
+.scheduled-messages-container .badge {
+    padding: 0.35rem 0.65rem;
+    font-weight: 500;
+    border-radius: 0.25rem;
+}
+
+.scheduled-messages-container .badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.scheduled-messages-container .badge-success {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.scheduled-messages-container .badge-danger {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.scheduled-messages-container .badge-secondary {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+/* Action buttons */
+.scheduled-messages-container .schedule-edit-btn,
+.scheduled-messages-container .schedule-delete-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    margin: 0 0.25rem;
+}
+
+.scheduled-messages-container .schedule-edit-btn {
+    border-color: #007bff;
+    color: #007bff;
+}
+
+.scheduled-messages-container .schedule-edit-btn:hover {
+    background-color: #007bff;
+    color: #fff;
+}
+
+.scheduled-messages-container .schedule-delete-btn {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.scheduled-messages-container .schedule-delete-btn:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+/* Empty state */
+.scheduled-messages-container .text-muted {
+    color: #6c757d !important;
+}
+
+.scheduled-messages-container .text-muted i {
+    opacity: 0.5;
+}
+
+/* Create form */
+.create-schedule-form .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.create-schedule-form label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.create-schedule-form .form-control {
+    border-radius: 0.375rem;
+    border: 1px solid #ced4da;
+    padding: 0.625rem 0.875rem;
+}
+
+.create-schedule-form .form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.create-schedule-form textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.create-schedule-form .form-row {
+    margin-left: -5px;
+    margin-right: -5px;
+}
+
+.create-schedule-form .form-row > .form-group {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+/* Selectize customization */
+.create-schedule-form .selectize-control {
+    margin-bottom: 0;
+}
+
+.create-schedule-form .selectize-input {
+    border-radius: 0.375rem;
+    border: 1px solid #ced4da;
+    padding: 0.375rem 0.75rem;
+}
+
+.create-schedule-form .selectize-input.focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Icons */
+.scheduled-messages-container .mdi {
+    vertical-align: middle;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .scheduled-messages-container .table {
+        font-size: 0.875rem;
+    }
+
+    .scheduled-messages-container .table td {
+        padding: 0.5rem;
+    }
+
+    .scheduled-messages-container .schedule-edit-btn,
+    .scheduled-messages-container .schedule-delete-btn {
+        padding: 0.125rem 0.375rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* Loading spinner */
+.scheduled-messages-container .spinner-border {
+    width: 2rem;
+    height: 2rem;
+    border-width: 0.25em;
+}
+
+/* Animation */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.scheduled-messages-container .card {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Message preview truncate */
+.scheduled-messages-container .message-preview {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* DateTime picker customization */
+.create-schedule-form input[type="datetime-local"] {
+    position: relative;
+}
+
+.create-schedule-form input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    background: transparent;
+    bottom: 0;
+    color: transparent;
+    cursor: pointer;
+    height: auto;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: auto;
+}
+

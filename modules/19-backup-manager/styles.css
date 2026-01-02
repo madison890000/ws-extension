@@ -1,0 +1,285 @@
+/**
+ * Backup Manager Styles
+ * 备份管理器样式
+ */
+
+/* 主容器样式 */
+.backup-manager-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* 卡片样式增强 */
+.backup-manager-container .card {
+    border: 1px solid #e3e6ef;
+    border-radius: 0.375rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: all 0.3s ease;
+}
+
+.backup-manager-container .card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+/* 标题卡片特殊样式 */
+.backup-manager-container .card.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    border: none;
+    overflow: hidden;
+    position: relative;
+}
+
+.backup-manager-container .card.bg-primary::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transform: rotate(45deg);
+}
+
+/* 按钮样式增强 */
+.backup-manager-container .btn {
+    font-weight: 500;
+    border-radius: 0.375rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.backup-manager-container .btn:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.backup-manager-container .btn:hover:before {
+    left: 100%;
+}
+
+.backup-manager-container .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+
+.backup-manager-container .btn-primary:hover {
+    background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.backup-manager-container .btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+}
+
+.backup-manager-container .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* 文件输入样式 */
+.backup-manager-container .custom-file {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    height: calc(1.5em + 0.75rem + 2px);
+    margin-bottom: 0;
+}
+
+.backup-manager-container .custom-file-input {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: calc(1.5em + 0.75rem + 2px);
+    margin: 0;
+    opacity: 0;
+}
+
+.backup-manager-container .custom-file-label {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    height: calc(1.5em + 0.75rem + 2px);
+    padding: 0.375rem 0.75rem;
+    overflow: hidden;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    transition: all 0.3s ease;
+}
+
+.backup-manager-container .custom-file-label:hover {
+    border-color: #80bdff;
+}
+
+.backup-manager-container .custom-file-label::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    display: block;
+    height: calc(1.5em + 0.75rem);
+    padding: 0.375rem 0.75rem;
+    line-height: 1.5;
+    color: #495057;
+    content: attr(data-browse);
+    background-color: #e9ecef;
+    border-left: inherit;
+    border-radius: 0 0.375rem 0.375rem 0;
+    transition: background-color 0.3s ease;
+}
+
+.backup-manager-container .custom-file-label:hover::after {
+    background-color: #dee2e6;
+}
+
+/* 图标样式 */
+.backup-manager-container .mini-stat-icon {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    opacity: 0.7;
+}
+
+.backup-manager-container .mini-stat-icon i {
+    font-size: 3rem !important;
+}
+
+/* 头部标题样式 */
+.backup-manager-container .header-title {
+    margin-bottom: 1rem;
+    color: #495057;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* 加载状态样式 */
+.backup-manager-container .btn-loading {
+    pointer-events: none;
+    position: relative;
+}
+
+.backup-manager-container .btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    margin: auto;
+    border: 2px solid transparent;
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+@keyframes spin {
+    0% {
+        transform: translateY(-50%) rotate(0deg);
+    }
+    100% {
+        transform: translateY(-50%) rotate(360deg);
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .backup-manager-container {
+        padding: 0 1rem;
+    }
+    
+    .backup-manager-container .card {
+        margin: 0.5rem 0;
+    }
+    
+    .backup-manager-container .mini-stat-icon {
+        display: none;
+    }
+}
+
+/* 模态框特定样式 */
+.ajs-content .backup-manager-container {
+    max-width: 100%;
+}
+
+.ajs-dialog .backup-manager-container .card {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* 暗色主题支持 */
+@media (prefers-color-scheme: dark) {
+    .backup-manager-container .card {
+        background-color: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+    
+    .backup-manager-container .header-title {
+        color: #e2e8f0;
+    }
+    
+    .backup-manager-container .custom-file-label {
+        background-color: #4a5568;
+        border-color: #718096;
+        color: #e2e8f0;
+    }
+    
+    .backup-manager-container .custom-file-label::after {
+        background-color: #718096;
+        color: #e2e8f0;
+    }
+}
+
+/* 成功状态样式 */
+.backup-manager-success {
+    animation: successPulse 0.6s ease-out;
+}
+
+@keyframes successPulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* 错误状态样式 */
+.backup-manager-error {
+    animation: errorShake 0.6s ease-out;
+}
+
+@keyframes errorShake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}

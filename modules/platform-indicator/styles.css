@@ -1,0 +1,64 @@
+/**
+ * Platform Indicator Styles
+ * 复刻WhatsAppNew的whatsup-plataform-conversation样式
+ */
+
+/* 平台指示器图标基础样式 */
+#whatsup-plataform-conversation {
+    transition: opacity 0.2s ease-in-out;
+    cursor: default;
+    border-radius: 50%;
+}
+
+/* 鼠标悬停效果 */
+#whatsup-plataform-conversation:hover {
+    opacity: 0.8 !important;
+    transform: scale(1.05);
+}
+
+/* 工具提示样式 - 与原版保持一致 */
+.tooltipinfo3 {
+    position: relative;
+}
+
+/* 确保图标不被其他元素遮挡 */
+#whatsup-plataform-conversation {
+    z-index: 1000;
+    display: inline-block;
+}
+
+/* 适配不同的WhatsApp界面主题 */
+[data-theme="dark"] #whatsup-plataform-conversation {
+    filter: brightness(0.9);
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    #whatsup-plataform-conversation {
+        height: 18px !important;
+        width: 18px !important;
+        margin-bottom: -4px !important;
+    }
+}
+
+/* 加载动画 */
+.platform-indicator-loading {
+    opacity: 0;
+    animation: fadeIn 0.3s ease-in-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* 确保与WhatsApp原生样式兼容 */
+.x78zum5 #whatsup-plataform-conversation {
+    vertical-align: middle;
+}
+
+/* 错误状态样式 */
+#whatsup-plataform-conversation.error {
+    opacity: 0.5;
+    filter: grayscale(100%);
+}

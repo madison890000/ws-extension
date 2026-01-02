@@ -1,0 +1,122 @@
+{
+  "baseUrl": "https://wup.plus",
+  "apiVersion": "v1",
+  "timeout": 10000,
+  "retries": 3,
+  
+  "endpoints": {
+    "auth": {
+      "login": "/auth/login",
+      "logout": "/auth/logout",
+      "refresh": "/auth/refresh"
+    },
+    
+    "user": {
+      "info": "/user/{id}",
+      "profile": "/user/profile",
+      "settings": "/settings/user"
+    },
+    
+    "license": {
+      "validate": "/license/{key}",
+      "status": "/license/status"
+    },
+    
+    "message": {
+      "send": "/message/send",
+      "queue": "/message/queue",
+      "status": "/message/{id}/status",
+      "bulk": "/message/bulk"
+    },
+    
+    "voice": {
+      "synthesize": "/voice/",
+      "clone": "/ai/voice-clone",
+      "tts": "/ai/tts"
+    },
+    
+    "webhook": {
+      "register": "/webhook/{id}",
+      "list": "/webhook/list",
+      "delete": "/webhook/{id}"
+    },
+    
+    "qrcode": {
+      "generate": "/loginb/{number}"
+    },
+    
+    "upload": {
+      "files": "/upload-files-wup/"
+    },
+    
+    "transcribe": {
+      "audio": "/transcaudio.png"
+    },
+    
+    "groups": {
+      "list": "/public-groups",
+      "manage": "/groups/{id}/manage",
+      "members": "/groups/{id}/members"
+    },
+    
+    "contacts": {
+      "sync": "/contacts/sync",
+      "export": "/contacts/export",
+      "import": "/contacts/import"
+    },
+    
+    "automation": {
+      "rules": "/automation/rules",
+      "flow": "/s_flow/{id}",
+      "chatbot": "/chatbot/flow/{id}"
+    },
+    
+    "ai": {
+      "assistant": "/ai/assistant",
+      "generate": "/ai/generate"
+    },
+    
+    "analytics": {
+      "stats": "/analytics/stats",
+      "report": "/analytics/report"
+    },
+    
+    "backup": {
+      "create": "/backup/data",
+      "restore": "/backup/restore"
+    },
+    
+    "logs": {
+      "activity": "/logs/activity",
+      "errors": "/logs/errors"
+    },
+    
+    "proxy": {
+      "config": "/proxy/config",
+      "status": "/proxy/status"
+    },
+    
+    "i18n": {
+      "locales": "/i18n/locales",
+      "translations": "/i18n/{locale}"
+    }
+  },
+  
+  "proxy": {
+    "provider": "zproxy.lum-superproxy.io",
+    "port": 22225,
+    "username": "YOUR_PROXY_USERNAME",
+    "password": "YOUR_PROXY_PASSWORD"
+  },
+  
+  "_comment": {
+    "说明": "这是API端点配置模板",
+    "使用方法": "复制此文件为 api-endpoints.json 并根据实际情况修改",
+    "baseUrl": "API服务器基础URL",
+    "timeout": "请求超时时间（毫秒）",
+    "retries": "失败重试次数",
+    "代理配置": "如果需要使用代理，请填写proxy部分的凭证",
+    "注意": "api-endpoints.json 文件会被 .gitignore 忽略，不会提交到版本控制"
+  }
+}
+

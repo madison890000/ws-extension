@@ -1,0 +1,950 @@
+/**
+ * A.I. Assistant Module - Styles
+ * 样式文件
+ */
+
+/* 模态窗口样式 - 与原版一致 */
+#minha_ia {
+    z-index: 10000;
+}
+
+#minha_ia .modal-dialog {
+    max-width: 1400px;
+    margin: 20px auto;
+    max-height: calc(100vh - 40px);
+}
+
+#minha_ia .modal-content {
+    border-radius: 8px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    margin: 0 auto;
+    max-height: calc(100vh - 40px);
+}
+
+#minha_ia .modal-body {
+    padding: 0;
+    background-color: #ffffff;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+/* 聊天测试界面样式 */
+.chatbot-teste {
+    padding: 0;
+    background-color: #f0f0f0;
+    height: 100%;
+}
+
+/* 限定作用域：只在 chatbot-teste 内的 _ajx_ 生效，避免污染 WhatsApp Web 原生样式 */
+.chatbot-teste ._ajx_,
+#minha_ia ._ajx_ {
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+._amid {
+    background-color: #f0f0f0;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+._amie {
+    margin-left: 10px;
+}
+
+._amig {
+    display: flex;
+    align-items: center;
+}
+
+._aou8 {
+    font-weight: 500;
+    color: #333;
+}
+
+._ajvk {
+    padding: 10px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+._ajvm {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+._amk4 {
+    position: relative;
+}
+
+._amk6 {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+._amlr {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+}
+
+._ak1i {
+    background-color: #fff;
+    border-top: 1px solid #ddd;
+    padding: 10px;
+    flex-shrink: 0;  /* 防止输入框被压缩 */
+}
+
+._ak1q {
+    display: flex;
+    align-items: center;
+    background-color: #f8f9fa;
+    border-radius: 20px;
+    padding: 5px 10px;
+}
+
+._ak1r {
+    flex: 1;
+    margin-right: 10px;
+}
+
+/* 限定作用域：只在AI Assistant模块内生效，移除独立的 ._ajx_ 选择器避免污染 WhatsApp 原生样式 */
+#minha_ia .x1hx0egp,
+.chatbot-teste .x1hx0egp,
+.chatbot-teste ._ajx_ .x1hx0egp,
+#minha_ia ._ajx_ .x1hx0egp {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    min-height: 20px;
+    max-height: 100px;
+    resize: none;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+/* 限定作用域：只在AI Assistant模块内生效 */
+#minha_ia .x123j3cw,
+.chatbot-teste .x123j3cw,
+.chatbot-teste ._ajx_ .x123j3cw,
+#minha_ia ._ajx_ .x123j3cw {
+    display: flex;
+    align-items: center;
+}
+
+/* 限定作用域：只在AI Assistant模块内生效，避免污染WhatsApp Web原生样式 */
+/* 排除 img 元素，避免影响图片样式 */
+/* 重要：移除独立的 ._ajx_ 选择器，因为 ._ajx_ 是 WhatsApp 原生 class */
+#minha_ia .x1c4vz4f:not(img),
+.chatbot-teste .x1c4vz4f:not(img),
+.chatbot-teste ._ajx_ .x1c4vz4f:not(img),
+#minha_ia ._ajx_ .x1c4vz4f:not(img) {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#minha_ia .x1c4vz4f:not(img):hover,
+.chatbot-teste .x1c4vz4f:not(img):hover,
+.chatbot-teste ._ajx_ .x1c4vz4f:not(img):hover,
+#minha_ia ._ajx_ .x1c4vz4f:not(img):hover {
+    background-color: #e9ecef;
+}
+
+/* 确保 img 元素保持原有样式，不受 x1c4vz4f 类影响 */
+#minha_ia img.x1c4vz4f,
+.chatbot-teste img.x1c4vz4f,
+.chatbot-teste ._ajx_ img.x1c4vz4f,
+#minha_ia ._ajx_ img.x1c4vz4f {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    cursor: default !important;
+    display: inline !important;
+}
+
+/* 问题示例样式 */
+.questao {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.questao h5 {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+}
+
+.questao textarea {
+    border: 2px dotted #dee2e6;
+    border-radius: 4px;
+    transition: border-color 0.3s ease;
+}
+
+.questao textarea:focus {
+    border-color: #5d976b;
+    box-shadow: 0 0 0 0.2rem rgba(93, 151, 107, 0.25);
+}
+
+.badge-soft-danger {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.badge-soft-danger:hover {
+    background-color: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+}
+
+/* 加载屏幕样式 */
+#loadingScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.spinner_loading {
+    width: 2rem;
+    height: 2rem;
+}
+
+/* 标题样式 */
+.titulo_ia {
+    font-weight: 600;
+    color: #2c353b;
+    margin-bottom: 15px;
+}
+
+.font-size-14 {
+    font-size: 14px;
+}
+
+.font-size-13 {
+    font-size: 13px;
+}
+
+/* 按钮样式 */
+.btn-block {
+    width: 100%;
+    text-align: center;
+}
+
+.waves-effect {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.waves-effect:active {
+    outline: none;
+}
+
+/* 导入导出链接样式 */
+a[href="#"] {
+    color: #5d976b;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+a[href="#"]:hover {
+    color: #4a7c59;
+    text-decoration: underline;
+}
+
+/* 分隔符样式 */
+span[style*="color: #6c757d"] {
+    margin: 0 5px;
+}
+
+/* 聊天界面优化 */
+#corpo-chat {
+    background-color: #f0f0f0;
+    min-height: 400px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+/* 模板管理器样式 */
+#template-manager {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.template-item {
+    transition: background-color 0.2s;
+}
+
+.template-item:hover {
+    background-color: #f8f9fa !important;
+}
+
+#template-search {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+#template-search:focus {
+    outline: none;
+    border-color: #5d976b;
+    box-shadow: 0 0 0 2px rgba(93, 151, 107, 0.1);
+}
+
+.delete-template-item {
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.delete-template-item:hover {
+    opacity: 1;
+}
+
+/* 输入框样式优化 */
+#msg-teste {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #333;
+    width: 100%;
+    min-height: 20px;
+    max-height: 100px;
+    resize: none;
+}
+
+#msg-teste:empty:before {
+    content: attr(placeholder);
+    color: #999;
+    pointer-events: none;
+}
+
+/* 发送按钮悬停效果 */
+#envia_msg_teste:hover {
+    background-color: #e9ecef;
+}
+
+/* 卡片高度统一 - 移除固定高度限制 */
+/* 允许卡片根据内容和容器自适应高度 */
+
+/* 滚动条样式 */
+.card[style*="overflow-y: scroll"]::-webkit-scrollbar {
+    width: 6px;
+}
+
+.card[style*="overflow-y: scroll"]::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.card[style*="overflow-y: scroll"]::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.card[style*="overflow-y: scroll"]::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* 聊天消息样式 */
+.message-item {
+    margin-bottom: 10px;
+}
+
+.user-message {
+    background-color: #dcf8c6 !important;
+    color: #000;
+    border-radius: 18px 18px 4px 18px;
+}
+
+.assistant-message {
+    background-color: #ffffff !important;
+    color: #000;
+    border-radius: 18px 18px 18px 4px;
+    border: 1px solid #e0e0e0;
+}
+
+/* 消息动画 */
+.message-item {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 输入框占位符样式 */
+#msg-teste:empty:before {
+    content: "Type your message...";
+    color: #999;
+    pointer-events: none;
+    position: absolute;
+}
+
+/* 语言切换按钮样式 */
+.language-switcher {
+    margin-top: 10px;
+}
+
+.language-switcher .btn-group {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.language-switcher .btn {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 0;
+    transition: all 0.3s ease;
+}
+
+.language-switcher .btn:first-child {
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+}
+
+.language-switcher .btn:last-child {
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+.language-switcher .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.language-switcher .btn-success {
+    background-color: #28a745 !important;
+    border-color: #28a745 !important;
+    color: white !important;
+}
+
+.language-switcher .btn-outline-light {
+    background-color: rgba(255,255,255,0.2) !important;
+    border-color: rgba(255,255,255,0.5) !important;
+    color: white !important;
+}
+
+.language-switcher .btn-outline-light:hover {
+    background-color: rgba(255,255,255,0.3) !important;
+    border-color: rgba(255,255,255,0.7) !important;
+    color: white !important;
+}
+
+/* 发送按钮悬停效果 */
+#envia_msg_teste:hover {
+    background-color: #e9ecef !important;
+    transform: scale(1.05);
+    transition: all 0.2s ease;
+}
+
+/* 导入导出链接悬停效果 */
+#importar_ia:hover,
+#exportar_ia:hover {
+    color: #4a7c59 !important;
+    text-decoration: underline !important;
+    transform: translateY(-1px);
+    transition: all 0.2s ease;
+}
+
+/* 头部样式 */
+#drag-ia {
+    cursor: move;
+    user-select: none;
+    border: none;
+}
+
+#logo-ia {
+    display: block;
+    margin: 0 auto;
+}
+
+/* 标签页样式 */
+.nav-tabs-custom .nav-link {
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #6c757d;
+}
+
+.nav-tabs-custom .nav-link.active {
+    color: #5d976b;
+    border-bottom-color: #5d976b;
+}
+
+.nav-tabs-custom .nav-link:hover {
+    color: #5d976b;
+}
+
+/* 问题对容器样式 */
+#questions-container {
+    max-height: calc(100vh - 280px);
+    min-height: 400px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.question-pair {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    border-left: 3px solid #5d976b;
+}
+
+.question-pair:hover {
+    background-color: #e9ecef;
+}
+
+.question-pair textarea {
+    resize: vertical;
+    min-height: 60px;
+}
+
+/* 按钮组样式 */
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.button-group .btn {
+    margin: 0;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.button-group .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.button-group .btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.button-group .btn-primary {
+    background-color: #6c5dd3;
+    border-color: #6c5dd3;
+}
+
+.button-group .btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+/* 按钮关闭样式 */
+.btn-close {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    z-index: 1;
+    background-color: transparent;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.btn-close:hover {
+    opacity: 1;
+}
+
+/* 统计卡片样式 */
+.card {
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+.media {
+    display: flex;
+    align-items: center;
+}
+
+.media-body h2 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* 表单样式 */
+.form-control:focus {
+    border-color: #5d976b;
+    box-shadow: 0 0 0 0.2rem rgba(93, 151, 107, 0.25);
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #5d976b;
+    border-color: #5d976b;
+}
+
+/* 开关样式 */
+.custom-switch .custom-control-label::before {
+    left: -2.25rem;
+    width: 1.75rem;
+    border-radius: 0.5rem;
+    background-color: #dee2e6;
+}
+
+.custom-switch .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #5d976b;
+}
+
+/* 工作时间配置 */
+#working-hours-config {
+    margin-top: 15px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+}
+
+/* 徽章样式 */
+.badge {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 3px;
+}
+
+.badge-success {
+    background-color: #06d755;
+}
+
+.badge-secondary {
+    background-color: #6c757d;
+}
+
+/* 响应式设计 - 保留问题对的响应式 */
+@media (max-width: 768px) {
+    .question-pair {
+        padding: 10px;
+    }
+
+    .question-pair .col-md-5,
+    .question-pair .col-md-2 {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+/* 滚动条样式 */
+#questions-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+#questions-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+#questions-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+#questions-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* 加载动画 */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Tooltip样式 */
+[data-toggle="tooltip"] {
+    cursor: help;
+}
+
+/* 菜单项样式 */
+#cria-minha-ia {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#cria-minha-ia .badge {
+    margin-left: auto;
+}
+
+/* 图表区域 */
+.apex-charts {
+    min-height: 50px;
+}
+
+/* 标题样式 */
+.header-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+/* 卡片体样式 */
+.card-body-te {
+    padding: 20px;
+}
+
+/* 内容页样式 */
+.content-page {
+    width: 100%;
+}
+
+.content {
+    padding: 0;
+}
+
+/* 容器样式 */
+.container-fluid {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* 标签页内容间距 */
+.tab-pane {
+    padding-top: 0;
+}
+
+/* 标签页内容 */
+#minha_ia .tab-content {
+    padding: 0;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+}
+
+/* 标签页面板 */
+#minha_ia .tab-pane {
+    padding: 20px 25px;
+}
+
+/* 训练标签页的行 */
+#minha_ia #treinamento .row {
+    margin: 0;
+}
+
+/* 训练标签页的列 */
+#minha_ia #treinamento .col-xl-7,
+#minha_ia #treinamento .col-xl-5 {
+    padding: 0 8px;
+}
+
+/* 训练标签页左侧列 */
+#minha_ia #treinamento .col-xl-7 {
+    height: calc(100vh - 240px);
+    min-height: 500px;
+    max-height: 700px;
+    overflow-y: auto;
+    padding-right: 15px;
+}
+
+/* 聊天测试卡片 */
+#minha_ia #treinamento .col-xl-5 .card {
+    height: calc(100vh - 240px);
+    min-height: 500px;
+    max-height: 700px;
+    overflow: hidden;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+/* 聊天测试卡片内容 */
+#minha_ia #treinamento .col-xl-5 .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 选项标签页样式 */
+#minha_ia #opcoes .col-xl-6 {
+    max-height: calc(100vh - 240px);
+    min-height: 500px;
+    overflow-y: auto;
+    padding-right: 15px;
+}
+
+/* 报告标签页样式 */
+#minha_ia #relatorios .card {
+    margin-bottom: 15px;
+}
+
+/* 确保所有标签页内容可见 */
+#minha_ia .tab-pane {
+    min-height: 400px;
+}
+
+/* 内容卡片样式 */
+#minha_ia #dlgContent .card {
+    border: none;
+    box-shadow: none;
+}
+
+#minha_ia #dlgContent .card-body-te {
+    padding: 15px;
+}
+
+/* 头部卡片样式 */
+#minha_ia #drag-ia {
+    flex-shrink: 0;  /* 防止头部被压缩 */
+}
+
+/* 内容区域样式 */
+#minha_ia #dlgContent {
+    flex: 1;
+    min-height: 0;  /* 允许内容区域收缩 */
+}
+
+/* 按钮组样式 */
+.btn-group .btn {
+    margin-right: 10px;
+}
+
+.btn-group .btn:last-child {
+    margin-right: 0;
+}
+
+/* 图标对齐 */
+.mdi {
+    vertical-align: middle;
+}
+
+/* 输入框占位符样式 */
+textarea::placeholder {
+    color: #adb5bd;
+    opacity: 1;
+}
+
+/* 禁用状态样式 */
+.form-control:disabled,
+.form-control[readonly] {
+    background-color: #e9ecef;
+    opacity: 1;
+}
+
+/* 成功状态样式 */
+.text-success {
+    color: #06d755 !important;
+}
+
+/* 危险状态样式 */
+.text-danger {
+    color: #dc3545 !important;
+}
+
+/* 主要颜色样式 */
+.text-primary {
+    color: #5d976b !important;
+}
+
+/* 深色主题支持 */
+body.dark #minha_ia .modal-content {
+    background-color: #1f2937;
+    color: #e5e7eb;
+}
+
+body.dark #minha_ia .card {
+    background-color: #374151;
+    color: #e5e7eb;
+}
+
+body.dark #minha_ia .form-control {
+    background-color: #4b5563;
+    color: #e5e7eb;
+    border-color: #6b7280;
+}
+
+body.dark #minha_ia .question-pair {
+    background-color: #4b5563;
+}
+
+body.dark #minha_ia .question-pair:hover {
+    background-color: #6b7280;
+}
+
+body.dark #minha_ia .nav-tabs-custom .nav-link {
+    color: #9ca3af;
+}
+
+body.dark #minha_ia .nav-tabs-custom .nav-link.active {
+    color: #5d976b;
+}
+
+body.dark #minha_ia .text-muted {
+    color: #9ca3af !important;
+}
+

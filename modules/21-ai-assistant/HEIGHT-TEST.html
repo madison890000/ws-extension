@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 助手高度测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #e5ddd5;
+            padding: 20px;
+        }
+
+        .info-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .info-panel h2 {
+            margin-bottom: 15px;
+            color: #075e54;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .value {
+            color: #333;
+            font-family: monospace;
+        }
+
+        .test-button {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+
+        .test-button:hover {
+            background: #064e47;
+        }
+
+        .modal-preview {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            margin: 20px auto;
+            max-width: 1400px;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #6fa86f 0%, #5d976b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+        }
+
+        .modal-body {
+            padding: 20px;
+            background: #f1f1f1;
+        }
+
+        .card {
+            background: white;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+            margin: 0 -10px;
+        }
+
+        .col {
+            flex: 1;
+            padding: 0 10px;
+        }
+
+        .col-7 {
+            flex: 0 0 58%;
+        }
+
+        .col-5 {
+            flex: 0 0 40%;
+        }
+
+        .card-scrollable {
+            overflow-y: auto;
+            border: 2px dashed #ddd;
+        }
+
+        .height-indicator {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .success {
+            color: #06d755;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #ffa500;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="info-panel">
+        <h2>🔍 AI 助手高度诊断工具</h2>
+        
+        <div class="info-item">
+            <span class="label">视口高度 (Viewport Height):</span>
+            <span class="value" id="viewportHeight">-</span>
+        </div>
+        
+        <div class="info-item">
+            <span class="label">视口宽度 (Viewport Width):</span>
+            <span class="value" id="viewportWidth">-</span>
+        </div>
+        
+        <div class="info-item">
+            <span class="label">推荐模态框高度:</span>
+            <span class="value" id="recommendedHeight">-</span>
+        </div>
+        
+        <div class="info-item">
+            <span class="label">推荐卡片高度:</span>
+            <span class="value" id="recommendedCardHeight">-</span>
+        </div>
+        
+        <div class="info-item">
+            <span class="label">当前设置状态:</span>
+            <span class="value" id="status">-</span>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button class="test-button" onclick="updateInfo()">🔄 刷新信息</button>
+            <button class="test-button" onclick="testScroll()">📜 测试滚动</button>
+            <button class="test-button" onclick="copyCSS()">📋 复制 CSS 配置</button>
+        </div>
+    </div>
+
+    <div class="modal-preview" id="modalPreview">
+        <div class="modal-header">
+            <h3>AI Assistant 智能助手</h3>
+            <div class="height-indicator" id="modalHeightIndicator">高度: -</div>
+        </div>
+        <div class="modal-body">
+            <div class="card">
+                <h4 style="margin-bottom: 15px;">训练标签页预览</h4>
+                <div class="row">
+                    <div class="col col-7">
+                        <div class="card card-scrollable" id="leftCard">
+                            <div class="height-indicator" id="leftCardHeight">-</div>
+                            <h5>训练数据区域</h5>
+                            <p>系统提示词...</p>
+                            <div style="height: 100px; background: #f8f9fa; margin: 10px 0; border-radius: 4px;"></div>
+                            <h5>问答示例</h5>
+                            <div style="height: 150px; background: #f8f9fa; margin: 10px 0; border-radius: 4px;"></div>
+                            <div style="height: 150px; background: #f8f9fa; margin: 10px 0; border-radius: 4px;"></div>
+                            <div style="height: 150px; background: #f8f9fa; margin: 10px 0; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                    <div class="col col-5">
+                        <div class="card card-scrollable" id="rightCard">
+                            <div class="height-indicator" id="rightCardHeight">-</div>
+                            <h5>聊天测试区域</h5>
+                            <div style="height: 60px; background: #dcf8c6; margin: 10px 0; border-radius: 8px; padding: 10px;">用户消息</div>
+                            <div style="height: 80px; background: white; margin: 10px 0; border-radius: 8px; padding: 10px; border: 1px solid #e0e0e0;">AI 回复</div>
+                            <div style="height: 60px; background: #dcf8c6; margin: 10px 0; border-radius: 8px; padding: 10px;">用户消息</div>
+                            <div style="height: 80px; background: white; margin: 10px 0; border-radius: 8px; padding: 10px; border: 1px solid #e0e0e0;">AI 回复</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-panel">
+        <h2>📝 CSS 配置建议</h2>
+        <pre id="cssConfig" style="background: #f5f5f5; padding: 15px; border-radius: 4px; overflow-x: auto; font-size: 12px;">加载中...</pre>
+    </div>
+
+    <script>
+        function updateInfo() {
+            const vh = window.innerHeight;
+            const vw = window.innerWidth;
+            
+            // 计算推荐高度
+            const modalHeight = vh - 40;
+            const cardHeight = vh - 280;
+            
+            // 更新显示
+            document.getElementById('viewportHeight').textContent = vh + 'px';
+            document.getElementById('viewportWidth').textContent = vw + 'px';
+            document.getElementById('recommendedHeight').textContent = `calc(100vh - 40px) ≈ ${modalHeight}px`;
+            document.getElementById('recommendedCardHeight').textContent = `calc(100vh - 280px) ≈ ${cardHeight}px`;
+            
+            // 状态检查
+            let status = '';
+            if (cardHeight >= 500 && cardHeight <= 700) {
+                status = '<span class="success">✅ 高度合适</span>';
+            } else if (cardHeight < 500) {
+                status = '<span class="warning">⚠️ 屏幕较小，卡片高度可能不足</span>';
+            } else {
+                status = '<span class="success">✅ 屏幕较大，高度充足</span>';
+            }
+            document.getElementById('status').innerHTML = status;
+            
+            // 应用高度到预览
+            const modalPreview = document.getElementById('modalPreview');
+            modalPreview.style.maxHeight = modalHeight + 'px';
+            
+            const leftCard = document.getElementById('leftCard');
+            const rightCard = document.getElementById('rightCard');
+            const actualCardHeight = Math.min(Math.max(cardHeight, 500), 700);
+            
+            leftCard.style.height = actualCardHeight + 'px';
+            rightCard.style.height = actualCardHeight + 'px';
+            
+            // 更新高度指示器
+            document.getElementById('modalHeightIndicator').textContent = `高度: ${modalHeight}px`;
+            document.getElementById('leftCardHeight').textContent = actualCardHeight + 'px';
+            document.getElementById('rightCardHeight').textContent = actualCardHeight + 'px';
+            
+            // 生成 CSS 配置
+            generateCSS(modalHeight, cardHeight);
+        }
+        
+        function generateCSS(modalHeight, cardHeight) {
+            const css = `/* AI 助手模态框高度配置 */
+/* 基于当前屏幕: ${window.innerHeight}px × ${window.innerWidth}px */
+
+#minha_ia .modal-dialog {
+    max-width: 1400px;
+    margin: 20px auto;
+    max-height: calc(100vh - 40px); /* ≈ ${modalHeight}px */
+}
+
+#minha_ia .modal-content {
+    max-height: calc(100vh - 40px);
+}
+
+#minha_ia .modal-body {
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+/* 训练标签页卡片高度 */
+#minha_ia #treinamento .card {
+    height: calc(100vh - 280px); /* ≈ ${cardHeight}px */
+    min-height: 500px;
+    max-height: 700px;
+    overflow-y: auto;
+}
+
+/* 聊天测试区域 */
+.chatbot-teste,
+._ajx_ {
+    height: 100%;
+}`;
+            
+            document.getElementById('cssConfig').textContent = css;
+        }
+        
+        function testScroll() {
+            const leftCard = document.getElementById('leftCard');
+            const rightCard = document.getElementById('rightCard');
+            
+            // 添加更多内容测试滚动
+            for (let i = 0; i < 3; i++) {
+                const div = document.createElement('div');
+                div.style.cssText = 'height: 150px; background: #e3f2fd; margin: 10px 0; border-radius: 4px; padding: 10px;';
+                div.textContent = `测试内容块 ${i + 1}`;
+                leftCard.appendChild(div);
+                
+                const div2 = document.createElement('div');
+                div2.style.cssText = 'height: 80px; background: #fff3cd; margin: 10px 0; border-radius: 8px; padding: 10px;';
+                div2.textContent = `测试消息 ${i + 1}`;
+                rightCard.appendChild(div2);
+            }
+            
+            alert('✅ 已添加测试内容，请检查滚动条是否正常工作');
+        }
+        
+        function copyCSS() {
+            const css = document.getElementById('cssConfig').textContent;
+            navigator.clipboard.writeText(css).then(() => {
+                alert('✅ CSS 配置已复制到剪贴板！');
+            }).catch(() => {
+                alert('❌ 复制失败，请手动复制');
+            });
+        }
+        
+        // 页面加载时更新信息
+        window.addEventListener('load', updateInfo);
+        window.addEventListener('resize', updateInfo);
+    </script>
+</body>
+</html>
+

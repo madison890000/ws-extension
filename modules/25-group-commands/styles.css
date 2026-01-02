@@ -1,0 +1,46 @@
+/**
+ * Group Commands Module - Styles
+ */
+
+#groupCommandsModal .modal-dialog {
+    max-width: 800px;
+}
+
+#groupCommandsModal .form-check-input {
+    width: 2.5rem;
+    height: 1.25rem;
+    cursor: pointer;
+}
+
+#groupCommandsModal .form-check-label {
+    cursor: pointer;
+}
+
+#commandsList .list-group-item {
+    border-left: 4px solid transparent;
+    transition: all 0.3s ease;
+}
+
+#commandsList .list-group-item:hover {
+    border-left-color: #0d6efd;
+    background-color: #f8f9fa;
+}
+
+#commandsList .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem;
+}
+
+#commandsList code {
+    background-color: #f8f9fa;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.command-icon {
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+

@@ -1,0 +1,52 @@
+/*!
+ * Material Design Icons v4.5.95
+ * https://github.com/Templarian/MaterialDesign
+ * 
+ * SIL Open Font License 1.1 - http://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL_web
+ */
+
+@font-face {
+    font-family: "Material Design Icons";
+    src: url("chrome-extension://__MSG_@@extension_id__/css/fonts/materialdesignicons-webfont.eot?v=4.5.95");
+    src: url("chrome-extension://__MSG_@@extension_id__/css/fonts/materialdesignicons-webfont.eot?#iefix&v=4.5.95") format("embedded-opentype"),
+         url("chrome-extension://__MSG_@@extension_id__/css/fonts/materialdesignicons-webfont.woff2?v=4.5.95") format("woff2"),
+         url("chrome-extension://__MSG_@@extension_id__/css/fonts/materialdesignicons-webfont.woff?v=4.5.95") format("woff"),
+         url("chrome-extension://__MSG_@@extension_id__/css/fonts/materialdesignicons-webfont.ttf?v=4.5.95") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+.mdi {
+    display: inline-block;
+    font: normal normal normal 24px/1 "Material Design Icons";
+    font-size: inherit;
+    text-rendering: auto;
+    line-height: inherit;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.mdi:before {
+    content: "";
+    display: inline-block;
+}
+
+/* Material Design Icons */
+.mdi-wrench:before { content: "\F5B7"; }
+.mdi-contact-phone-outline:before { content: "\F649"; }
+.mdi-cogs:before { content: "\F8E0"; }
+.mdi-fingerprint-off:before { content: "\F0DA"; }
+.mdi-medal:before { content: "\F986"; }
+.mdi-theme-light-dark:before { content: "\F50E"; }
+.mdi-star-outline:before { content: "\F4CE"; }
+.mdi-message-settings-outline:before { content: "\F019C"; }
+.mdi-timer:before { content: "\F51B"; }
+.mdi-robot:before { content: "\F6A9"; }
+.mdi-auto-fix:before { content: "\F0068"; }
+.mdi-tools:before { content: "\F0086"; }
+.mdi-link-plus:before { content: "\FC70"; }
+.mdi-database-export:before { content: "\F95C"; }
+.mdi-transfer:before { content: "\F0087"; }
+.mdi-google-analytics:before { content: "\F7CB"; }
+.mdi-webhook:before { content: "\F62F"; }
+.mdi-lan-connect:before { content: "\F318"; }

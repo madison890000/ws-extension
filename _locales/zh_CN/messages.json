@@ -1,0 +1,32 @@
+{
+  "name": {
+    "message": "WhatsHelp+ for WhatsApp™ Web"
+  },
+  "appDesc": {
+    "message": "完全控制您的 WhatsApp™ Web，拥有多种工具来提高您的工作效率和隐私保护。"
+  },
+  "language_id": {
+    "message": "zh_CN"
+  },
+  "share_site": {
+    "message": "在 WhatsApp Web 上分享网站"
+  },
+  "share_text": {
+    "message": "在 WhatsApp Web 上分享文本"
+  },
+  "share_link": {
+    "message": "在 WhatsApp Web 上分享链接"
+  },
+  "share_image": {
+    "message": "在 WhatsApp Web 上分享图片"
+  },
+  "share_sticker": {
+    "message": "在 WhatsApp Web 上作为贴纸分享图片"
+  },
+  "temaclaro": {
+    "message": "浅色主题"
+  },
+  "temaescuro": {
+    "message": "深色主题"
+  }
+}

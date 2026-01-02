@@ -1,0 +1,738 @@
+/**
+ * WhatsUp+ Tools for Groups Module - Styles
+ * 群组工具模块样式文件
+ */
+
+/* 群组工具模态框样式 */
+.tools-for-groups-modal {
+    max-width: 600px;
+}
+
+/* Alertify模态框优化 - 固定高度，允许下拉菜单溢出 */
+.alertify .ajs-dialog {
+    min-height: 600px !important; /* 固定最小高度，所有tab一致 */
+    max-height: 90vh !important;
+    overflow: visible !important; /* 允许下拉菜单溢出 */
+}
+
+.alertify .ajs-body {
+    overflow-y: auto !important; /* 允许垂直滚动 */
+    overflow-x: visible !important;
+    min-height: 480px !important; /* 内容区域固定最小高度 */
+    max-height: calc(85vh - 80px) !important;
+}
+
+.alertify .ajs-content {
+    overflow: visible !important; /* 允许下拉菜单溢出 */
+    padding: 0 !important;
+    min-height: 450px !important; /* 内容区域固定最小高度 */
+}
+
+/* 编辑群组标签页 - 确保有足够高度 */
+#editargrupo {
+    min-height: calc(85vh - 150px);
+    max-height: calc(85vh - 120px);
+    overflow-y: auto;
+}
+
+#editargrupo #dlgContent {
+    max-height: calc(85vh - 150px);
+    overflow-y: auto;
+    overflow-x: visible;
+    padding-right: 5px;
+}
+
+/* 编辑选项容器 - 增加高度 */
+#editargrupo .edit-options-container {
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+.alertify .ajs-footer {
+    padding: 0.5rem 1rem !important;
+}
+
+/* 标签页样式 - 紧凑版 */
+.nav-pills-compact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.nav-pills .nav-link {
+    border-radius: 4px;
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #495057;
+    background-color: transparent;
+    line-height: 1.2;
+}
+
+.nav-pills .nav-link i {
+    font-size: 0.95rem;
+}
+
+.nav-pills .nav-link span {
+    font-size: 0.75rem;
+}
+
+.nav-pills .nav-link:hover {
+    background-color: #e9ecef;
+    color: #007bff;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #007bff !important;
+    color: white !important;
+}
+
+.tools-for-groups-tabs .nav-pills .nav-link {
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+}
+
+.tools-for-groups-tabs .nav-pills .nav-link.active {
+    background-color: #007bff;
+    color: white;
+}
+
+/* Tab内容面板 - 自适应高度，允许selectize溢出 */
+.tab-content {
+    position: relative;
+    min-height: auto; /* 自适应高度 */
+    max-height: calc(85vh - 150px); /* 限制最大高度 */
+    overflow-y: auto;
+    overflow-x: visible; /* 允许水平溢出（selectize下拉菜单） */
+    padding: 0.8rem !important;
+}
+
+/* 每个tab面板 - 移除固定最小高度，让内容自适应 */
+.tab-pane {
+    min-height: auto;
+    display: none; /* 默认隐藏 */
+}
+
+.tab-pane.active {
+    display: block !important; /* 激活时显示 */
+}
+
+/* 编辑群组tab - 特殊处理，因为有selectize */
+#editargrupo {
+    overflow: visible !important; /* 允许selectize下拉菜单完全显示 */
+}
+
+/* 销毁群组tab - 确保内容在对话框内显示 */
+#destruirgrupo {
+    overflow: visible !important; /* 允许selectize下拉菜单完全显示 */
+    min-height: auto !important; /* 不强制最小高度 */
+    max-height: none !important; /* 不限制最大高度 */
+    padding: 15px !important;
+}
+
+#destruirgrupo .alert {
+    margin-bottom: 15px !important;
+}
+
+#destruirgrupo .section-card {
+    margin-bottom: 15px !important;
+}
+
+#destruirgrupo .button-group {
+    margin-top: 20px !important;
+    text-align: center;
+}
+
+/* 克隆群组、自动加入、编辑群组tab的内容区域添加滚动 */
+#corpoautoclona,
+#corpoautoentra {
+    max-height: 420px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.5rem;
+}
+
+/* 编辑群组tab - 需要更大的高度显示所有选项 */
+#corpoautoedit {
+    max-height: calc(85vh - 180px);
+    min-height: 500px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.5rem;
+}
+
+/* 确保按钮区域始终可见 */
+#corpoautoclona > .text-center,
+#corpoautoentra > .text-center,
+#corpoautoedit > .text-center,
+#corpoautoedit > .mt-2.text-center {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding: 0.75rem 0;
+    margin-top: 0.75rem;
+    border-top: 1px solid #e9ecef;
+    z-index: 10;
+}
+
+/* 确保按钮容器不遮挡下拉菜单 */
+#destruirgrupo .text-center,
+#editargrupo .text-center,
+.tab-pane .text-center {
+    position: relative;
+    z-index: 1 !important;
+}
+
+/* 确保按钮在下拉菜单之下 */
+#start-destroy-groups,
+#start-edit-groups,
+.btn {
+    position: relative;
+    z-index: 1 !important;
+}
+
+/* 表单组需要较高层级以正确显示下拉 */
+.form-group {
+    position: relative;
+    z-index: 100;
+}
+
+.tab-pane.inactive {
+    display: none;
+    opacity: 0;
+}
+
+.tab-pane.active {
+    display: block !important;
+    opacity: 1 !important;
+}
+
+.tab-pane.show {
+    opacity: 1;
+}
+
+/* 编辑选项滚动区域 */
+.edit-options-container {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.5rem;
+    margin-top: 1rem !important; /* 与上方的选择器保持距离 */
+}
+
+/* 编辑选项开关 - 增加间距 */
+.edit-option-switch {
+    margin-bottom: 0.6rem !important;
+    clear: both; /* 清除浮动 */
+}
+
+/* 编辑选项内容 - 确保默认隐藏（通过JavaScript控制） */
+.edit-option-content {
+    margin-top: 0.5rem !important;
+    padding-left: 2.25rem; /* 与开关对齐 */
+    clear: both;
+}
+
+/* 注意：显示/隐藏由 JavaScript 控制（bindEditOptionsToggle 方法） */
+
+/* 确保 Selectize 输入框和编辑选项之间有明显分隔 */
+.selectizeeditagrupos {
+    margin-bottom: 1.5rem !important;
+}
+
+/* 命令列表滚动区域 */
+.commands-scroll {
+    max-height: 350px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* 控制滚动行为 - 允许selectize下拉菜单溢出 */
+#dlgContent {
+    overflow: visible !important; /* 允许selectize下拉菜单溢出 */
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.corpo {
+    overflow: visible !important; /* 允许selectize下拉菜单溢出 */
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* 卡片容器允许溢出 */
+.card-body {
+    overflow: visible !important;
+}
+
+/* 但是确保整体模态框内容有边界 */
+.alertify .ajs-body .card {
+    margin-bottom: 0.5rem;
+}
+
+/* 进度条容器 */
+.tools-progress-container {
+    margin: 20px 0;
+}
+
+.tools-progress-container .progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+}
+
+.tools-progress-container .progress-bar {
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* 选择器样式 - 紧凑版 */
+.selectizeeditagrupos,
+.selectadmin,
+.selectizedestroigrupos {
+    font-size: 0.85rem;
+}
+
+.selectizeeditagrupos .selectize-input,
+.selectadmin .selectize-input,
+.selectizedestroigrupos .selectize-input {
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.selectizeeditagrupos .selectize-dropdown,
+.selectadmin .selectize-dropdown,
+.selectizedestroigrupos .selectize-dropdown {
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    font-size: 0.85rem;
+}
+
+/* Selectize 下拉菜单内容区域 - 增加高度以显示更多选项 */
+.selectize-dropdown-content {
+    max-height: 400px !important; /* 增加到400px，可以显示更多选项 */
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    background: white !important; /* 确保内容区域有背景 */
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+/* 针对群组选择器的特殊样式 */
+.selectizeeditagrupos .selectize-dropdown-content,
+.selectizedestroigrupos .selectize-dropdown-content {
+    max-height: 400px !important;
+}
+
+/* 针对联系人选择器的特殊样式（可能有更多联系人） */
+.selectadmin .selectize-dropdown-content {
+    max-height: 450px !important;
+}
+
+/* Selectize 下拉框整体容器 - 增强视觉效果 */
+.selectize-dropdown {
+    max-height: 500px !important;
+    z-index: 999999 !important; /* 超高层级确保在最顶层显示 */
+    background: white !important; /* 确保有背景 */
+    border: 1px solid #d0d0d0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important; /* 增强阴影 */
+    margin-top: 4px !important;
+    position: absolute !important;
+}
+
+/* 确保下拉菜单在模态框上方 */
+.alertify .selectize-dropdown,
+.ajs-modal .selectize-dropdown {
+    z-index: 999999 !important;
+}
+
+/* 为 body 附加的下拉菜单提供完整背景 - 超高z-index */
+body > .selectize-dropdown {
+    z-index: 999999 !important;
+    background: white !important;
+    border: 1px solid #d0d0d0 !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2) !important;
+    position: fixed !important;
+}
+
+/* 优化滚动条 */
+.selectize-dropdown-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.selectize-dropdown-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.selectize-dropdown-content::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.selectize-dropdown-content::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Selectize 已选择的项目样式 */
+.selectize-input .item {
+    font-size: 0.8rem;
+    padding: 4px 8px !important;
+    margin: 2px 4px 2px 0 !important;
+    border-radius: 3px;
+    background-color: #007bff !important;
+    color: white !important;
+    border: none !important;
+}
+
+/* Selectize 下拉选项样式 */
+.selectize-dropdown .option {
+    padding: 10px 12px !important;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s ease;
+}
+
+.selectize-dropdown .option:hover {
+    background-color: #f8f9fa !important;
+}
+
+.selectize-dropdown .option.active {
+    background-color: #e3f2fd !important;
+    color: #007bff !important;
+}
+
+.selectize-dropdown .option.selected {
+    background-color: #e9ecef !important;
+}
+
+/* option-item 样式（自定义渲染） */
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.option-item i {
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    color: #6c757d;
+}
+
+.option-item .option-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 编辑选项样式 - 紧凑版 */
+.custom-botoes {
+    margin: 6px 0;
+}
+
+.custom-botoes .form-group {
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.custom-botoes label {
+    font-size: 0.85rem;
+    margin-bottom: 0;
+}
+
+/* 紧凑的开关样式 */
+.custom-switch {
+    padding-left: 2.25rem;
+    min-height: 1.3rem;
+    margin-bottom: 0.5rem;
+}
+
+.custom-switch .custom-control-label {
+    font-size: 0.8rem;
+    line-height: 1.3;
+    padding-top: 0.1rem;
+}
+
+.custom-switch .custom-control-label::before {
+    height: 1.1rem;
+    width: 1.8rem;
+    top: 0.1rem;
+}
+
+.custom-switch .custom-control-label::after {
+    width: calc(1.1rem - 4px);
+    height: calc(1.1rem - 4px);
+    top: calc(0.1rem + 2px);
+}
+
+.custom-control-input:checked ~ .custom-control-label::after {
+    transform: translateX(0.7rem);
+}
+
+.imagedropaqui {
+    border: 2px dashed #ced4da;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    margin: 10px 0;
+    background-color: #f8f9fa;
+}
+
+.imagedropaqui:hover {
+    border-color: #007bff;
+    background-color: #e3f2fd;
+}
+
+/* 信息按钮样式 */
+.mdi-information-outline {
+    color: #6c757d;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: color 0.2s ease;
+}
+
+.mdi-information-outline:hover {
+    color: #007bff;
+}
+
+/* 加载动画样式 */
+.tools-loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(0,123,255,.3);
+    border-radius: 50%;
+    border-top-color: #007bff;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* 状态指示器 */
+.tools-status-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.tools-status-indicator.active {
+    background-color: #28a745;
+}
+
+.tools-status-indicator.inactive {
+    background-color: #6c757d;
+}
+
+.tools-status-indicator.error {
+    background-color: #dc3545;
+}
+
+/* 紧凑的卡片样式 */
+.card.mini-stat {
+    margin-bottom: 0.75rem;
+}
+
+.card.mini-stat .card-body {
+    padding: 1rem;
+}
+
+.mini-stat-icon i {
+    font-size: 2rem !important;
+}
+
+/* 紧凑的表单元素 */
+.form-control-sm {
+    height: calc(1.5em + 0.4rem + 2px);
+    padding: 0.2rem 0.5rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+textarea.form-control-sm {
+    padding: 0.3rem 0.5rem;
+}
+
+/* Range滑块容器紧凑样式 */
+#corpoautoclona .mt-2,
+#corpoautoclona .mt-3,
+#corpoautoentra .mt-2,
+#corpoautoentra .mt-3 {
+    margin-top: 0.5rem !important;
+}
+
+/* 标签紧凑间距 */
+#corpoautoclona label,
+#corpoautoentra label {
+    margin-bottom: 0.25rem !important;
+}
+
+/* 段落紧凑间距 */
+#corpoautoclona p,
+#corpoautoentra p {
+    margin-bottom: 0.5rem !important;
+}
+
+.btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+/* 文件输入紧凑样式 */
+.form-control-file {
+    font-size: 0.75rem;
+}
+
+/* Checkbox紧凑样式 */
+.custom-checkbox {
+    min-height: 1rem;
+}
+
+.custom-checkbox .custom-control-label {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    padding-left: 0.25rem;
+}
+
+/* 警告框紧凑样式 */
+.alert {
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+}
+
+/* HR分隔线紧凑样式 */
+hr {
+    margin: 0.5rem 0;
+    border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+/* 自定义滚动条样式 */
+.tab-content::-webkit-scrollbar,
+div[style*="overflow-y: auto"]::-webkit-scrollbar,
+#corpoautoclona::-webkit-scrollbar,
+#corpoautoentra::-webkit-scrollbar,
+#corpoautoedit::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tab-content::-webkit-scrollbar-track,
+div[style*="overflow-y: auto"]::-webkit-scrollbar-track,
+#corpoautoclona::-webkit-scrollbar-track,
+#corpoautoentra::-webkit-scrollbar-track,
+#corpoautoedit::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.tab-content::-webkit-scrollbar-thumb,
+div[style*="overflow-y: auto"]::-webkit-scrollbar-thumb,
+#corpoautoclona::-webkit-scrollbar-thumb,
+#corpoautoentra::-webkit-scrollbar-thumb,
+#corpoautoedit::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+}
+
+.tab-content::-webkit-scrollbar-thumb:hover,
+div[style*="overflow-y: auto"]::-webkit-scrollbar-thumb:hover,
+#corpoautoclona::-webkit-scrollbar-thumb:hover,
+#corpoautoentra::-webkit-scrollbar-thumb:hover,
+#corpoautoedit::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* 响应式样式 */
+@media (max-width: 768px) {
+    .nav-pills .nav-link {
+        font-size: 0.7rem;
+        padding: 5px 8px;
+    }
+    
+    .nav-pills .nav-link span {
+        display: none !important;
+    }
+    
+    .imagedropaqui {
+        padding: 10px;
+    }
+}
+
+/* 暗色主题支持 */
+@media (prefers-color-scheme: dark) {
+    .imagedropaqui {
+        background-color: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+    
+    .imagedropaqui:hover {
+        border-color: #4299e1;
+        background-color: #2a4365;
+    }
+    
+    .selectizeeditagrupos .selectize-input,
+    .selectadmin .selectize-input,
+    .selectizedestroigrupos .selectize-input {
+        background-color: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+    
+    .selectizeeditagrupos .selectize-dropdown,
+    .selectadmin .selectize-dropdown,
+    .selectizedestroigrupos .selectize-dropdown {
+        background-color: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+}
+
+/* 编辑群组和销毁群组选择器 - 统一样式 */
+.selectize-edit-groups,
+.selectize-destroy-groups {
+    width: 100%;
+}
+
+/* 确保 Selectize 控件正确显示 */
+.selectize-edit-groups + .selectize-control,
+.selectize-destroy-groups + .selectize-control {
+    width: 100%;
+}
+
+/* 确保下拉框不被裁剪 */
+.selectize-edit-groups + .selectize-control .selectize-dropdown,
+.selectize-destroy-groups + .selectize-control .selectize-dropdown,
+#selectizeeditagrupos + .selectize-control .selectize-dropdown,
+#selectGC + .selectize-control .selectize-dropdown {
+    position: fixed !important;
+    z-index: 999999 !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    background: white !important;
+    border: 1px solid #ccc !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    border-radius: 4px !important;
+}
+
+/* 确保下拉框内容可滚动 */
+.selectize-edit-groups + .selectize-control .selectize-dropdown-content,
+.selectize-destroy-groups + .selectize-control .selectize-dropdown-content,
+#selectizeeditagrupos + .selectize-control .selectize-dropdown-content,
+#selectGC + .selectize-control .selectize-dropdown-content {
+    max-height: 280px !important;
+    overflow-y: auto !important;
+}

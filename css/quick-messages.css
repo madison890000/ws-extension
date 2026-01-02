@@ -1,0 +1,312 @@
+/**
+ * 快捷消息模板面板样式
+ * Quick Messages Template Panel Styles
+ * 参考原版 WhatsAppNew 的样式实现
+ */
+
+/* 快捷消息面板容器 */
+.msgsalvasrapidasdiv {
+    position: relative;
+    width: 100%;
+    background: #f0f2f5;
+    border-bottom: 1px solid #d1d7db;
+    padding: 0;
+    z-index: 100;
+}
+
+/* 折叠面板卡片 */
+.msgsalvasrapidasdiv .card {
+    border: none;
+    background: transparent;
+    margin-bottom: 0;
+}
+
+.msgsalvasrapidasdiv .card-header {
+    background: #f0f2f5;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 8px 12px;
+}
+
+.msgsalvasrapidasdiv .card-body {
+    background: #ffffff;
+    padding: 8px 12px;
+}
+
+/* 标题样式 */
+.cordamsgrapidatit {
+    color: #3b4a54;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* 搜索框容器 */
+#procurar_msg_rapida {
+    display: none;
+}
+
+#procurar_msg_rapida .input-group-text {
+    background: #ffffff;
+    border: 1px solid #ced4da;
+    border-right: none;
+    padding: 0.25rem 0.5rem;
+}
+
+#filtro-msgs-salvas {
+    border-left: none;
+    font-size: 13px;
+    padding: 0.25rem 0.5rem;
+}
+
+#filtro-msgs-salvas:focus {
+    border-color: #ced4da;
+    box-shadow: none;
+}
+
+/* 模板列表容器 */
+.msgsalvasrapidas {
+    background: #ffffff;
+    padding: 8px 0;
+}
+
+.msgsalvasrapidas .row {
+    margin: 0;
+    padding: 0 8px;
+}
+
+/* 模板按钮容器 */
+.msgrapidabut {
+    display: inline-block;
+    position: relative;
+    margin: 4px 0;
+}
+
+/* 模板按钮样式 */
+.adicionamsgrapida {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 28px 6px 12px;
+    background: #ffffff;
+    border: 1px solid #d1d7db;
+    border-radius: 18px;
+    color: #3b4a54;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adicionamsgrapida:hover {
+    background: #00a884;
+    color: #ffffff;
+    border-color: #00a884;
+    text-decoration: none;
+}
+
+.adicionamsgrapida:active {
+    transform: scale(0.98);
+}
+
+.adicionamsgrapida i {
+    font-size: 16px;
+    margin-right: 4px;
+}
+
+/* 删除按钮样式 */
+.deletamsgrapida {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8696a0;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    z-index: 1;
+}
+
+.deletamsgrapida:hover {
+    color: #f44336;
+    text-decoration: none;
+}
+
+/* 流程标记（多个文件的模板） */
+.adicionamsgrapida.fluxo {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff;
+    border-color: #667eea;
+}
+
+.adicionamsgrapida.fluxo:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    border-color: #764ba2;
+}
+
+/* 进度条容器 */
+.msgrapidas {
+    margin: 8px 12px;
+}
+
+/* 取消按钮 */
+[id^="cancelar_envio_fluxo_"] {
+    font-size: 12px;
+    padding: 4px 12px;
+}
+
+/* 折叠动画 */
+.collapse {
+    transition: height 0.3s ease;
+}
+
+.collapsing {
+    transition: height 0.3s ease;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .msgsalvasrapidasdiv .card-header {
+        flex-direction: column;
+    }
+    
+    .msgsalvasrapidasdiv .card-header .col-sm-2 {
+        width: 100%;
+        margin-left: 0 !important;
+        margin-top: 8px;
+    }
+    
+    #procurar_msg_rapida {
+        width: 100%;
+    }
+    
+    .adicionamsgrapida {
+        max-width: 150px;
+    }
+}
+
+/* 暗色主题支持 */
+@media (prefers-color-scheme: dark) {
+    .msgsalvasrapidasdiv {
+        background: #111b21;
+        border-bottom-color: #2a3942;
+    }
+    
+    .msgsalvasrapidasdiv .card-header {
+        background: #111b21;
+        border-bottom-color: #2a3942;
+    }
+    
+    .msgsalvasrapidasdiv .card-body {
+        background: #0b141a;
+    }
+    
+    .msgsalvasrapidas {
+        background: #0b141a;
+    }
+    
+    .cordamsgrapidatit {
+        color: #e9edef;
+    }
+    
+    .adicionamsgrapida {
+        background: #202c33;
+        border-color: #2a3942;
+        color: #e9edef;
+    }
+    
+    .adicionamsgrapida:hover {
+        background: #00a884;
+        color: #ffffff;
+        border-color: #00a884;
+    }
+    
+    #procurar_msg_rapida .input-group-text {
+        background: #202c33;
+        border-color: #2a3942;
+        color: #8696a0;
+    }
+    
+    #filtro-msgs-salvas {
+        background: #202c33;
+        border-color: #2a3942;
+        color: #e9edef;
+    }
+    
+    #filtro-msgs-salvas::placeholder {
+        color: #8696a0;
+    }
+}
+
+/* 黑色主题支持（localStorage设置） */
+body.blacktheme .msgsalvasrapidasdiv {
+    background: #111b21;
+    border-bottom-color: #2a3942;
+}
+
+body.blacktheme .msgsalvasrapidasdiv .card-header {
+    background: #111b21;
+    border-bottom-color: #2a3942;
+}
+
+body.blacktheme .msgsalvasrapidasdiv .card-body {
+    background: #0b141a;
+}
+
+body.blacktheme .msgsalvasrapidas {
+    background: #0b141a;
+}
+
+body.blacktheme .cordamsgrapidatit {
+    color: #e9edef;
+}
+
+body.blacktheme .adicionamsgrapida {
+    background: #202c33;
+    border-color: #2a3942;
+    color: #e9edef;
+}
+
+body.blacktheme .adicionamsgrapida:hover {
+    background: #00a884;
+    color: #ffffff;
+    border-color: #00a884;
+}
+
+body.blacktheme #procurar_msg_rapida .input-group-text {
+    background: #202c33;
+    border-color: #2a3942;
+    color: #8696a0;
+}
+
+body.blacktheme #filtro-msgs-salvas {
+    background: #202c33;
+    border-color: #2a3942;
+    color: #e9edef;
+}
+
+body.blacktheme #filtro-msgs-salvas::placeholder {
+    color: #8696a0;
+}
+
+/* 排序拖拽样式 */
+.msgsalvasrapidas.ui-sortable .msgrapidabut {
+    cursor: move;
+}
+
+.msgsalvasrapidas.ui-sortable .msgrapidabut.ui-sortable-helper {
+    opacity: 0.8;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.msgsalvasrapidas.ui-sortable .msgrapidabut.ui-sortable-placeholder {
+    visibility: visible !important;
+    background: #e0e0e0;
+    border: 2px dashed #bdbdbd;
+    border-radius: 18px;
+    height: 32px;
+}
+

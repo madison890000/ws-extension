@@ -1,0 +1,38 @@
+{
+    "name": "platform-indicator",
+    "version": "1.0.0",
+    "title": "平台指示器",
+    "description": "显示联系人使用的WhatsApp平台类型（Android、iPhone、Web、Desktop）",
+    "category": "conversation",
+    "enabled": true,
+    "requirements": {
+        "whatsapp_loaded": true,
+        "content_script": true,
+        "inject_script": true
+    },
+    "permissions": [
+        "activeTab",
+        "storage"
+    ],
+    "files": {
+        "content": "content.js",
+        "inject": "inject.js",
+        "icons": "icons/"
+    },
+    "settings": {
+        "show_platform_indicator": {
+            "type": "boolean",
+            "default": true,
+            "title": "显示平台指示器",
+            "description": "在聊天标题旁显示联系人使用的平台类型图标"
+        },
+        "cache_platform_info": {
+            "type": "boolean", 
+            "default": true,
+            "title": "缓存平台信息",
+            "description": "缓存已检测的平台信息以提高性能"
+        }
+    },
+    "author": "WhatsUp-Tool",
+    "license": "MIT"
+}

@@ -1,0 +1,315 @@
+/**
+ * Sticker Maker Module - Styles
+ * 贴纸制作工具 - 样式
+ */
+
+/* Modal */
+#stickerMakerModal .modal-dialog {
+    max-width: 900px;
+}
+
+#stickerMakerModal .modal-body {
+    min-height: 500px;
+    padding: 2rem;
+}
+
+/* Sections */
+.sticker-section {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Upload Area */
+.sticker-upload-area {
+    border: 3px dashed #dee2e6;
+    border-radius: 12px;
+    padding: 3rem 2rem;
+    text-align: center;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.sticker-upload-area:hover {
+    border-color: #0d6efd;
+    background-color: #e7f1ff;
+}
+
+.sticker-upload-area.drag-over {
+    border-color: #0d6efd;
+    background-color: #e7f1ff;
+    transform: scale(1.02);
+}
+
+.sticker-upload-area .upload-icon {
+    margin-bottom: 1rem;
+    color: #6c757d;
+}
+
+.sticker-upload-area .upload-text {
+    font-size: 1.1rem;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.sticker-upload-area .upload-info {
+    margin-top: 1.5rem;
+}
+
+/* Canvas Container */
+.sticker-canvas-container {
+    background: repeating-conic-gradient(#f0f0f0 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+}
+
+#stickerCanvas {
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-radius: 4px;
+}
+
+/* Tools Panel */
+.sticker-tools {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.sticker-tools h6 {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #dee2e6;
+    padding-bottom: 0.5rem;
+}
+
+.tool-group {
+    margin-bottom: 1.5rem;
+}
+
+.tool-group .form-label {
+    font-weight: 500;
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.tool-group .btn-group {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.tool-group .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.tool-group .btn .material-icons {
+    font-size: 1.2rem;
+}
+
+.tool-group .form-select {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 0.5rem;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.tool-group .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13,110,253,.25);
+}
+
+#btnResetSticker {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    font-weight: 500;
+}
+
+/* Preview Container */
+.sticker-preview-container {
+    background: repeating-conic-gradient(#f0f0f0 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+}
+
+#stickerPreview {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+/* Sticker Info */
+.sticker-info {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.sticker-info h6 {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.sticker-info p {
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+    padding-left: 0.5rem;
+    font-size: 1rem;
+}
+
+.sticker-info .alert {
+    font-size: 0.85rem;
+    padding: 0.75rem;
+}
+
+.sticker-info .alert .material-icons {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+}
+
+/* Footer */
+.modal-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #dee2e6;
+}
+
+.sticker-footer-left,
+.sticker-footer-right {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.modal-footer .btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+}
+
+.modal-footer .btn .material-icons {
+    font-size: 1.2rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #stickerMakerModal .modal-dialog {
+        max-width: 100%;
+        margin: 0.5rem;
+    }
+
+    #stickerMakerModal .modal-body {
+        padding: 1rem;
+    }
+
+    .sticker-tools {
+        margin-top: 1rem;
+    }
+
+    .modal-footer {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .sticker-footer-left,
+    .sticker-footer-right {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Animations */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.sticker-upload-area:active {
+    animation: pulse 0.3s ease;
+}
+
+/* Loading State */
+.sticker-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+}
+
+.sticker-loading .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+}
+
+/* Success State */
+.sticker-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+}
+
+.sticker-success .material-icons {
+    font-size: 4rem;
+    color: #198754;
+    margin-bottom: 1rem;
+}
+
+/* Error State */
+.sticker-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+}
+
+.sticker-error .material-icons {
+    font-size: 4rem;
+    color: #dc3545;
+    margin-bottom: 1rem;
+}
+

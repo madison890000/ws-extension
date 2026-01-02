@@ -1,0 +1,87 @@
+/**
+ * 发布状态对话框 - 安全的布局修复
+ * 仅解决层级和响应式问题，不操作DOM
+ */
+
+/* ========================================
+   1. 提升z-index（安全）
+   ======================================== */
+.alertify {
+    z-index: 99999 !important;
+}
+
+.alertify .ajs-dimmer {
+    z-index: 99998 !important;
+}
+
+.alertify .ajs-modal {
+    z-index: 99999 !important;
+}
+
+/* ========================================
+   2. 响应式标签页（安全）
+   ======================================== */
+.alertify .nav-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+.alertify .nav-tabs .nav-item {
+    flex-shrink: 0 !important;
+}
+
+.alertify .nav-tabs .nav-link {
+    white-space: nowrap !important;
+    padding: 0.5rem 0.75rem !important;
+}
+
+/* ========================================
+   3. 小屏幕适配（安全）
+   ======================================== */
+@media (max-width: 900px) {
+    .alertify .ajs-dialog {
+        max-width: 95vw !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .alertify .nav-tabs .nav-link {
+        font-size: 13px !important;
+        padding: 0.4rem 0.6rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .alertify .ajs-dialog {
+        max-width: 98vw !important;
+    }
+    
+    .alertify .nav-tabs .nav-link {
+        font-size: 12px !important;
+        padding: 0.3rem 0.5rem !important;
+    }
+}
+
+/* ========================================
+   4. 防止内容溢出（安全）
+   ======================================== */
+.alertify .ajs-body {
+    overflow-x: hidden !important;
+}
+
+.alertify .card {
+    max-width: 100% !important;
+}
+
+.alertify .row {
+    margin-left: -5px !important;
+    margin-right: -5px !important;
+}
+
+.alertify .col-md-3,
+.alertify .col-sm-6 {
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+}

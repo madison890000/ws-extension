@@ -1,0 +1,226 @@
+/**
+ * Contact Export Manager Styles
+ * 联系人导出管理器样式
+ */
+
+/* Export dialog specific styles */
+.export-dialog .mini-stat {
+    overflow: hidden;
+}
+
+.export-dialog .mini-stat-icon {
+    align-items: center;
+    background-color: #fff;
+    border-radius: 50px;
+    display: flex;
+    justify-content: center;
+    left: 12px;
+    pointer-events: none;
+    position: absolute;
+    top: 12px;
+    z-index: 2;
+}
+
+.export-dialog .selectize-control {
+    margin-bottom: 10px;
+}
+
+.export-dialog .selectize-input {
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    min-height: 38px;
+    padding: 8px 12px;
+}
+
+.export-dialog .selectize-dropdown {
+    border: 1px solid #ced4da;
+    border-top: none;
+    border-radius: 0 0 0.25rem 0.25rem;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.export-dialog .custom-control-label {
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.export-dialog .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.export-dialog .form-check-input:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.export-dialog .badge {
+    font-size: 0.7em;
+    padding: 0.25em 0.4em;
+}
+
+.export-dialog .badge-success {
+    color: #fff;
+    background-color: #06d755;
+}
+
+/* Radio button groups */
+.export-dialog .row-radios .custom-control {
+    margin-bottom: 15px;
+}
+
+.export-dialog .row-radios .custom-control .form-group {
+    margin-left: 25px;
+    margin-top: 10px;
+}
+
+/* Export format selection */
+.export-dialog .form-check-inline {
+    margin-right: 1rem;
+}
+
+.export-dialog .form-check-label {
+    cursor: pointer;
+}
+
+/* Loading state styles */
+.export-loading {
+    text-align: center;
+    padding: 20px;
+}
+
+.export-loading .spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Success message styles */
+.export-success {
+    text-align: center;
+    padding: 20px;
+}
+
+.export-success .success-icon {
+    color: #28a745;
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+/* Error message styles */
+.export-error {
+    text-align: center;
+    padding: 20px;
+}
+
+.export-error .error-icon {
+    color: #dc3545;
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .export-dialog .mini-stat-desc {
+        font-size: 0.9rem;
+    }
+    
+    .export-dialog .custom-control-label {
+        font-size: 0.9rem;
+    }
+    
+    .export-dialog .selectize-input {
+        min-height: 35px;
+        padding: 6px 10px;
+    }
+}
+
+/* Dark theme support */
+.dark .export-dialog {
+    color: #fff;
+}
+
+.dark .export-dialog .card {
+    background-color: #2c3e50;
+    border-color: #34495e;
+}
+
+.dark .export-dialog .custom-control-label {
+    color: #fff;
+}
+
+.dark .export-dialog .selectize-input {
+    background-color: #34495e;
+    border-color: #4a5f7a;
+    color: #fff;
+}
+
+.dark .export-dialog .selectize-dropdown {
+    background-color: #34495e;
+    border-color: #4a5f7a;
+    color: #fff;
+}
+
+.dark .export-dialog .form-check-label {
+    color: #fff;
+}
+
+/* Animation for smooth transitions */
+.export-dialog .custom-control .form-group {
+    transition: all 0.3s ease;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+}
+
+.export-dialog .custom-control-input:checked ~ .custom-control-label + .form-group {
+    opacity: 1;
+    max-height: 500px;
+}
+
+/* Selectize customization */
+.selectize-control.selectizecontatos .selectize-input,
+.selectize-control.selectizepartgrupos .selectize-input {
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.selectize-control.selectizecontatos .selectize-input:focus,
+.selectize-control.selectizepartgrupos .selectize-input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+}
+
+.selectize-control.selectizecontatos .selectize-dropdown,
+.selectize-control.selectizepartgrupos .selectize-dropdown {
+    border: 1px solid #007bff;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Item styling */
+.selectize-control .selectize-input > div {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    padding: 2px 8px;
+    margin: 2px;
+}
+
+.selectize-control .selectize-input > div .remove {
+    color: rgba(255,255,255,0.7);
+    border-left: 1px solid rgba(255,255,255,0.3);
+    padding-left: 5px;
+    margin-left: 5px;
+}
+
+.selectize-control .selectize-input > div .remove:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.1);
+    border-radius: 0 3px 3px 0;
+}
+

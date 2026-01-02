@@ -1,0 +1,52 @@
+/**
+ * Group Clone Module - Styles
+ */
+
+#groupCloneModal .modal-dialog {
+    max-width: 700px;
+}
+
+#groupCloneModal .nav-tabs {
+    border-bottom: 2px solid #dee2e6;
+}
+
+#groupCloneModal .nav-link {
+    color: #6c757d;
+    border: none;
+    border-bottom: 2px solid transparent;
+}
+
+#groupCloneModal .nav-link.active {
+    color: #0d6efd;
+    border-bottom-color: #0d6efd;
+}
+
+#groupCloneModal textarea {
+    font-family: monospace;
+    font-size: 0.9rem;
+}
+
+#groupCloneModal .progress {
+    height: 25px;
+}
+
+#groupCloneModal .progress-bar {
+    font-size: 0.9rem;
+}
+
+.clone-result-item {
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+}
+
+.clone-result-success {
+    background-color: #d1e7dd;
+    border-left: 4px solid #198754;
+}
+
+.clone-result-error {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+}
+
