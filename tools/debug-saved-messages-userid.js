@@ -85,7 +85,7 @@
     // 4. 检查 API 端点
     console.log('\n%c4. 检查 API 端点', 'color: #2196F3; font-weight: bold');
     
-    const baseUrl = window.API_CONFIG?.baseURL || 'https://ws.365sexy.com';
+    const baseUrl = window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn';
     const listEndpoint = `${baseUrl}/saved-messages?user_id=${userId}`;
     const createEndpoint = `${baseUrl}/saved-messages`;
     const deleteEndpoint = `${baseUrl}/saved-messages/{id}?user_id=${userId}`;
@@ -137,7 +137,7 @@
         
         try {
             const apiUrl = window.API_CONFIG?.endpoints?.savedMessages?.create() || 
-                `${window.API_CONFIG?.baseURL || 'https://ws.365sexy.com'}/saved-messages`;
+                `${window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn'}/saved-messages`;
             
             console.log('API 端点:', apiUrl);
             
@@ -171,7 +171,7 @@
         
         try {
             const apiUrl = window.API_CONFIG?.endpoints?.savedMessages?.list(userId) || 
-                `${window.API_CONFIG?.baseURL || 'https://ws.365sexy.com'}/saved-messages?user_id=${userId}`;
+                `${window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn'}/saved-messages?user_id=${userId}`;
             
             console.log('API 端点:', apiUrl);
             

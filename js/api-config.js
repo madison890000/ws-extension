@@ -27,7 +27,7 @@
      * 开发环境 API 配置
      */
     const DEVELOPMENT_CONFIG = {
-        baseURL: 'http://ws.365sexy.com',
+        baseURL: 'https://test-whatsapp.traneasy.com.cn',
         apiVersion: 'v1',
         timeout: 30000 // 30秒超时
     };
@@ -36,7 +36,7 @@
      * 生产环境 API 配置
      */
     const PRODUCTION_CONFIG = {
-        baseURL: 'https://ws.365sexy.com',
+        baseURL: 'https://test-whatsapp.traneasy.com.cn',
         apiVersion: 'v1',
         timeout: 30000
     };

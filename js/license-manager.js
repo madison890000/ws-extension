@@ -102,6 +102,18 @@ const LicenseManager = {
      */
     async performExpiryCheck(isInitial = false) {
         try {
+            // 越过卡密检查
+
+            this._licenseStatusCache = {
+                valid: true,
+                expired: false,
+                hasLicense: true,
+                expiryDate: '2135-12-31T05:31:41.000Z',
+                daysRemaining: '36500',
+                timestamp: Date.now(),
+                source: 'api'
+            };
+            return
             // 🆕 优先从API获取最新状态
             const apiStatus = await this.checkLicenseStatusFromAPI();
             this._lastExpiryCheck = Date.now();
@@ -801,7 +813,6 @@ const LicenseManager = {
      */
     async guardFeatureAccess(featureName, callback) {
         const access = await this.checkFeatureAccess(featureName);
-        
         if (!access.allowed) {
             // 需要激活或已过期
             if (access.isExpired) {

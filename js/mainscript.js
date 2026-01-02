@@ -1,5 +1,5 @@
 /**
- * WhatsUp+ Main Content Script
+ * Traneasy Main Content Script
  * Injected into WhatsApp Web to provide enhanced functionality
  */
 
@@ -926,7 +926,7 @@ var ExtensionUI = {
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
             </svg>
         `;
-        fallbackButton.title = 'WhatsUp+ Options';
+        fallbackButton.title = 'Traneasy Options';
         fallbackButton.style.cssText = `
             background: #25d366;
             border: none;
@@ -1013,7 +1013,7 @@ var ExtensionUI = {
             button.setAttribute('data-toggle', 'dropdown');
             button.setAttribute('aria-haspopup', 'true');
             button.setAttribute('aria-expanded', 'false');
-            button.setAttribute('aria-label', 'WhatsUp+ Menu');
+            button.setAttribute('aria-label', 'Traneasy Menu');
             button.style.cssText = `
                 display: inline-flex;
                 align-items: center;
@@ -1031,14 +1031,14 @@ var ExtensionUI = {
             button.onmouseenter = function() { this.style.background = 'rgba(11, 20, 26, 0.05)'; };
             button.onmouseleave = function() { this.style.background = 'transparent'; };
             
-            const icon = document.createElement('i');
-            icon.className = 'mdi mdi-wrench';
-            icon.title = 'WhatsUp+';
+            const icon = document.createElement('img');
+            icon.src = 'chrome-extension://lpbkofhnclhhlaibcklkgaonbbmhjeco/img/logo.png';
+            icon.alt = 'Traneasy';
+            icon.title = 'Traneasy';
             icon.style.cssText = `
-                font-size: 20px;
-                color: #54656f;
+                width: 24px;
+                height: 24px;
                 display: block;
-                line-height: 1;
             `;
             
             const menu = document.createElement('div');
@@ -1775,7 +1775,7 @@ var ExtensionUI = {
                     <div class="mini-stat-desc">
                         <div class="text-white" style="font-size: 0.80rem;">
                             <p>设置您的隐私选项</p>
-                            <h6 class="text-uppercase verti-label text-white-50" style="font-size: 0.50rem;"><strong>WhatsUp+</strong></h6>
+                            <h6 class="text-uppercase verti-label text-white-50" style="font-size: 0.50rem;"><strong>Traneasy</strong></h6>
                         </div>
                         <div class="mini-stat-icon">
                             <i class="mdi mdi-fingerprint-off display-2"></i>
@@ -4414,7 +4414,7 @@ setTimeout(() => {
                     console.log('[Quick Messages] 📡 从 API 获取消息，userId:', userId);
                     
                     const apiUrl = window.API_CONFIG?.endpoints?.savedMessages?.list(userId) || 
-                        `${window.API_CONFIG?.baseURL || 'https://ws.365sexy.com'}/saved-messages?user_id=${userId}`;
+                        `${window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn'}/saved-messages?user_id=${userId}`;
                     
                     const response = await fetch(apiUrl, {
                         method: 'GET',

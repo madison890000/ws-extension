@@ -192,7 +192,7 @@ async function example7_withApiClient() {
     
     // 创建 API 客户端
     const apiClient = {
-        baseURL: 'https://ws.365sexy.com'
+        baseURL: 'https://test-whatsapp.traneasy.com.cn'
     };
     
     // 创建实例并传入 API 客户端

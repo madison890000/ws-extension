@@ -15,7 +15,7 @@ try {
 }
 
 // 优先使用配置中的 URL
-const CONFIG_BASE_URL = globalThis.API_CONFIG?.baseURL || 'https://ws.365sexy.com';
+const CONFIG_BASE_URL = globalThis.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn';
 const API_BASE = `${CONFIG_BASE_URL}/v1`;  // 添加版本前缀
 const PROXY_API_BASE = CONFIG_BASE_URL;    // 代理 API 通常不需要 /v1 前缀，或者按需拼接
 
@@ -2640,7 +2640,7 @@ async function handleUpdateAlarm(alarm) {
  */
 async function performUpdateCheck() {
     const currentVersion = chrome.runtime.getManifest().version;
-    const apiBaseUrl = globalThis.API_CONFIG?.baseURL || 'https://ws.365sexy.com';
+    const apiBaseUrl = globalThis.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn';
     
     console.log('[UpdateChecker] 🔍 检查更新，当前版本:', currentVersion);
     

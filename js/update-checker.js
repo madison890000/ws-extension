@@ -21,7 +21,7 @@
         if (typeof API_CONFIG !== 'undefined' && API_CONFIG.baseURL) {
             return API_CONFIG.baseURL;
         }
-        return 'https://ws.365sexy.com';
+        return 'https://test-whatsapp.traneasy.com.cn';
     };
 
     // 获取当前扩展版本

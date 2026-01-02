@@ -89,7 +89,7 @@
             
             try {
                 const apiUrl = window.API_CONFIG?.endpoints?.savedMessages?.create() || 
-                    `${window.API_CONFIG?.baseURL || 'https://ws.365sexy.com'}/saved-messages`;
+                    `${window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn'}/saved-messages`;
                 
                 console.log('API 端点:', apiUrl);
                 

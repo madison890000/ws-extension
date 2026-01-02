@@ -145,6 +145,7 @@
       "modules/28-auto-update/index.js",
       "modules/platform-indicator/content.js",
       "modules/02-automation/storage-bridge.js",
+      "modules/02-automation/integration.js",
       "js/simple-privacy-manager-v2.js",
       "js/extension-options-ui.js",
       "js/license-manager.js",
@@ -252,7 +253,7 @@
     "*://*.whatsapp.net/*",
     "http://localhost:3000/*",
     "https://wup.plus/*",
-    "https://ws.365sexy.com/*"
+    "https://test-whatsapp.traneasy.com.cn/*"
   ],
 
   "declarative_net_request": {

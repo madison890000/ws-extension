@@ -4098,7 +4098,7 @@
                 let apiSuccess = false;
                 try {
                     const apiUrl = window.API_CONFIG?.endpoints?.savedMessages?.create() || 
-                        `${window.API_CONFIG?.baseURL || 'https://ws.365sexy.com'}/saved-messages`;
+                        `${window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn'}/saved-messages`;
                     
                     const response = await fetch(apiUrl, {
                         method: 'POST',
@@ -4207,7 +4207,7 @@
                         // 尝试从 API 删除
                         const userId = self.getCurrentUserId();
                         const apiUrl = window.API_CONFIG?.endpoints?.savedMessages?.delete(id, userId) || 
-                            `${window.API_CONFIG?.baseURL || 'https://ws.365sexy.com'}/saved-messages/${id}?user_id=${userId}`;
+                            `${window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn'}/saved-messages/${id}?user_id=${userId}`;
                         
                         const response = await fetch(apiUrl, {
                             method: 'DELETE',
@@ -4271,7 +4271,7 @@
                 }
                 
                 const apiUrl = window.API_CONFIG?.endpoints?.savedMessages?.list(userId) || 
-                    `${window.API_CONFIG?.baseURL || 'https://ws.365sexy.com'}/saved-messages?user_id=${userId}`;
+                    `${window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn'}/saved-messages?user_id=${userId}`;
                 
                 const response = await fetch(apiUrl, {
                     method: 'GET',
@@ -4369,7 +4369,7 @@
                     try {
                         const userId = this.getCurrentUserId();
                         const apiUrl = window.API_CONFIG?.endpoints?.savedMessages?.get(msgId, userId) || 
-                            `${window.API_CONFIG?.baseURL || 'https://ws.365sexy.com'}/saved-messages/${msgId}?user_id=${userId}`;
+                            `${window.API_CONFIG?.baseURL || 'https://test-whatsapp.traneasy.com.cn'}/saved-messages/${msgId}?user_id=${userId}`;
                         
                         const response = await fetch(apiUrl, {
                             method: 'GET',
