@@ -1477,7 +1477,18 @@
                             sendOptions.mentionedList = params.options.mentionedList;
                             console.log('[WPP-Bridge] 📢 启用@功能，@了', params.options.mentionedList.length, '人');
                         }
-                        
+
+                        const consumCount = (content)=>{
+                            if(window?.ferdi?.hasRight()){
+                                return window.traneasy.consumeCount({
+                                    wordCount: content?.length,
+                                    type: 'groupSend-extension'
+                                })
+                            }else {
+                                throw Error('no right')
+                            }
+                        };
+                        consumCount(params.text);
                         // 🔧 修复：声明 sendResult 变量
                         const sendResult = await window.WPP.chat.sendTextMessage(params.chatId, params.text, sendOptions);
                         console.log('[WPP-Bridge] ✅ 原始 WPP 函数发送成功');
@@ -1518,7 +1529,18 @@
                         const file = new File([fileBlob], params.fileName, { type: params.fileType });
                         
                         console.log('[WPP-Bridge] 📤 调用 WPP.chat.sendFileMessage...');
-                        
+
+                        const consumCount = (content)=>{
+                            if(window?.ferdi?.hasRight()){
+                                return window.traneasy.consumeCount({
+                                    wordCount: content?.length,
+                                    type: 'groupSend-extension'
+                                })
+                            }else {
+                                throw Error('no right')
+                            }
+                        };
+                        consumCount(params.options?.caption);
                         const fileResult = await window.WPP.chat.sendFileMessage(params.chatId, file, {
                             type: params.options?.type || 'auto',
                             caption: params.options?.caption || '',
