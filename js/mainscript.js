@@ -1126,7 +1126,7 @@ var ExtensionUI = {
             {id: 'cria-exportador', icon: 'mdi-database-export', text: menuTexts.exportContacts},
             {id: 'cria-exportadorconfig', icon: 'mdi-transfer', text: menuTexts.exportBackup, badge: menuTexts.newBadge, badgeColor: '#06d755'},
             {id: 'cria-analytics', icon: 'mdi-google-analytics', text: menuTexts.reports, badge: menuTexts.newBadge, badgeColor: '#06d755'},
-            {id: 'check-update', icon: 'mdi-update', text: menuTexts.checkUpdate || '检查更新', badge: '', badgeColor: '#25D366', dynamic: true}
+            //{id: 'check-update', icon: 'mdi-update', text: menuTexts.checkUpdate || '检查更新', badge: '', badgeColor: '#25D366', dynamic: true}
         ];
         
         // Add premium menu items
@@ -1230,7 +1230,7 @@ var ExtensionUI = {
             'number-checker': () => this.handleNumberChecker(),
             'cria-exportadorconfig': () => this.handleExportImportBackup(),
             'cria-analytics': () => this.handleReports(),
-            'check-update': () => this.handleCheckUpdate()
+            // 'check-update': () => this.handleCheckUpdate()
         };
         
         // Add click listeners to all menu items
@@ -1392,7 +1392,7 @@ var ExtensionUI = {
             exportBackup: '导出/导入备份',
             reports: '报告',
             scheduledMessages: '定时消息',
-            checkUpdate: '检查更新'
+            // checkUpdate: '检查更新'
         };
     },
     
