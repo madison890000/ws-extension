@@ -854,15 +854,55 @@ async function uploadFile(number, filename, type, file) {
 
 /**
  * 链接预览
+ * 调用自托管的预览服务获取链接元数据
  */
 async function getLinkPreview(link) {
     try {
-        const response = await fetch(`${PROXY_API_BASE}/preview/${link}`);
-        const data = await response.text();
-        return data;
+        // 使用自托管的预览服务
+        const encodedLink = encodeURIComponent(link);
+        const response = await fetch(`${PROXY_API_BASE}/preview/${encodedLink}`);
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            // 返回与 wup.plus 兼容的格式
+            return JSON.stringify({
+                title: result.data.title || '',
+                description: result.data.description || '',
+                url: result.data.url || link,
+                image: result.data.image || '',
+                mediaType: result.data.mediaType || 'website',
+                siteName: result.data.siteName || ''
+            });
+        }
+        
+        return JSON.stringify({ error: result.error || 'Preview failed' });
     } catch (error) {
         console.error("获取链接预览失败:", error);
-        return null;
+        return JSON.stringify({ error: error.message });
+    }
+}
+
+/**
+ * 获取图片并转换为 base64
+ */
+async function getImageBase64(imageUrl) {
+    try {
+        const encodedUrl = encodeURIComponent(imageUrl);
+        const response = await fetch(`${PROXY_API_BASE}/preview/image/${encodedUrl}`);
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            return JSON.stringify({
+                base64: result.data.base64,
+                contentType: result.data.contentType,
+                size: result.data.size
+            });
+        }
+        
+        return JSON.stringify({ error: result.error || 'Image download failed' });
+    } catch (error) {
+        console.error("获取图片失败:", error);
+        return JSON.stringify({ error: error.message });
     }
 }
 
@@ -1194,7 +1234,7 @@ function toDataUrl(url, callback) {
 // =============================================================================
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
-    const tipo = request.tipo || request.type;
+    const tipo = request.tipo || request.type || request.action;
     
     // 异步处理消息
     (async () => {
@@ -1282,6 +1322,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 case "linkpreview":
                     const previewData = await getLinkPreview(request.link);
                     return {resposta: previewData};
+                
+                case "getimagebase64":
+                    const imageBase64 = await getImageBase64(request.url);
+                    return {resposta: imageBase64};
                 
                 // ===== 群组相关 =====
                 case "api-restaga-grupos":
