@@ -1841,6 +1841,9 @@
     background: #2a2f39;
     border-color: #3d4450;
 }
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-dropdown .selectize-dropdown-content{
+    background: #2a2f39 !important;
+}
 
 .msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-dropdown .option {
     color: #e9ecef;

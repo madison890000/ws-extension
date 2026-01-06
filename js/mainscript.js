@@ -524,6 +524,23 @@ window.addEventListener("PegaNoBd", function(event) {
     });
 }, false);
 
+// 系统主题切换监听
+const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+function handleThemeChange(e) {
+  if (typeof ExtensionUI === 'undefined' || !ExtensionUI.handleDarkTheme) {
+    console.log('ExtensionUI 尚未初始化，跳过主题切换');
+    return;
+  }
+  if (e.matches) {
+    console.log('~~~~~~~~~~~~~~切换为深色模式');
+  } else {
+    console.log('~~~~~~~~~~~~~切换为浅色模式');
+  }
+  ExtensionUI.handleDarkTheme();
+}
+// 监听变化
+mediaQuery.addEventListener('change', handleThemeChange);
+
 // Script injection utility with safety checks
 function injectScript(src, id) {
     if (!document.getElementById(id)) {
@@ -1490,8 +1507,10 @@ var ExtensionUI = {
                     .set('title', '<i class="mdi mdi-clock-outline mr-2"></i> ' + (this.getMenuTexts().scheduledMessages || '定时消息'))
                     .set('labels', { ok: '', cancel: 'CLOSE' })
                     .set('closable', true)
-                    .set('closableByDimmer', false) // 禁止点击遮罩层关闭
+                    .set('closableByDimmer', false)
                     .set('modal', true);
+                
+                dialog.elements.dialog.id = 'scheduled-messages-alertify-dialog';
                 
                 // 绑定删除按钮事件
                 setTimeout(() => {
@@ -1566,7 +1585,7 @@ var ExtensionUI = {
             <div id="scheduled-messages-dialog" style="min-width: 450px;">
                 <table style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
+                        <tr style="border-bottom: 2px solid #ddd;">
                             <th style="padding: 12px; text-align: left;">Name</th>
                             <th style="padding: 12px; text-align: left;">Date and time</th>
                             <th style="padding: 12px; text-align: center;">Delete</th>

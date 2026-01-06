@@ -35,6 +35,10 @@
     animation: optionsSlideUp 0.2s ease;
     overflow: hidden;
 }
+/* ========== 定时消息深色弹框样式 ========== */
+body.dark #scheduled-messages-alertify-dialog {
+    background: #2a2f39 !important;
+}
 
 @keyframes optionsSlideUp {
     from {
