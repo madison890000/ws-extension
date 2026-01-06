@@ -2163,6 +2163,27 @@ class PostStatusUI {
         console.log('[PostStatus] 📊 开始获取真实状态统计数据...');
         
         try {
+            // 🔧 同步统计数据：从 scheduler 获取真实的待发送数量（与 loadScheduledStatuses 保持一致）
+            try {
+                if (window.statusScheduler) {
+                    const schedulerStats = window.statusScheduler.getStatistics();
+                    const localStats = this.getStatusStats();
+                    
+                    if (localStats.pendingScheduled !== schedulerStats.pending || 
+                    localStats.totalScheduled !== schedulerStats.total) {
+                    console.log('[PostStatus] 🔄 同步 scheduler 统计数据:', {
+                        local: { pending: localStats.pendingScheduled, total: localStats.totalScheduled },
+                        scheduler: { pending: schedulerStats.pending, total: schedulerStats.total }
+                    });
+                    localStats.pendingScheduled = schedulerStats.pending;
+                    localStats.totalScheduled = schedulerStats.total;
+                    this.saveStatusStats(localStats);
+                }
+                }
+            } catch (error) {
+                console.error('[PostStatus] Failed to sync scheduler stats:', error);
+            }
+            
             // 确保桥接已就绪
             await this.ensureBridgeReady();
             
@@ -2171,7 +2192,8 @@ class PostStatusUI {
             console.log('[PostStatus] 📊 获取到状态数据:', statusData);
             
             if (!statusData) {
-                console.warn('[PostStatus] 没有获取到状态数据');
+                console.warn('[PostStatus] 没有获取到状态数据，刷新本地统计显示');
+                this.refreshStatsDisplay(this.getStatusStats());
                 return null;
             }
             
@@ -2202,6 +2224,7 @@ class PostStatusUI {
             
         } catch (error) {
             console.error('[PostStatus] 获取真实状态统计失败:', error);
+            this.refreshStatsDisplay(this.getStatusStats());
             return null;
         }
     }
@@ -2345,7 +2368,7 @@ class PostStatusUI {
             const newStatsRow = document.querySelector('.post-status-stats-row');
             if (newStatsRow) {
                 const statCards = newStatsRow.querySelectorAll('.post-status-stat-card');
-                if (statCards.length >= 4) {
+                if (statCards.length >= 2) {
                     // 第1个卡片：总发送数
                     const card1Value = statCards[0].querySelector('.post-status-stat-value');
                     if (card1Value) card1Value.textContent = stats.totalSent;
@@ -2354,15 +2377,9 @@ class PostStatusUI {
                     const card2Value = statCards[1].querySelector('.post-status-stat-value');
                     if (card2Value) card2Value.textContent = stats.totalScheduled;
                     
-                    // 第3个卡片：总浏览数
-                    const card3Value = statCards[2].querySelector('.post-status-stat-value');
-                    if (card3Value) card3Value.textContent = stats.totalViews;
-                    
-                    // 第4个卡片：总参与度
-                    const card4Value = statCards[3].querySelector('.post-status-stat-value');
-                    if (card4Value) {
-                        card4Value.innerHTML = `${stats.totalEngagement || 0} <small style="font-size: 14px; font-weight: 400;">(${stats.engagementRate || 0}%)</small>`;
-                    }
+                    // 更新待发送数量（第2个卡片的子文本）
+                    const card2Sub = statCards[1].querySelector('.post-status-stat-sub span');
+                    if (card2Sub) card2Sub.textContent = `${stats.pendingScheduled} ${getPostStatusText('pendentes') || 'pendentes'}`;
                     
                     console.log('[PostStatus] 新版统计卡片已刷新:', stats);
                     return;

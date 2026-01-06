@@ -1027,7 +1027,7 @@
                             }
                             
                             // 提取群组名称
-                            const groupName = group.name || group.subject || groupId || 'Unknown Group';
+                            const groupName = group.name || group.formattedTitle || group.contact?.name||group.subject || groupId || 'Unknown Group';
                             
                             // 提取成员数
                             let currentMembers = 0;
