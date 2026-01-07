@@ -1845,6 +1845,14 @@
     background: #2a2f39 !important;
 }
 
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-dropdown .selectize-dropdown-content .custom-option-item{
+    color: #e9ecef !important;
+}
+
+.msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-dropdown .selectize-dropdown-content .custom-option-item.active{
+    color: #3d4450 !important;
+}
+
 .msg-broadcast-modal-overlay.dark .msg-broadcast-modal .selectize-dropdown .option {
     color: #e9ecef;
 }

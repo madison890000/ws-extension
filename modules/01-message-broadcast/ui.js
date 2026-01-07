@@ -2620,7 +2620,7 @@
                     option: function(item, escape) {
                         const icon = item.type === 'group' ? 'mdi-account-group' : 'mdi-account';
                         const color = item.type === 'group' ? '#25D366' : '#3051d3';
-                        return '<div class="option-item">' +
+                        return '<div class="option-item custom-option-item">' +
                                '<i class="mdi ' + icon + '" style="color:' + color + ';margin-right:8px;"></i> ' +
                                '<span class="option-text">' + escape(item.text) + '</span>' +
                                '</div>';
@@ -2698,7 +2698,7 @@
                 placeholder: `点击搜索群组... (共 ${groups.length} 个群组)`,
                 render: {
                     option: function(item, escape) {
-                        return '<div class="option-item">' +
+                        return '<div class="option-item custom-option-item">' +
                                '<i class="mdi mdi-account-group"></i> ' +
                                '<span class="option-text">' + escape(item.text) + '</span>' +
                                '</div>';
