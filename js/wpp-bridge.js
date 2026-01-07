@@ -1690,7 +1690,8 @@
                                 pushname: contactInfo.pushname || '',
                                 isMyContact: contactInfo.isMyContact || false,
                                 isGroup: contactInfo.isGroup || false,
-                                isBusiness: contactInfo.isBusiness || false
+                                isBusiness: contactInfo.isBusiness || false,
+                                phoneNumber: (contactInfo.pnForLid ? contactInfo.pnForLid.split('+')[1] : '') || contactInfo.phoneNumber?.user || ''
                             };
                             console.log(`[WPP-Bridge] ✅ 成功获取联系人信息: ${result.name}`);
                         }

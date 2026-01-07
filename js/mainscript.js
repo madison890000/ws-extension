@@ -5151,6 +5151,7 @@ setTimeout(() => {
                     const contactInfo = await window.WPPBridgeClient.getContactInfo(chatId);
                     contactName = contactInfo.name || contactInfo.pushname || contactPhone;
                     contactAvatar = contactInfo.profilePicThumb || '';
+                    contactPhone = contactInfo.phoneNumber || contactPhone;
                     console.log('[Schedule Message] 联系人信息:', contactInfo);
                 } catch (e) {
                     console.warn('[Schedule Message] 获取联系人信息失败:', e);
