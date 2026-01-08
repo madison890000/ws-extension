@@ -369,6 +369,9 @@ async function updateNetworkRules() {
         return true;
     } catch (error) {
         console.error("更新网络规则失败:", error);
+        setTimeout(() => {
+            closeAndReopenWhatsApp();
+        }, 1000);
         return false;
     }
 }
@@ -1140,6 +1143,7 @@ async function sendButtonMessage(number, content, to, buttons, filename, type, f
  * 重新加载所有WhatsApp Web标签页
  */
 function reloadWhatsAppTabs() {
+    console.log("reload whatsapp ~~~~~~~~~~~~~~~~~~~~~~~~")
     chrome.tabs.query({url: "*://web.whatsapp.com/*"}, function(tabs) {
         if (tabs && tabs.length > 0) {
             for (let i = 0; i < tabs.length; i++) {
