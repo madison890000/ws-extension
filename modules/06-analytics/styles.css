@@ -481,10 +481,10 @@ div[style*="overflow-y: scroll"]::-webkit-scrollbar-thumb:hover {
         color: #e2e8f0;
     }
     
-    .card {
+    /* .card {
         background-color: #4a5568;
         color: #e2e8f0;
-    }
+    } */
     
     .text-muted {
         color: #a0aec0 !important;
