@@ -22,7 +22,7 @@
   },
 
   "content_scripts": [{
-    "matches": ["*://web.whatsapp.com/*"],
+    "matches": ["*://web.whatsapp.com/*", "*://localhost/*"],
     "js": [
       "js/early-privacy-injector.js",
       "js/wpp-bridge-client.js",
@@ -181,7 +181,7 @@
     "run_at": "document_start"
   },
   {
-    "matches": ["*://web.whatsapp.com/*"],
+    "matches": ["*://web.whatsapp.com/*", "*://localhost/*"],
     "js": [
       "modules/05-group-management/clone-group-injected.js",
       "modules/05-group-management/auto-join-optimized.js",
@@ -252,6 +252,7 @@
     "*://*.whatsapp.com/*",
     "*://*.whatsapp.net/*",
     "http://localhost:3000/*",
+    "*://localhost/*",
     "https://wup.plus/*",
     "https://test-whatsapp.traneasy.com.cn/*"
   ],
@@ -261,7 +262,7 @@
   },
 
   "web_accessible_resources": [{
-    "matches": ["*://web.whatsapp.com/*"],
+    "matches": ["*://web.whatsapp.com/*", "*://localhost/*"],
     "resources": [
       "js/*",
       "js/public/*",
