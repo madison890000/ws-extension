@@ -796,6 +796,7 @@ var ExtensionUI = {
         const startSearch = () => {
             // Wait for WhatsApp header to load using original selector logic
             const headerInterval = setInterval(() => {
+                console.log("开始创建扩展图标按钮！")
                 try {
                     // 检查页面是否已经加载完成
                     if (document.readyState === 'loading') {
@@ -811,12 +812,11 @@ var ExtensionUI = {
                     }
                     
                     // 方法1: 查找左侧聊天列表区域的顶部header和按钮容器
-                    const headers = document.querySelectorAll('header');
+                    const headers = document.querySelectorAll('header:not([tabindex])[class]');
                     let plusButton = null;
                     
                     for (let header of headers) {
                         const rect = header.getBoundingClientRect();
-                        
                         // 左侧聊天列表的header特征
                         if (rect.y < 150 && rect.x < 500 && rect.width > 200 && rect.width < 600) {
                             const hasWhatsAppText = header.textContent.includes('WhatsApp');
