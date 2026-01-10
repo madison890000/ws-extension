@@ -149,6 +149,7 @@
       "js/simple-privacy-manager-v2.js",
       "js/extension-options-ui.js",
       "js/license-manager.js",
+      "js/wa-bootstrap.js",
       "js/mainscript.js"
     ],
     "css": [
