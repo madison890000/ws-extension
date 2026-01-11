@@ -2596,13 +2596,22 @@
                 });
             }
 
-            // 销毁旧的实例（如果存在）
-            if ($select[0].selectize) {
-                $select[0].selectize.destroy();
+            // 步骤1: 使用 jQuery data 检查并销毁实例
+            const existingSelectize = $select.data('selectize');
+            if (existingSelectize) {
+                existingSelectize.destroy();
+                $select.removeData('selectize');
             }
 
+            // 步骤2: 清理所有 Selectize 生成的 DOM 残留
+            $select.parent('.selectize-control').remove();
+            $select.show();
+            $select.removeAttr('style');
+
+            // 步骤3: 确保原始 select 元素完全可见
+            $select.show();
+
             $select.selectize({
-                plugins: ['remove_button'],
                 delimiter: ',',
                 persist: false,
                 options: allOptions,
@@ -3114,9 +3123,9 @@
                     if (typeof window.refreshWUPEContacts === 'function') {
                         try {
                             await window.refreshWUPEContacts();
-                            
+
                             if (type === 'contacts') {
-                                self.reloadContactsSelector();
+                                await self.reloadContactsSelector();
                             } else if (type === 'groupMembers') {
                                 await self.reloadGroupsSelector();
                             }
@@ -3202,37 +3211,65 @@
         },
         
         /**
-         * 重新加载联系人选择器
+         * 重新加载联系人选择器（包含联系人和群组）
          */
-        reloadContactsSelector: function() {
+        reloadContactsSelector: async function() {
             const $select = $('#msgBroadcastContacts');
-            if ($select.length === 0 || !$select[0].selectize) return;
-            
+            if ($select.length === 0) return;
+
+            // 🔧 修复：如果 Selectize 实例不存在，先初始化
+            if (!$select[0].selectize) {
+                console.log('[MessageBroadcast] 🔄 Selectize实例不存在，重新初始化...');
+                await this.initializeContactsSelect();
+                return;
+            }
+
             // 清空现有选项
             const selectize = $select[0].selectize;
             selectize.clearOptions();
-            
-            // 使用统一的获取函数
-            const contacts = this.getUniqueContacts();
 
-            // 🔍 调试：打印联系人详细信息
-            console.log('[MessageBroadcast] 📋 联系人总数:', contacts.length);
-            if (contacts.length > 0) {
-                console.log('[MessageBroadcast] 📋 前5个联系人详细信息:');
-                contacts.slice(0, 5).forEach((contact, idx) => {
-                    console.log(`  ${idx + 1}.`, {
-                        value: contact.value,
-                        text: contact.text,
-                        原始数据: contact
-                    });
-                });
-            }
+            // 🔧 修复：同时获取联系人和群组数据，合并显示
+            let contacts = await this.getUniqueContacts();
+            let groups = await this.getUniqueGroups();
 
-            // 添加新选项
-            contacts.forEach(contact => {
-                selectize.addOption(contact);
+            // 为联系人和群组添加类型标识
+            contacts = contacts.map(c => ({
+                ...c,
+                type: 'contact',
+                icon: 'mdi-account'
+            }));
+
+            groups = groups.map(g => ({
+                ...g,
+                type: 'group',
+                icon: 'mdi-account-group'
+            }));
+
+            // 合并联系人和群组
+            const allOptions = [...contacts, ...groups];
+
+            // 🔍 调试：打印数据信息
+            console.log('[MessageBroadcast] 📋 刷新后的数据:', {
+                联系人数: contacts.length,
+                群组数: groups.length,
+                总数: allOptions.length
             });
-            
+
+            // 添加所有选项
+            allOptions.forEach(item => {
+                selectize.addOption(item);
+            });
+
+            // 更新 optgroups 配置（如果有变化）
+            selectize.settings.optgroups = [
+                { value: 'contact', label: '👤 联系人 (' + contacts.length + ')' },
+                { value: 'group', label: '👥 群组 (' + groups.length + ')' }
+            ];
+
+            // 更新 placeholder
+            selectize.settings.placeholder = `搜索联系人或群组... (共 ${allOptions.length} 个)`;
+            selectize.updatePlaceholder();
+
             selectize.refreshOptions(false);
         },
         
