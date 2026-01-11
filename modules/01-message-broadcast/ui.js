@@ -2596,22 +2596,13 @@
                 });
             }
 
-            // 步骤1: 使用 jQuery data 检查并销毁实例
-            const existingSelectize = $select.data('selectize');
-            if (existingSelectize) {
-                existingSelectize.destroy();
-                $select.removeData('selectize');
+            // 销毁旧的实例（如果存在）
+            if ($select[0].selectize) {
+                $select[0].selectize.destroy();
             }
 
-            // 步骤2: 清理所有 Selectize 生成的 DOM 残留
-            $select.parent('.selectize-control').remove();
-            $select.show();
-            $select.removeAttr('style');
-
-            // 步骤3: 确保原始 select 元素完全可见
-            $select.show();
-
             $select.selectize({
+                plugins: ['remove_button'],
                 delimiter: ',',
                 persist: false,
                 options: allOptions,
@@ -3076,8 +3067,12 @@
             // ========== 其他事件 ==========
             
             // 收件人类型切换 - WA Sender 风格内嵌式面板
-            $('input[name="recipientType"]').on('change', async function() {
+            $('input[name="recipientType"]').off('change').on('change', async function() {
                 const type = $(this).val();
+
+                if (typeof self.resetRecipientSelectizeState === 'function') {
+                    self.resetRecipientSelectizeState();
+                }
                 
                 // 隐藏所有内嵌输入面板
                 $('.msg-broadcast-input-panel').hide();
@@ -3095,6 +3090,10 @@
                 const panelId = panelMap[type];
                 if (panelId) {
                     $(`#${panelId}`).show();
+                }
+                
+                if (typeof self.resetRecipientSelectizeState === 'function') {
+                    self.resetRecipientSelectizeState(type);
                 }
                 
                 // 所有联系人/所有群组：初始化排除选择器
@@ -3123,11 +3122,12 @@
                     if (typeof window.refreshWUPEContacts === 'function') {
                         try {
                             await window.refreshWUPEContacts();
-
+                            
                             if (type === 'contacts') {
-                                await self.reloadContactsSelector();
+                                self.reloadContactsSelector();
                             } else if (type === 'groupMembers') {
-                                await self.reloadGroupsSelector();
+                                // 不重建/不清空数据，只刷新 Selectize 显示与定位
+                                self.resetRecipientSelectizeState?.('groupMembers');
                             }
                         } catch (error) {
                             console.error('[MessageBroadcast] 刷新数据失败:', error);
@@ -3211,66 +3211,24 @@
         },
         
         /**
-         * 重新加载联系人选择器（包含联系人和群组）
+         * 重新加载联系人选择器
          */
-        reloadContactsSelector: async function() {
+        reloadContactsSelector: function() {
             const $select = $('#msgBroadcastContacts');
-            if ($select.length === 0) return;
+            if ($select.length === 0 || !$select[0].selectize) return;
 
-            // 🔧 修复：如果 Selectize 实例不存在，先初始化
-            if (!$select[0].selectize) {
-                console.log('[MessageBroadcast] 🔄 Selectize实例不存在，重新初始化...');
-                await this.initializeContactsSelect();
-                return;
-            }
-
-            // 清空现有选项
             const selectize = $select[0].selectize;
-            selectize.clearOptions();
 
-            // 🔧 修复：同时获取联系人和群组数据，合并显示
-            let contacts = await this.getUniqueContacts();
-            let groups = await this.getUniqueGroups();
+            try {
+                // 不重建/不清空数据，只刷新显示与定位
+                selectize.refreshState?.();
+                selectize.refreshOptions?.(false);
 
-            // 为联系人和群组添加类型标识
-            contacts = contacts.map(c => ({
-                ...c,
-                type: 'contact',
-                icon: 'mdi-account'
-            }));
-
-            groups = groups.map(g => ({
-                ...g,
-                type: 'group',
-                icon: 'mdi-account-group'
-            }));
-
-            // 合并联系人和群组
-            const allOptions = [...contacts, ...groups];
-
-            // 🔍 调试：打印数据信息
-            console.log('[MessageBroadcast] 📋 刷新后的数据:', {
-                联系人数: contacts.length,
-                群组数: groups.length,
-                总数: allOptions.length
-            });
-
-            // 添加所有选项
-            allOptions.forEach(item => {
-                selectize.addOption(item);
-            });
-
-            // 更新 optgroups 配置（如果有变化）
-            selectize.settings.optgroups = [
-                { value: 'contact', label: '👤 联系人 (' + contacts.length + ')' },
-                { value: 'group', label: '👥 群组 (' + groups.length + ')' }
-            ];
-
-            // 更新 placeholder
-            selectize.settings.placeholder = `搜索联系人或群组... (共 ${allOptions.length} 个)`;
-            selectize.updatePlaceholder();
-
-            selectize.refreshOptions(false);
+                if (selectize.isOpen) {
+                    selectize.positionDropdown?.();
+                }
+            } catch (e) {
+            }
         },
         
         /**
@@ -6513,6 +6471,54 @@
                 }
             } catch (error) {
                 console.warn('[MessageBroadcast] 刷新选择器显示失败:', error);
+            }
+        },
+
+        resetRecipientSelectizeState: function(activeType) {
+            try {
+                const getInstance = (selector) => {
+                    const $el = $(selector);
+                    return $el.length > 0 ? $el[0].selectize : null;
+                };
+
+                const closeOne = (selector) => {
+                    const instance = getInstance(selector);
+                    if (!instance) return;
+                    instance.close?.();
+                    instance.blur?.();
+                    instance.refreshState?.();
+                };
+
+                ['#msgBroadcastContacts', '#msgBroadcastGroups', '#msgBroadcastExcludeContacts', '#msgBroadcastExcludeGroups'].forEach(closeOne);
+
+                const selectorByType = {
+                    contacts: ['#msgBroadcastContacts'],
+                    groupMembers: ['#msgBroadcastGroups'],
+                    allContacts: ['#msgBroadcastExcludeContacts'],
+                    allGroups: ['#msgBroadcastExcludeGroups']
+                };
+
+                const toRefresh = selectorByType[activeType] || [];
+                if (toRefresh.length === 0) return;
+
+                const refresh = () => {
+                    toRefresh.forEach((selector) => {
+                        const instance = getInstance(selector);
+                        if (!instance) return;
+                        instance.refreshState?.();
+                        instance.refreshOptions?.(false);
+                        if (instance.isOpen) {
+                            instance.positionDropdown?.();
+                        }
+                    });
+                };
+
+                if (typeof requestAnimationFrame === 'function') {
+                    requestAnimationFrame(refresh);
+                } else {
+                    setTimeout(refresh, 0);
+                }
+            } catch (e) {
             }
         },
         
