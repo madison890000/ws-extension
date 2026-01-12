@@ -1384,11 +1384,12 @@ window.__START_MAIN__ = function () {
                         badge: menuTexts.newBadge,
                         badgeColor: "#9c6aff",
                     },
-                    {
-                        id: "modo-escuro",
-                        icon: "mdi-weather-night",
-                        text: menuTexts.darkTheme,
-                    },
+                    // 0112 屏蔽主题切换按钮
+                    // {
+                    //     id: "modo-escuro",
+                    //     icon: "mdi-weather-night",
+                    //     text: menuTexts.darkTheme,
+                    // },
                 ];
 
                 // Add basic menu items
