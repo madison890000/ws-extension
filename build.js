@@ -53,25 +53,25 @@ const config = {
         disableConsoleOutput: false,
         identifierNamesGenerator: 'hexadecimal',
         log: false,
-        numbersToExpressions: true,
+        numbersToExpressions: false,
         renameGlobals: false,
         selfDefending: false,
         simplify: true,
-        splitStrings: true,
-        splitStringsChunkLength: 10,
-        stringArray: true,
-        stringArrayCallsTransform: true,
-        stringArrayEncoding: ['base64'],
-        stringArrayIndexShift: true,
-        stringArrayRotate: true,
-        stringArrayShuffle: true,
-        stringArrayWrappersCount: 2,
-        stringArrayWrappersChainedCalls: true,
-        stringArrayWrappersParametersMaxCount: 4,
-        stringArrayWrappersType: 'function',
-        stringArrayThreshold: 0.75,
-        transformObjectKeys: true,
-        unicodeEscapeSequence: false
+        splitStrings: false,
+        // splitStringsChunkLength: 10,  // 删除此行 (因为splitStrings已禁用)
+        stringArray: false,
+        stringArrayCallsTransform: false,
+        stringArrayEncoding: [],
+        stringArrayIndexShift: false,
+        stringArrayRotate: false,
+        stringArrayShuffle: false,
+        stringArrayWrappersCount: 0,
+        stringArrayWrappersChainedCalls: false,
+        // stringArrayWrappersParametersMaxCount: 4,   // 删除此行 (因为包装器已禁用)
+        // stringArrayWrappersType: 'function',
+        stringArrayThreshold: 0,
+        transformObjectKeys: false,
+        unicodeEscapeSequence: true
     }
 };
 
