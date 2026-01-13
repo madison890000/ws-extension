@@ -56,9 +56,9 @@ export class ThemeManager {
         if (this.currentTheme) {
             this.removeTheme(this.currentTheme);
         }
-
-        // 应用新主题
-        this.applyThemeStyles(theme);
+        const themeName = this.getSystemTheme();
+        // 应用新主题  
+        // this.applyThemeStyles(themeName); // 主题应用会导致主题不匹配问题，所以这里暂时屏蔽
         this.currentTheme = theme;
 
         // 保存主题设置
@@ -74,6 +74,9 @@ export class ThemeManager {
      * @param {string} theme - 主题名称
      */
     applyThemeStyles(theme) {
+        // const theme = themeName === 'true' ? 'dark' : 'light';
+        // const theme = theme === 'true' ? 'dark' : 'light';
+        console.log("applyThemeStyles~~~~~~~~~~~~~~~~~~~~~:：", theme, typeof theme);
         const themeClass = `whatsup-theme-${theme}`;
         
         // 移除所有主题类
@@ -443,6 +446,7 @@ export class ThemeManager {
     disableWhatsAppDarkTheme() {
         try {
             // 移除深色主题类
+            console.log("这里移除了dark1010")
             document.body.classList.remove('dark');
             
             // 设置localStorage以保持浅色主题

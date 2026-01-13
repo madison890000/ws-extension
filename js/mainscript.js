@@ -659,7 +659,10 @@ window.__START_MAIN__ = function () {
 
     // 系统主题切换监听
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    console.log("初始系统主题:", mediaQuery.matches);
     function handleThemeChange(e) {
+        console.log("系统主题切换检测到变化:", e.matches);
+        
         if (
             typeof ExtensionUI === "undefined" ||
             !ExtensionUI.handleDarkTheme
@@ -672,12 +675,22 @@ window.__START_MAIN__ = function () {
         } else {
             console.log("~~~~~~~~~~~~~切换为浅色模式");
         }
-        ExtensionUI.handleDarkTheme();
+        const blackTheme = localStorage.getItem("blacktheme");
+        console.log("当前深色主题设置:", blackTheme);
+        ExtensionUI.handleDarkTheme(mediaQuery.matches);
     }
     // 监听变化
     mediaQuery.addEventListener("change", handleThemeChange);
-
-    // Script injection utility with safety checks
+    localStorage.setItem("blacktheme", mediaQuery.matches)
+    // Script injection utility with safety checksif (document.readyState === 'loading') {
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', function() {
+    //         setTimeout(()=>{handleThemeChange(mediaQuery)}, 100);
+    //     });
+    // } else {
+    //     // DOM已经加载完成
+    //     setTimeout(()=>{handleThemeChange(mediaQuery)}, 100);
+    // }
     function injectScript(src, id) {
         if (!document.getElementById(id)) {
             try {
@@ -2640,7 +2653,7 @@ window.__START_MAIN__ = function () {
             }
         },
 
-        handleDarkTheme: function () {
+        handleDarkTheme: function (isDarkTheme) {
             // 调用 Dark theme 切换功能 - 复刻 WhatsAppNew 的 pf() 函数
             console.log("[Menu] 🎨 切换主题...");
 
@@ -2657,7 +2670,7 @@ window.__START_MAIN__ = function () {
                 document.querySelector("#main footer") ||
                 document.querySelector("footer.copyable-area");
 
-            if (isDarkThemeActive) {
+            if (isDarkThemeActive || !isDarkTheme) {
                 // 当前是深色主题，切换到浅色
                 console.log("[Menu] 当前是深色主题，切换到浅色");
 
