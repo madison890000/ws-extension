@@ -5743,6 +5743,7 @@ window.__START_MAIN__ = function () {
         let TodasAsMsgsQueForamSalvas = []; // 所有保存的消息
         let currentChatId = null; // 当前聊天ID
         let panelCreated = false; // 面板是否已创建
+        let isCreatingPanel = false; // 🔒 防止重复创建的锁
 
         // 获取活动聊天的函数（使用 WPP Bridge 跨上下文）
         async function getActiveChat() {
@@ -5789,7 +5790,15 @@ window.__START_MAIN__ = function () {
         // 创建面板的函数（参考原版实现）
         // 🔧 改为异步函数，因为 getActiveChat() 现在是异步的
         async function createPanel() {
+            // 🔒 如果正在创建中，直接返回
+            if (isCreatingPanel) {
+                console.log("[Quick Messages] ⏳ 面板正在创建中，跳过本次调用");
+                return;
+            }
+
             try {
+                isCreatingPanel = true;
+
                 // 查找 footer 元素
                 const footerEl =
                     document.querySelector(
@@ -5800,6 +5809,7 @@ window.__START_MAIN__ = function () {
                     document.querySelector("footer.copyable-area");
 
                 if (!footerEl) {
+                    isCreatingPanel = false;
                     return;
                 }
 
@@ -5808,6 +5818,7 @@ window.__START_MAIN__ = function () {
                     footerEl.closest(".chatbot-teste") ||
                     footerEl.closest("#minha_ia")
                 ) {
+                    isCreatingPanel = false;
                     return;
                 }
 
@@ -5818,6 +5829,7 @@ window.__START_MAIN__ = function () {
                 if (footerEl.querySelector(".msgsalvasrapidasdiv")) {
                     console.log("[Quick Messages] ⚠️ 面板已存在，跳过创建");
                     panelCreated = true;
+                    isCreatingPanel = false;
                     return;
                 }
 
@@ -6095,6 +6107,19 @@ window.__START_MAIN__ = function () {
                 const panelElement = panelDiv.firstElementChild;
 
                 // 插入面板到footer内部的第一个位置
+                // 🔒 FINAL CHECK: 最后检查一次面板是否已经存在（防止并发导致的重复）
+                if (footerEl.querySelector(".msgsalvasrapidasdiv")) {
+                    console.log("[Quick Messages] ⚠️ 面板已存在(最终检查)，跳过插入");
+                    isCreatingPanel = false;
+                    return;
+                }
+                // 🔒 FINAL CHECK: 最后检查一次面板是否已经存在（防止并发导致的重复）
+                if (footerEl.querySelector(".msgsalvasrapidasdiv")) {
+                    console.log("[Quick Messages] ⚠️ 面板已存在(最终检查)，跳过插入");
+                    isCreatingPanel = false;
+                    return;
+                }
+
                 console.log(
                     "[Quick Messages] 📍 准备插入面板到 footer 内部的第一个位置"
                 );
@@ -6942,6 +6967,9 @@ window.__START_MAIN__ = function () {
                 console.log("[Quick Messages] ✅ 快捷消息面板创建完成");
             } catch (error) {
                 console.error("[Quick Messages] 创建面板错误:", error);
+            } finally {
+                // 🔒 释放锁
+                isCreatingPanel = false;
             }
         }
 
@@ -8057,49 +8085,36 @@ window.__START_MAIN__ = function () {
                         return;
                     }
 
-                    // 如果是同一个footer且已有面板，跳过
-                    if (
-                        footerEl === lastFooter &&
-                        footerEl.querySelector(".msgsalvasrapidasdiv")
-                    ) {
-                        return;
-                    }
-
-                    // 如果是新的footer
+                    // 1. 如果是新的footer
                     if (footerEl !== lastFooter) {
                         console.log("[Quick Messages] 检测到新的聊天窗口");
                         lastFooter = footerEl;
 
                         // 移除旧面板（如果有）
                         removePanel();
+                        removePlatformIndicator(); // 移除旧平台指示器
 
-                        // 🔧 同时移除旧的平台指示器
-                        const existingIcon = document.getElementById(
-                            "whatsup-plataform-conversation"
-                        );
-                        if (existingIcon) {
-                            existingIcon.remove();
-                        }
+                        // 延迟创建新面板 (防抖)
+                        clearTimeout(window.creationTimeout);
+                        window.creationTimeout = setTimeout(createPanel, 300);
 
-                        // 延迟创建新面板
-                        setTimeout(createPanel, 300);
-
-                        // 🔧 同时检查并显示平台指示器
+                        // 检查并显示平台指示器
                         setTimeout(() => {
-                            if (
-                                typeof window.checkAndShowPlatformIndicator ===
-                                "function"
-                            ) {
-                                console.log(
-                                    "[Quick Messages] 🔄 调用Platform Indicator"
-                                );
+                            if (typeof window.checkAndShowPlatformIndicator === "function") {
                                 window.checkAndShowPlatformIndicator();
-                            } else {
-                                console.log(
-                                    "[Quick Messages] ⚠️ Platform Indicator函数未找到"
-                                );
                             }
                         }, 800);
+                        return;
+                    }
+
+                    // 2. 如果是同一个footer，但面板不见了（被React重新渲染移除了）
+                    if (footerEl === lastFooter && !footerEl.querySelector(".msgsalvasrapidasdiv")) {
+                         // 防止在创建过程中重复触发
+                         if (!isCreatingPanel) {
+                            console.log("[Quick Messages] ⚠️ 检测到面板丢失，重新创建...");
+                            clearTimeout(window.creationTimeout);
+                            window.creationTimeout = setTimeout(createPanel, 300);
+                         }
                     }
                 } catch (error) {
                     console.error("[Quick Messages] Observer错误:", error);
