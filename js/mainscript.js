@@ -8085,6 +8085,15 @@ window.__START_MAIN__ = function () {
                         return;
                     }
 
+                    // 移除旧的平台图标（供Quick Messages调用）
+                    function removePlatformIndicator() {
+                        const existingIcon = document.getElementById(
+                            "whatsup-plataform-conversation"
+                        );
+                        if (existingIcon) {
+                            existingIcon.remove();
+                        }
+                    }
                     // 1. 如果是新的footer
                     if (footerEl !== lastFooter) {
                         console.log("[Quick Messages] 检测到新的聊天窗口");
@@ -8464,22 +8473,22 @@ window.__START_MAIN__ = function () {
                 android: {
                     title: "Android",
                     iconUrl: `${modulePath}/icons/android.png`,
-                    style: "height: 25px; width: 25px; margin-bottom: -10px;",
+                    style: "height: 25px; width: 25px; margin-bottom: -2px;",
                 },
                 iphone: {
                     title: "iPhone",
                     iconUrl: `${modulePath}/icons/iphone.png`,
-                    style: "height: 25px; width: 25px; margin-bottom: -10px;",
+                    style: "height: 25px; width: 25px; margin-bottom: -2px;",
                 },
                 web: {
                     title: "WhatsApp Web",
                     iconUrl: `${modulePath}/icons/web.png`,
-                    style: "height: 21px; width: 21px; margin-bottom: -8px;",
+                    style: "height: 21px; width: 21px;",
                 },
                 desktop: {
                     title: "WhatsApp Desktop",
                     iconUrl: `${modulePath}/icons/web.png`,
-                    style: "height: 21px; width: 21px; margin-bottom: -8px;",
+                    style: "height: 21px; width: 21px;",
                 },
             };
 
@@ -8667,17 +8676,6 @@ window.__START_MAIN__ = function () {
                     isChecking = false;
                 }
             };
-
-        // 移除旧的平台图标（供Quick Messages调用）
-        function removePlatformIndicator() {
-            const existingIcon = document.getElementById(
-                "whatsup-plataform-conversation"
-            );
-            if (existingIcon) {
-                existingIcon.remove();
-            }
-        }
-
         // 简化的初始化（仅用于日志记录）
         console.log("[Platform Indicator] ✅ 已加载，等待 Quick Messages 触发");
     })();
