@@ -1067,6 +1067,7 @@
                                 id: groupIdObj || groupId,
                                 group_id: groupId,
                                 name: groupName,
+                                canSend: group.canSend,
                                 group_name: groupName,
                                 subject: group.subject || groupName,
                                 current_members: currentMembers,

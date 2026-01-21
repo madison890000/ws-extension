@@ -2180,7 +2180,8 @@
                                 if (!groupsMap.has(chatId)) {
                                     groupsMap.set(chatId, {
                                         value: chatId,
-                                        text: name
+                                        text: name,
+                                        canSend: g.canSend
                                     });
                                     processedCount++;
                                 }
@@ -2247,7 +2248,8 @@
                                     
                                     groupsMap.set(chatId, {
                                         value: chatId,
-                                        text: name
+                                        text: name,
+                                        canSend: g.canSend
                                     });
                                     processedCount++;
                                 }
@@ -2293,7 +2295,8 @@
                                     
                                     groupsMap.set(chatId, {
                                         value: chatId,
-                                        text: name
+                                        text: name,
+                                        canSend: g.canSend
                                     });
                                     processedCount++;
                                 }
@@ -2592,8 +2595,10 @@
                 type: 'contact',
                 icon: 'mdi-account'
             }));
+
+            console.log("groups:",groups)
             
-            groups = groups.map(g => ({
+            groups = groups.filter(g => g.canSend).map(g => ({
                 ...g,
                 type: 'group',
                 icon: 'mdi-account-group'
@@ -2693,6 +2698,8 @@
 
             // 🔧 修复：正确等待异步函数
             let groups = await this.getUniqueGroups();
+
+            groups = groups.filter(g => g.canSend);
             
             console.log('[MessageBroadcast] 📋 initializeGroupsSelect 获取到', groups.length, '个群组');
 
@@ -3273,7 +3280,7 @@
             
             // 使用统一的获取函数
             const groups = await this.getUniqueGroups();
-            
+            groups = groups.filter(g => g.canSend);
             console.log('[MessageBroadcast] 📋 reloadGroupsSelector 获取到', groups.length, '个群组');
             
             // 添加新选项
@@ -3344,7 +3351,8 @@
                 const selectize = $select[0].selectize;
                 selectize.clearOptions();
                 
-                const groups = await this.getUniqueGroups();
+                let groups = await this.getUniqueGroups();
+                groups = groups.filter(g => g.canSend);
                 groups.forEach(group => {
                     selectize.addOption(group);
                 });
@@ -3353,8 +3361,8 @@
             }
             
             // 首次初始化
-            const groups = await this.getUniqueGroups();
-            
+            let groups = await this.getUniqueGroups();
+            groups = groups.filter(g => g.canSend);
             $select.selectize({
                 plugins: ['remove_button'],
                 options: groups,
@@ -4687,7 +4695,8 @@
                             const existingOptions = Object.keys(selectize.options);
                             if (existingOptions.length === 0) {
                                 console.log('[MessageBroadcast] ⚠️ 群组selectize选项为空，先加载群组数据...');
-                                const groups = await this.getUniqueGroups();
+                                let groups = await this.getUniqueGroups();
+                                groups = groups.filter(g => g.canSend);
                                 groups.forEach(grp => {
                                     selectize.addOption(grp);
                                 });
