@@ -1664,7 +1664,7 @@
                             console.log('[MessageBroadcast] ⏳ 等待桥接客户端就绪...');
 
                             // 等待最多3秒
-                            const maxWaitTime = 3000;
+                            const maxWaitTime = 5000;
                             const startTime = Date.now();
 
                             while (!window.WPPBridgeClient.isReady && (Date.now() - startTime < maxWaitTime)) {
@@ -2048,10 +2048,12 @@
                 return this.groupsCache ? this.groupsCache.data : [];
             }
 
-            // 如果有缓存且在5秒内，直接返回缓存
-            if (this.groupsCache && (Date.now() - this.groupsCache.timestamp < 5000)) {
-                console.log('[MessageBroadcast] ✅ 使用缓存的群组数据，共', this.groupsCache.data.length, '个群组');
-                return this.groupsCache.data;
+            // ✅ 只使用有数据的缓存
+            if (this.groupsCache && this.groupsCache.data && this.groupsCache.data.length > 0) {
+                const cacheAge = Date.now() - this.groupsCache.timestamp;
+                if (cacheAge < 5000) {
+                    return this.groupsCache.data;
+                }
             }
 
             console.log('[MessageBroadcast] 🔄 缓存过期或不存在，重新获取群组');
@@ -2104,7 +2106,7 @@
                             console.log('[MessageBroadcast] ⏳ 等待桥接客户端就绪...');
 
                             // 等待最多3秒
-                            const maxWaitTime = 3000;
+                            const maxWaitTime = 5000;
                             const startTime = Date.now();
 
                             while (!window.WPPBridgeClient.isReady && (Date.now() - startTime < maxWaitTime)) {
@@ -2313,11 +2315,27 @@
                 
                 const groups = Array.from(groupsMap.values());
                 
-                // 缓存结果
-                this.groupsCache = {
-                    data: groups,
-                    timestamp: Date.now()
-                };
+                
+                console.log('[MessageBroadcast] 📊 本次获取结果:', groups.length, '个群组');
+    
+                // ✅ 添加重试逻辑
+                if (groups.length === 0 && retryCount < maxRetries) {
+                    const retryDelay = Math.pow(2, retryCount) * 500;
+                    console.warn(`[MessageBroadcast] ⚠️ 群组获取失败，将在 ${retryDelay}ms 后重试...`);
+                    
+                    window._messageBroadcastGetGroupsInProgress = false;
+                    
+                    await new Promise(resolve => setTimeout(resolve, retryDelay));
+                    return this.getUniqueGroups(retryCount + 1, maxRetries);
+                }
+                
+                // ✅ 只在有数据时缓存
+                if (groups.length > 0) {
+                    this.groupsCache = { data: groups, timestamp: Date.now() };
+                } else {
+                    this.groupsCache = null;
+                    console.error('[MessageBroadcast] ❌ 所有重试均失败，未获取到群组数据');
+                }
                 
                 return groups;
                 
@@ -2559,10 +2577,14 @@
 
             // 🔧 优化：先获取联系人，再获取群组，合并显示
             console.log('[MessageBroadcast] 📋 获取联系人...');
-            let contacts = await this.getUniqueContacts();
+            // let contacts = await this.getUniqueContacts();
             
-            console.log('[MessageBroadcast] 📋 获取群组...');
-            let groups = await this.getUniqueGroups();
+            // console.log('[MessageBroadcast] 📋 获取群组...');
+            // let groups = await this.getUniqueGroups();
+            let [contacts, groups] = await Promise.all([
+                this.getUniqueContacts(),
+                this.getUniqueGroups()
+            ]);
             
             // 为联系人和群组添加类型标识
             contacts = contacts.map(c => ({
@@ -2650,7 +2672,8 @@
                 },
                 openOnFocus: true,
                 hideSelected: false,
-                duplicates: false
+                duplicates: false,
+                maxOptions: 10000 // 🔧 修复显示限制：增加最大渲染选项数（默认是1000），防止联系人过多时群组被截断
             });
             
             console.log('[MessageBroadcast] ✅ 联系人和群组选择器初始化完成');

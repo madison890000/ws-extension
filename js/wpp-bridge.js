@@ -1047,20 +1047,20 @@
                             
                             // 尝试获取邀请链接
                             let inviteLink = null;
-                            if (groupId && window.WPP?.group?.getInviteCode) {
-                                try {
-                                    console.log(`[WPP-Bridge] 正在获取群组 ${groupName} 的邀请码...`);
-                                    const inviteCode = await window.WPP.group.getInviteCode(groupId);
-                                    if (inviteCode) {
-                                        inviteLink = `https://chat.whatsapp.com/${inviteCode}`;
-                                        console.log(`[WPP-Bridge] ✅ 成功获取邀请码: ${inviteCode}`);
-                                    } else {
-                                        console.log(`[WPP-Bridge] ℹ️ 群组 ${groupName} 无邀请码`);
-                                    }
-                                } catch (e) {
-                                    console.warn(`[WPP-Bridge] ⚠️ 无法获取群组 ${groupName} 的邀请码:`, e.message);
-                                }
-                            }
+                            // if (groupId && window.WPP?.group?.getInviteCode) {
+                            //     try {
+                            //         console.log(`[WPP-Bridge] 正在获取群组 ${groupName} 的邀请码...`);
+                            //         const inviteCode = await window.WPP.group.getInviteCode(groupId);
+                            //         if (inviteCode) {
+                            //             inviteLink = `https://chat.whatsapp.com/${inviteCode}`;
+                            //             console.log(`[WPP-Bridge] ✅ 成功获取邀请码: ${inviteCode}`);
+                            //         } else {
+                            //             console.log(`[WPP-Bridge] ℹ️ 群组 ${groupName} 无邀请码`);
+                            //         }
+                            //     } catch (e) {
+                            //         console.warn(`[WPP-Bridge] ⚠️ 无法获取群组 ${groupName} 的邀请码:`, e.message);
+                            //     }
+                            // }
                             
                             // 构建可序列化的群组对象
                             const serializedGroup = {
@@ -1071,7 +1071,7 @@
                                 subject: group.subject || groupName,
                                 current_members: currentMembers,
                                 max_members: 256,
-                                invite_link: inviteLink,
+                                invite_link: inviteLink || '',
                                 // 保留原始对象的部分属性（如果可序列化）
                                 isGroup: group.isGroup !== undefined ? group.isGroup : true,
                                 creation: group.creation ? Number(group.creation) : null,
