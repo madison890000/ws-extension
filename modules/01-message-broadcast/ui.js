@@ -2249,7 +2249,7 @@
                                     groupsMap.set(chatId, {
                                         value: chatId,
                                         text: name,
-                                        canSend: g.canSend
+                                        canSend: c.canSend
                                     });
                                     processedCount++;
                                 }
