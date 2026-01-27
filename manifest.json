@@ -164,6 +164,7 @@
       "css/dropzone.min.css",
       "css/flow.css",
       "css/app.min.css",
+      "css/fix.css",
       "css/quick-messages.css",
       "modules/01-message-broadcast/styles.css",
       "modules/04-contact-management/styles.css",
