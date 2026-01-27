@@ -6037,7 +6037,6 @@
                         excludeIds = $excludeSelect[0].selectize.getValue() || [];
                         console.log('[MessageBroadcast] 📋 排除群组:', excludeIds.length, '个');
                     }
-                    
                     if (groups && groups.length > 0) {
                         recipients = groups.map(g => {
                             // 确保 id 是字符串
@@ -6058,6 +6057,10 @@
                             // 排除选中的群组
                             if (excludeIds.length > 0 && excludeIds.includes(r.id)) {
                                 console.log('[MessageBroadcast] ⏭️ 排除群组:', r.name, r.id);
+                                return false;
+                            }
+                            // 排除不可发送的消息的群组(含所有社群)
+                            if (!g.canSend) {
                                 return false;
                             }
                             return true;
@@ -6120,7 +6123,7 @@
                         recipients.push(...contactRecipients);
                     }
                     
-                    // 合并群组
+                    // 合并群组 (仅包含可发送的群组 用canSend实现)
                     if (groups && groups.length > 0) {
                         const groupRecipients = groups.map(g => {
                             // 确保 id 是字符串
@@ -6133,7 +6136,7 @@
                                 name: g.name || g.subject || String(groupId || '').replace('@g.us', ''),
                                 type: 'group'
                             };
-                        }).filter(r => r.id && typeof r.id === 'string' && r.id.includes('@g.us'));
+                        }).filter(r => r.id && typeof r.id === 'string' && r.id.includes('@g.us') && r.canSend);
                         recipients.push(...groupRecipients);
                     }
                     
