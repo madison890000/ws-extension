@@ -6047,7 +6047,8 @@
                             return {
                                 id: groupId,
                                 name: g.name || g.subject || groupId.replace('@g.us', ''),
-                                type: 'group'
+                                type: 'group',
+                                canSend: g.canSend
                             };
                         }).filter(r => {
                             // 过滤有效群组
@@ -6134,7 +6135,8 @@
                             return {
                                 id: String(groupId || g || ''),
                                 name: g.name || g.subject || String(groupId || '').replace('@g.us', ''),
-                                type: 'group'
+                                type: 'group',
+                                canSend: g.canSend
                             };
                         }).filter(r => r.id && typeof r.id === 'string' && r.id.includes('@g.us') && r.canSend);
                         recipients.push(...groupRecipients);
