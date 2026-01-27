@@ -6060,7 +6060,7 @@
                                 return false;
                             }
                             // 排除不可发送的消息的群组(含所有社群)
-                            if (!g.canSend) {
+                            if (!r.canSend) {
                                 return false;
                             }
                             return true;
