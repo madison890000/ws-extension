@@ -1063,6 +1063,29 @@
                             // }
                             
                             // 构建可序列化的群组对象
+                            let canSend = false;
+                            // 所有社群和社群关联组直接过滤不支持发送消息
+                            if (group.groupType === 'COMMUNITY' || group.groupType === 'LINKED_ANNOUNCEMENT_GROUP') {
+                                canSend = false;
+                            } else {
+                                canSend = group.canSend;
+                            }
+                            // 这段逻辑是自身的社区支持发送，暂时屏蔽
+                            // if (group.groupType === 'COMMUNITY' || group.groupType === 'LINKED_ANNOUNCEMENT_GROUP') {
+                            //     let me = localStorage.getItem("WALid");
+                            //     console.log("nenenene", me)
+                            //     if (me) {
+                            //         me = me?.match(/"?(\d+):/)?.[1] ?? null;
+                            //     }
+                            //     console.log("当前用户：", me)
+                            //     if (group?.groupMetadata?.owner?.user === me) {
+                            //         canSend = true;
+                            //     }
+                            // } else if (group.groupType === 'LINKED_ANNOUNCEMENT_GROUP') {
+                            //     canSend = false;
+                            // } else {
+                            //     canSend = group.canSend;
+                            // }
                             const serializedGroup = {
                                 id: groupIdObj || groupId,
                                 group_id: groupId,
