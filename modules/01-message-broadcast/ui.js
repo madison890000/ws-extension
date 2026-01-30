@@ -2520,14 +2520,29 @@
 
             console.log('[MessageBroadcast] 初始化消息间隔滑块...');
             
+            // 从本地存储读取上次保存的值
+            let savedRange = { from: 3, to: 10 };
+            try {
+                const saved = localStorage.getItem('msgBroadcastDelayRange');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.from >= 1 && parsed.from <= 60 && parsed.to >= 1 && parsed.to <= 60) {
+                        savedRange = parsed;
+                        console.log('[MessageBroadcast] 读取已保存的间隔值:', savedRange);
+                    }
+                }
+            } catch (e) {
+                console.warn('[MessageBroadcast] 读取保存的间隔值失败:', e);
+            }
+            
             $slider.ionRangeSlider({
                 skin: "round",
                 type: "double",
                 grid: true,
                 min: 1,
                 max: 60,
-                from: 3,
-                to: 10,
+                from: savedRange.from,
+                to: savedRange.to,
                 hide_min_max: true,
                 postfix: " 秒"
             });
@@ -2555,6 +2570,19 @@
             
             // 默认值
             return { from: 3, to: 10 };
+        },
+
+        /**
+         * 保存消息间隔滑块的值到本地存储
+         */
+        saveDelayRange: function() {
+            const range = this.getDelayRange();
+            try {
+                localStorage.setItem('msgBroadcastDelayRange', JSON.stringify(range));
+                console.log('[MessageBroadcast] 已保存消息间隔值:', range);
+            } catch (e) {
+                console.warn('[MessageBroadcast] 保存消息间隔值失败:', e);
+            }
         },
 
         /**
@@ -5514,6 +5542,9 @@
                 // 收集配置
                 const config = await this.collectConfig();
                 if (!config) return false;
+
+                // 保存消息间隔滑块的值到本地存储
+                this.saveDelayRange();
 
                 // 检查是否为定时发送
                 if (config.scheduled && config.scheduledTime) {
