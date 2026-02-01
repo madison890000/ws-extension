@@ -1440,67 +1440,62 @@
                     break;
 
                 case 'SEND_TEXT_MESSAGE':
-                    if (!window.WPP?.chat?.sendTextMessage) {
-                        throw new Error('WPP.chat.sendTextMessage 不可用');
-                    }
                     console.log(`[WPP-Bridge] 发送文本消息到: ${params.chatId}`);
-                    
-                    // 🛡️ 递归保护：检测是否已经在发送中
-                    const sendKey = `send_${params.chatId}`;
-                    if (window._wppBridgeSendInProgress && window._wppBridgeSendInProgress[sendKey]) {
-                        throw new Error('发送已在进行中，避免递归调用');
-                    }
-                    
-                    // 设置发送标志
-                    if (!window._wppBridgeSendInProgress) {
-                        window._wppBridgeSendInProgress = {};
-                    }
-                    window._wppBridgeSendInProgress[sendKey] = true;
-                    
-                    // 🛡️ 递归防护：暂时禁用消息监听器
-                    const originalListeners = [];
-                    let listenersDisabled = false;
-                    
                     try {
-                        // 暂时禁用可能导致递归的消息监听器
-                        if (window.WPP?.ev?._events?.['messages.upsert']) {
-                            console.log('[WPP-Bridge] 🛡️ 暂时禁用消息监听器以防止递归');
-                            originalListeners.push(...window.WPP.ev._events['messages.upsert']);
-                            window.WPP.ev._events['messages.upsert'] = [];
-                            listenersDisabled = true;
-                        }
-                    } catch (e) {
-                        console.warn('[WPP-Bridge] ⚠️ 无法禁用消息监听器:', e.message);
-                    }
-                    
-                    try {
-                        // 🎯 只使用一种方式发送消息 - 恢复的原始 WPP.chat.sendTextMessage
-                        console.log('[WPP-Bridge] 🎯 使用单一发送方式 - 原始 WPP.chat.sendTextMessage');
-                        
-                        // 检测并恢复原始 WPP 函数
-                        if (window.WPPRestore) {
-                            console.log('[WPP-Bridge] 🔄 检测并恢复原始 WPP 函数');
-                            
-                            // 检测是否被重写
-                            const detection = window.WPPRestore.detect();
-                            if (detection.isOverridden) {
-                                console.log('[WPP-Bridge] ⚠️ 检测到函数被重写，正在恢复...');
-                                await window.WPPRestore.restore();
+                        // 🎯 优先使用原生 WhatsApp API（参考 WhatsAppNew 实现）
+                        const sendTextMsgToChat = window.require?.("WAWebSendTextMsgChatAction")?.sendTextMsgToChat;
+                        const ChatCollection = window.require?.("WAWebChatCollection")?.ChatCollection || window.Store?.Chat;
+                        if (sendTextMsgToChat && ChatCollection) {
+                            console.log('[WPP-Bridge] ✅ 使用原生 API 发送');
+                                
+                            // 获取 chat 对象
+                            let chat = ChatCollection.get(params.chatId);
+                            if (!chat) {
+                                // 如果 chat 不存在，尝试创建
+                                const WidFactory = window.require?.("WAWebWidFactory");
+                                if (WidFactory) {
+                                    const wid = WidFactory.createWid(params.chatId);
+                                    ChatCollection.add({ id: wid }, { merge: true, add: true });
+                                    chat = ChatCollection.get(params.chatId);
+                                }
+                            }
+                                
+                            if (chat) {
+                                // 构建发送选项
+                                const nativeOptions = {};
+                                    
+                                // 支持@功能
+                                if (params.options?.mentionedList?.length > 0) {
+                                    const WidFactory = window.require?.("WAWebWidFactory");
+                                    if (WidFactory) {
+                                        nativeOptions.mentionedJidList = params.options.mentionedList.map(id => {
+                                            try {
+                                                return WidFactory.createWid(id);
+                                            } catch (e) {
+                                                return id;
+                                            }
+                                        });
+                                        console.log('[WPP-Bridge] 📢 @了', nativeOptions.mentionedJidList.length, '人');
+                                    }
+                                }
+                                    
+                                // 发送消息
+                                result = await sendTextMsgToChat(chat, params.text, nativeOptions);
+                                console.log('[WPP-Bridge] ✅ 原生 API 发送成功');
+                                break;
                             }
                         }
-                        
-                        // 使用恢复的原始函数发送
-                        console.log('[WPP-Bridge] 📤 使用恢复的原始 WPP.chat.sendTextMessage');
+                            
+                        // 备用：使用 WPP
+                        console.log('[WPP-Bridge] 📤 使用 WPP.chat.sendTextMessage');
+                        if (!window.WPP?.chat?.sendTextMessage) {
+                            throw new Error('WPP.chat.sendTextMessage 不可用');
+                        }
+                            
                         const sendOptions = {
                             createChat: true,
                             waitForAck: true
                         };
-                        
-                        // 🔔 支持@所有群成员功能 - 添加 mentionedList 参数
-                        if (params.options && params.options.mentionedList && Array.isArray(params.options.mentionedList) && params.options.mentionedList.length > 0) {
-                            sendOptions.mentionedList = params.options.mentionedList;
-                            console.log('[WPP-Bridge] 📢 启用@功能，@了', params.options.mentionedList.length, '人');
-                        }
 
                         const consumCount = (content)=>{
                             if(window?.ferdi?.hasRight()){
@@ -1513,29 +1508,20 @@
                             }
                         };
                         consumCount(params.text);
-                        // 🔧 修复：声明 sendResult 变量
-                        const sendResult = await window.WPP.chat.sendTextMessage(params.chatId, params.text, sendOptions);
-                        console.log('[WPP-Bridge] ✅ 原始 WPP 函数发送成功');
-                        
-                        result = sendResult;
-                        console.log('[WPP-Bridge] ✅ 文本消息发送成功');
-                        
-                    } finally {
-                        // 🛡️ 恢复消息监听器
-                        if (listenersDisabled && originalListeners.length > 0) {
-                            try {
-                                console.log('[WPP-Bridge] 🔄 恢复消息监听器');
-                                window.WPP.ev._events['messages.upsert'] = originalListeners;
-                            } catch (e) {
-                                console.warn('[WPP-Bridge] ⚠️ 恢复消息监听器失败:', e.message);
-                            }
+                            
+                        if (params.options?.mentionedList?.length > 0) {
+                            sendOptions.mentionedList = params.options.mentionedList;
+                            console.log('[WPP-Bridge] 📢 @了', params.options.mentionedList.length, '人');
                         }
                         
-                        // 清除发送标志
-                        delete window._wppBridgeSendInProgress[sendKey];
+                        result = await window.WPP.chat.sendTextMessage(params.chatId, params.text, sendOptions);
+                        console.log('[WPP-Bridge] ✅ WPP 发送成功');
+                            
+                    } catch (error) {
+                        console.error('[WPP-Bridge] ❌ 发送失败:', error);
+                        throw error;
                     }
                     break;
-                
                 case 'SEND_FILE_MESSAGE':
                     if (!window.WPP?.chat?.sendFileMessage) {
                         throw new Error('WPP.chat.sendFileMessage 不可用');
