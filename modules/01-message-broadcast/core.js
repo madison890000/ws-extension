@@ -805,7 +805,6 @@
                 }
             };
             MessageBroadcastStorage.saveHistory(history);
-            
             // 保存详细的发送结果记录（只保留最近一次）
             this.saveLastSendResults();
 

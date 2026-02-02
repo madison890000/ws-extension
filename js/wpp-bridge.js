@@ -1064,8 +1064,8 @@
                             
                             // 构建可序列化的群组对象
                             let canSend = false;
-                            // 所有社群和社群关联组直接过滤不支持发送消息
-                            if (group.groupType === 'COMMUNITY' || group.groupType === 'LINKED_ANNOUNCEMENT_GROUP') {
+                            // 所有社群和社群关联组直接过滤不支持发送消息  已归档的群组也不支持
+                            if (group.groupType === 'COMMUNITY' || group.groupType === 'LINKED_ANNOUNCEMENT_GROUP' || group.archive) {
                                 canSend = false;
                             } else {
                                 canSend = group.canSend;
