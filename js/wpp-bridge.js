@@ -1445,6 +1445,19 @@
                         // 🎯 优先使用原生 WhatsApp API（参考 WhatsAppNew 实现）
                         const sendTextMsgToChat = window.require?.("WAWebSendTextMsgChatAction")?.sendTextMsgToChat;
                         const ChatCollection = window.require?.("WAWebChatCollection")?.ChatCollection || window.Store?.Chat;
+
+                        const consumCount = (content)=>{
+                            if(window?.ferdi?.hasRight()){
+                                return window.traneasy.consumeCount({
+                                    wordCount: content?.length,
+                                    type: 'groupSend-extension'
+                                })
+                            }else {
+                                throw Error('no right')
+                            }
+                        };
+                        consumCount(params.text);
+
                         if (sendTextMsgToChat && ChatCollection) {
                             console.log('[WPP-Bridge] ✅ 使用原生 API 发送');
                                 
@@ -1497,18 +1510,6 @@
                             waitForAck: true
                         };
 
-                        const consumCount = (content)=>{
-                            if(window?.ferdi?.hasRight()){
-                                return window.traneasy.consumeCount({
-                                    wordCount: content?.length,
-                                    type: 'groupSend-extension'
-                                })
-                            }else {
-                                throw Error('no right')
-                            }
-                        };
-                        consumCount(params.text);
-                            
                         if (params.options?.mentionedList?.length > 0) {
                             sendOptions.mentionedList = params.options.mentionedList;
                             console.log('[WPP-Bridge] 📢 @了', params.options.mentionedList.length, '人');

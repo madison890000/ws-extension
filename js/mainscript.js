@@ -6113,12 +6113,6 @@ window.__START_MAIN__ = function () {
                     isCreatingPanel = false;
                     return;
                 }
-                // 🔒 FINAL CHECK: 最后检查一次面板是否已经存在（防止并发导致的重复）
-                if (footerEl.querySelector(".msgsalvasrapidasdiv")) {
-                    console.log("[Quick Messages] ⚠️ 面板已存在(最终检查)，跳过插入");
-                    isCreatingPanel = false;
-                    return;
-                }
 
                 console.log(
                     "[Quick Messages] 📍 准备插入面板到 footer 内部的第一个位置"
