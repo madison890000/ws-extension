@@ -8125,7 +8125,7 @@ window.__START_MAIN__ = function () {
             });
 
             // 监听main区域的变化（只监听子元素变化，不监听属性变化）
-            const mainEl = document.querySelector("#main") || document.body;
+            const mainEl = document.querySelector("div#main") || document.querySelector("div#app") || document.body;
             footerObserver.observe(mainEl, {
                 childList: true,
                 subtree: true,
