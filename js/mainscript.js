@@ -5744,6 +5744,41 @@ window.__START_MAIN__ = function () {
         let currentChatId = null; // 当前聊天ID
         let panelCreated = false; // 面板是否已创建
         let isCreatingPanel = false; // 🔒 防止重复创建的锁
+        let creatingPanelTimeout = null; // 🔒 超时定时器ID
+
+        // 🔒 超时时间配置（毫秒）
+        const PANEL_CREATE_TIMEOUT = 5000; // 5秒超时
+
+        // 🔒 安全的锁释放函数（统一管理锁的释放）
+        function releasePanelLock(source = "unknown") {
+            if (isCreatingPanel) {
+                isCreatingPanel = false;
+                // 清除超时定时器
+                if (creatingPanelTimeout) {
+                    clearTimeout(creatingPanelTimeout);
+                    creatingPanelTimeout = null;
+                }
+                console.log(`[Quick Messages] 🔓 锁已释放 (来源: ${source})`);
+            }
+        }
+
+        // 🔒 设置锁并启动超时监控
+        function acquirePanelLock() {
+            // 如果锁已被占用，先尝试清理（可能是之前的操作没有正确释放）
+            if (isCreatingPanel) {
+                console.warn("[Quick Messages] ⚠️ 锁仍被占用，强制清理并重试");
+                releasePanelLock("cleanup");
+            }
+            isCreatingPanel = true;
+            // 启动超时定时器，防止锁永久卡住
+            creatingPanelTimeout = setTimeout(() => {
+                if (isCreatingPanel) {
+                    console.error(`[Quick Messages] ❌ 创建面板超时 (${PANEL_CREATE_TIMEOUT}ms)，强制释放锁`);
+                    releasePanelLock("timeout");
+                }
+            }, PANEL_CREATE_TIMEOUT);
+            console.log("[Quick Messages] 🔒 锁已获取");
+        }
 
         // 获取活动聊天的函数（使用 WPP Bridge 跨上下文）
         async function getActiveChat() {
@@ -5796,9 +5831,10 @@ window.__START_MAIN__ = function () {
                 return;
             }
 
-            try {
-                isCreatingPanel = true;
+            // 🔒 使用安全的锁获取函数
+            acquirePanelLock();
 
+            try {
                 // 查找 footer 元素
                 const footerEl =
                     document.querySelector(
@@ -5809,7 +5845,8 @@ window.__START_MAIN__ = function () {
                     document.querySelector("footer.copyable-area");
 
                 if (!footerEl) {
-                    isCreatingPanel = false;
+                    console.log("[Quick Messages] ⚠️ 未找到 footer 元素");
+                    releasePanelLock("no-footer");
                     return;
                 }
 
@@ -5818,7 +5855,7 @@ window.__START_MAIN__ = function () {
                     footerEl.closest(".chatbot-teste") ||
                     footerEl.closest("#minha_ia")
                 ) {
-                    isCreatingPanel = false;
+                    releasePanelLock("ai-chat-excluded");
                     return;
                 }
 
@@ -5829,7 +5866,7 @@ window.__START_MAIN__ = function () {
                 if (footerEl.querySelector(".msgsalvasrapidasdiv")) {
                     console.log("[Quick Messages] ⚠️ 面板已存在，跳过创建");
                     panelCreated = true;
-                    isCreatingPanel = false;
+                    releasePanelLock("panel-existed");
                     return;
                 }
 
@@ -6110,7 +6147,7 @@ window.__START_MAIN__ = function () {
                 // 🔒 FINAL CHECK: 最后检查一次面板是否已经存在（防止并发导致的重复）
                 if (footerEl.querySelector(".msgsalvasrapidasdiv")) {
                     console.log("[Quick Messages] ⚠️ 面板已存在(最终检查)，跳过插入");
-                    isCreatingPanel = false;
+                    releasePanelLock("final-check-existed");
                     return;
                 }
 
@@ -6962,8 +6999,8 @@ window.__START_MAIN__ = function () {
             } catch (error) {
                 console.error("[Quick Messages] 创建面板错误:", error);
             } finally {
-                // 🔒 释放锁
-                isCreatingPanel = false;
+                // 🔒 使用安全的锁释放函数
+                releasePanelLock("finally");
             }
         }
 
