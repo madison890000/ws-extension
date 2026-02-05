@@ -1442,10 +1442,6 @@
                 case 'SEND_TEXT_MESSAGE':
                     console.log(`[WPP-Bridge] 发送文本消息到: ${params.chatId}`);
                     try {
-                        // 🎯 优先使用原生 WhatsApp API（参考 WhatsAppNew 实现）
-                        const sendTextMsgToChat = window.require?.("WAWebSendTextMsgChatAction")?.sendTextMsgToChat;
-                        const ChatCollection = window.require?.("WAWebChatCollection")?.ChatCollection || window.Store?.Chat;
-
                         const consumCount = (content)=>{
                             if(window?.ferdi?.hasRight()){
                                 return window.traneasy.consumeCount({
@@ -1457,20 +1453,25 @@
                             }
                         };
                         consumCount(params.text);
+                        // 🎯 优先使用原生 WhatsApp API + WPP.chat.find（解决 LID 问题）
+                        // WPP.chat.find 会返回包含正确 accountLid 的 chat 对象
+                        const sendTextMsgToChat = window.require?.("WAWebSendTextMsgChatAction")?.sendTextMsgToChat;
+                        const WidFactory = window.require?.("WAWebWidFactory");
 
-                        if (sendTextMsgToChat && ChatCollection) {
-                            console.log('[WPP-Bridge] ✅ 使用原生 API 发送');
-                                
-                            // 获取 chat 对象
-                            let chat = ChatCollection.get(params.chatId);
-                            if (!chat) {
-                                // 如果 chat 不存在，尝试创建
-                                const WidFactory = window.require?.("WAWebWidFactory");
-                                if (WidFactory) {
-                                    const wid = WidFactory.createWid(params.chatId);
-                                    ChatCollection.add({ id: wid }, { merge: true, add: true });
-                                    chat = ChatCollection.get(params.chatId);
-                                }
+                        if (sendTextMsgToChat && WidFactory && window.WPP?.chat?.find) {
+                            console.log('[WPP-Bridge] 🔍 使用 WPP.chat.find + 原生 API');
+                            
+                            let chat = null;
+                            
+                            // 🎯 使用 WPP.chat.find 获取 chat（自动处理 LID）
+                            try {
+                                chat = await window.WPP.chat.find(params.chatId);
+                                console.log('[WPP-Bridge] ✅ WPP.chat.find 成功:', {
+                                    chatId: chat?.id?.toString(),
+                                    accountLid: chat?.accountLid?._serialized || chat?.accountLid
+                                });
+                            } catch (e) {
+                                console.warn('[WPP-Bridge] ⚠️ WPP.chat.find 失败:', e.message);
                             }
                                 
                             if (chat) {
@@ -1479,17 +1480,14 @@
                                     
                                 // 支持@功能
                                 if (params.options?.mentionedList?.length > 0) {
-                                    const WidFactory = window.require?.("WAWebWidFactory");
-                                    if (WidFactory) {
-                                        nativeOptions.mentionedJidList = params.options.mentionedList.map(id => {
-                                            try {
-                                                return WidFactory.createWid(id);
-                                            } catch (e) {
-                                                return id;
-                                            }
-                                        });
-                                        console.log('[WPP-Bridge] 📢 @了', nativeOptions.mentionedJidList.length, '人');
-                                    }
+                                    nativeOptions.mentionedJidList = params.options.mentionedList.map(id => {
+                                        try {
+                                            return WidFactory.createWid(id);
+                                        } catch (e) {
+                                            return id;
+                                        }
+                                    });
+                                    console.log('[WPP-Bridge] 📢 @了', nativeOptions.mentionedJidList.length, '人');
                                 }
                                     
                                 // 发送消息
