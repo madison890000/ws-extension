@@ -1476,7 +1476,9 @@
                                 
                             if (chat) {
                                 // 构建发送选项
-                                const nativeOptions = {};
+                                const nativeOptions = {
+                                    skipTranslate: true
+                                };
                                     
                                 // 支持@功能
                                 if (params.options?.mentionedList?.length > 0) {
