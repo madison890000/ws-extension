@@ -1293,7 +1293,8 @@
                     console.log('[WPP-Bridge] 发送图片状态:', params.fileName);
                     // file 需要从 params.fileData 重建
                     const imageFile = new File([params.fileData], params.fileName, { type: params.fileType });
-                    const imageStatusResult = await window.WPP.status.sendImageStatus(imageFile, params.options || {});
+                    const imgOptions = Object.assign({ waitForAck: false }, params.options || {});
+                    const imageStatusResult = await window.WPP.status.sendImageStatus(imageFile, imgOptions);
                     console.log('[WPP-Bridge] ✅ 图片状态发送成功');
                     // 只返回简化的结果信息
                     result = {
@@ -1311,7 +1312,8 @@
                     console.log('[WPP-Bridge] 发送视频状态:', params.fileName);
                     // file 需要从 params.fileData 重建
                     const videoFile = new File([params.fileData], params.fileName, { type: params.fileType });
-                    const videoStatusResult = await window.WPP.status.sendVideoStatus(videoFile, params.options || {});
+                    const vidOptions = Object.assign({ waitForAck: false }, params.options || {});
+                    const videoStatusResult = await window.WPP.status.sendVideoStatus(videoFile, vidOptions);
                     console.log('[WPP-Bridge] ✅ 视频状态发送成功');
                     // 只返回简化的结果信息
                     result = {
