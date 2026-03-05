@@ -1,5 +1,7 @@
 ﻿import { getPlugin, plugins } from '../plugins/registry';
-import type { RuntimeRequest, RuntimeResponse, RuntimeSnapshot } from '../shared/types';
+import type { RuntimeDiagnostics, RuntimeRequest, RuntimeResponse, RuntimeSnapshot } from '../shared/types';
+
+const runtimeStartedAt = Date.now();
 
 async function initPlugins(): Promise<void> {
   for (const plugin of plugins) {
@@ -17,6 +19,16 @@ function snapshot(): RuntimeSnapshot {
   return {
     generatedAt: Date.now(),
     plugins: plugins.map((plugin) => ({ ...plugin.meta, ...plugin.state }))
+  };
+}
+
+function diagnostics(): RuntimeDiagnostics {
+  return {
+    extensionId: chrome.runtime.id,
+    appVersion: __APP_VERSION__,
+    buildStamp: __BUILD_STAMP__,
+    runtimeStartedAt,
+    now: Date.now()
   };
 }
 
@@ -48,6 +60,16 @@ chrome.runtime.onMessage.addListener((message: RuntimeRequest, _sender, sendResp
         ok: true,
         type: 'RUNTIME_SNAPSHOT',
         snapshot: snapshot()
+      };
+      sendResponse(response);
+      return;
+    }
+
+    if (message.type === 'GET_DIAGNOSTICS') {
+      const response: RuntimeResponse = {
+        ok: true,
+        type: 'DIAGNOSTICS',
+        diagnostics: diagnostics()
       };
       sendResponse(response);
       return;
