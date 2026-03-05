@@ -1,16 +1,16 @@
-﻿# Post-login validation (deterministic, no-relay flow)
+# Post-login validation (deterministic, existing browser session only)
 
 Date: 2026-03-06
-Profile: OpenClaw managed Chrome
+Browser mode: Use the already-open user browser session only (no alternate browser mode, no relay permission prompts)
 Extension ID (observed): `hefkeancbfmdkibmhjgidhpcpkehfenh`
 
 ## Objective
-Close the live-injection validation gap using deterministic checks that do not require user interaction or relay permissions.
+Close the live-injection validation gap using deterministic checks without requesting any additional user action.
 
 ## Preconditions
 1. Build completed from `F:\ws-extension\brand-new`:
    - `npm run build` exits 0.
-2. Unpacked extension loaded from `F:\ws-extension\brand-new\dist`.
+2. Unpacked extension loaded from `F:\ws-extension\brand-new\dist` in the already-open browser session.
 3. WhatsApp is logged in at `https://web.whatsapp.com/`.
 
 ## Deterministic checklist
@@ -71,7 +71,7 @@ Close the live-injection validation gap using deterministic checks that do not r
 - B: pass
 - C: fail (root missing on inspected tab)
 - D/E/F: blocked by C
-- G: implemented in code; live popup open for `chrome-extension://` is blocked by current automation protocol.
+- G: implemented in code; live popup open for `chrome-extension://` blocked by current automation protocol.
 
 ## Notes
 This checklist is deterministic and script-friendly for future CI-style browser automation.
