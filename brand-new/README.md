@@ -3,6 +3,7 @@
 ## Commands
 - `npm install`
 - `npm run build`
+- `npm run check:content-injection`
 
 ## Output
 - `dist/` contains MV3 package.
@@ -17,6 +18,8 @@
 - Popup renders plugin count from runtime snapshot.
 - Options page renders React settings shell.
 - Content panel renders runtime plugin health list.
+- Platform indicator diagnostics are visible and toggleable.
+- Number checker runs deterministic offline E.164 candidate validation and persists latest result.
 
 ## Login boundary
 - Any chat-action validation beyond runtime health requires WhatsApp login (QR scan by user).

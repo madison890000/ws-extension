@@ -1,4 +1,5 @@
 ﻿import type { RuntimePlugin } from '../shared/types';
+import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
 
 const STUB_FEATURES = [
@@ -25,7 +26,6 @@ const STUB_FEATURES = [
   ['group-clone', 'Group Clone', 'groups'],
   ['message-translator', 'Message Translator', 'ai'],
   ['auto-update', 'Auto Update', 'core'],
-  ['number-checker', 'Number Checker', 'validation'],
   ['post-status', 'Post Status', 'status'],
   ['send-to-non-contact', 'Send to Non Contact', 'messaging'],
   ['private-message', 'Private Message', 'messaging'],
@@ -53,7 +53,8 @@ function createStubPlugin(id: string, title: string, category: string): RuntimeP
 
 export const plugins: RuntimePlugin[] = [
   ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
-  createPlatformIndicatorPlugin()
+  createPlatformIndicatorPlugin(),
+  createNumberCheckerPlugin()
 ];
 
 export function getPlugin(pluginId: string): RuntimePlugin | undefined {

@@ -9,6 +9,20 @@ interface PlatformIndicatorInfo {
   nacl_arch: string;
 }
 
+interface NumberCheckerResult {
+  input: string;
+  e164Candidate: string;
+  isValid: boolean;
+  reason: string;
+  checkedAt: number;
+}
+
+interface NumberCheckerStatus {
+  enabled: boolean;
+  health: string;
+  lastResult: NumberCheckerResult | null;
+}
+
 async function send<T extends RuntimeResponse>(request: RuntimeRequest): Promise<T> {
   return new Promise((resolve, reject) => {
     chrome.runtime.sendMessage(request, (response: T) => {
@@ -25,8 +39,13 @@ function PopupApp(): JSX.Element {
   const [platform, setPlatform] = useState<PlatformIndicatorInfo | null>(null);
   const [platformError, setPlatformError] = useState<string | null>(null);
 
+  const [numberInput, setNumberInput] = useState('021 123 4567');
+  const [numberResult, setNumberResult] = useState<NumberCheckerResult | null>(null);
+  const [numberEnabled, setNumberEnabled] = useState(true);
+  const [numberError, setNumberError] = useState<string | null>(null);
+
   const refresh = async (): Promise<void> => {
-    const [snapshot, pong, diagnostics, platformInfo] = await Promise.all([
+    const [snapshot, pong, diagnostics, platformInfo, numberStatus] = await Promise.all([
       send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
       send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
       send<RuntimeResponse>({ type: 'GET_DIAGNOSTICS' }),
@@ -34,6 +53,11 @@ function PopupApp(): JSX.Element {
         type: 'RUN_PLUGIN_COMMAND',
         pluginId: 'platform-indicator',
         command: 'GET_PLATFORM_INFO'
+      }),
+      send<RuntimeResponse>({
+        type: 'RUN_PLUGIN_COMMAND',
+        pluginId: 'number-checker',
+        command: 'GET_STATUS'
       })
     ]);
 
@@ -46,6 +70,15 @@ function PopupApp(): JSX.Element {
       setPlatformError(null);
     } else if (!platformInfo.ok) {
       setPlatformError(platformInfo.message);
+    }
+
+    if (numberStatus.ok && numberStatus.type === 'PLUGIN_RESULT') {
+      const status = numberStatus.result as NumberCheckerStatus;
+      setNumberEnabled(status.enabled);
+      setNumberResult(status.lastResult ?? null);
+      setNumberError(null);
+    } else if (!numberStatus.ok) {
+      setNumberError(numberStatus.message);
     }
   };
 
@@ -65,6 +98,41 @@ function PopupApp(): JSX.Element {
     }
 
     await refresh();
+  };
+
+  const toggleNumberChecker = async (): Promise<void> => {
+    const response = await send<RuntimeResponse>({
+      type: 'RUN_PLUGIN_COMMAND',
+      pluginId: 'number-checker',
+      command: 'SET_ENABLED',
+      payload: { enabled: !numberEnabled }
+    });
+
+    if (!response.ok) {
+      setNumberError(response.message);
+      return;
+    }
+
+    await refresh();
+  };
+
+  const runNumberCheck = async (): Promise<void> => {
+    const response = await send<RuntimeResponse>({
+      type: 'RUN_PLUGIN_COMMAND',
+      pluginId: 'number-checker',
+      command: 'VALIDATE_NUMBER',
+      payload: { input: numberInput, defaultCountryCode: '64' }
+    });
+
+    if (!response.ok) {
+      setNumberError(response.message);
+      return;
+    }
+
+    if (response.type === 'PLUGIN_RESULT') {
+      setNumberResult(response.result as NumberCheckerResult);
+      setNumberError(null);
+    }
   };
 
   useEffect(() => {
@@ -90,6 +158,29 @@ function PopupApp(): JSX.Element {
 
       <button onClick={() => void togglePlatformIndicator()} style={{ marginTop: 8 }}>
         {platform?.enabled ? 'Disable' : 'Enable'} platform indicator
+      </button>
+
+      <hr style={{ margin: '10px 0' }} />
+      <div style={{ fontWeight: 600 }}>Number checker (deterministic)</div>
+      <div data-testid="ws-number-checker-enabled">Enabled: {numberEnabled ? 'yes' : 'no'}</div>
+      <input
+        data-testid="ws-number-checker-input"
+        value={numberInput}
+        onChange={(event) => setNumberInput(event.target.value)}
+        placeholder="Enter phone number"
+        style={{ marginTop: 8, width: '100%' }}
+      />
+      <div style={{ marginTop: 6, fontSize: 11 }} data-testid="ws-number-checker-result">
+        Result: {numberResult ? `${numberResult.isValid ? 'valid' : 'invalid'} / ${numberResult.e164Candidate}` : 'n/a'}
+      </div>
+      <div style={{ fontSize: 11 }} data-testid="ws-number-checker-reason">Reason: {numberResult?.reason ?? 'n/a'}</div>
+      {numberError ? <div style={{ color: '#b00020' }}>Number checker error: {numberError}</div> : null}
+
+      <button onClick={() => void toggleNumberChecker()} style={{ marginTop: 8 }}>
+        {numberEnabled ? 'Disable' : 'Enable'} number checker
+      </button>
+      <button onClick={() => void runNumberCheck()} style={{ marginTop: 8, marginLeft: 8 }}>
+        Validate number
       </button>
       <button onClick={() => void refresh()} style={{ marginTop: 10, marginLeft: 8 }}>Refresh diagnostics</button>
     </main>

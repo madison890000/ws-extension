@@ -8,6 +8,20 @@ interface PlatformIndicatorInfo {
   nacl_arch: string;
 }
 
+interface NumberCheckerResult {
+  input: string;
+  e164Candidate: string;
+  isValid: boolean;
+  reason: string;
+  checkedAt: number;
+}
+
+interface NumberCheckerStatus {
+  enabled: boolean;
+  health: string;
+  lastResult: NumberCheckerResult | null;
+}
+
 async function send<T extends RuntimeResponse>(request: RuntimeRequest): Promise<T> {
   return new Promise((resolve, reject) => {
     chrome.runtime.sendMessage(request, (response: T) => {
@@ -25,15 +39,24 @@ export function RuntimeMonitorApp(): JSX.Element {
   const [pingMs, setPingMs] = useState<number | null>(null);
   const [plugins, setPlugins] = useState<Array<{ id: string; title: string; health: string }>>([]);
   const [platform, setPlatform] = useState<PlatformIndicatorInfo | null>(null);
+  const [numberEnabled, setNumberEnabled] = useState(true);
+  const [numberInput, setNumberInput] = useState('021 123 4567');
+  const [numberResult, setNumberResult] = useState<NumberCheckerResult | null>(null);
+  const [numberError, setNumberError] = useState<string | null>(null);
 
   const refresh = async (): Promise<void> => {
-    const [snapshot, pong, platformInfo] = await Promise.all([
+    const [snapshot, pong, platformInfo, numberStatus] = await Promise.all([
       send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
       send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
       send<RuntimeResponse>({
         type: 'RUN_PLUGIN_COMMAND',
         pluginId: 'platform-indicator',
         command: 'GET_PLATFORM_INFO'
+      }),
+      send<RuntimeResponse>({
+        type: 'RUN_PLUGIN_COMMAND',
+        pluginId: 'number-checker',
+        command: 'GET_STATUS'
       })
     ]);
 
@@ -58,6 +81,34 @@ export function RuntimeMonitorApp(): JSX.Element {
     if (platformInfo.ok && platformInfo.type === 'PLUGIN_RESULT') {
       setPlatform(platformInfo.result as PlatformIndicatorInfo);
     }
+
+    if (numberStatus.ok && numberStatus.type === 'PLUGIN_RESULT') {
+      const statusResult = numberStatus.result as NumberCheckerStatus;
+      setNumberEnabled(statusResult.enabled);
+      setNumberResult(statusResult.lastResult ?? null);
+      setNumberError(null);
+    } else if (!numberStatus.ok) {
+      setNumberError(numberStatus.message);
+    }
+  };
+
+  const runNumberCheck = async (): Promise<void> => {
+    const response = await send<RuntimeResponse>({
+      type: 'RUN_PLUGIN_COMMAND',
+      pluginId: 'number-checker',
+      command: 'VALIDATE_NUMBER',
+      payload: { input: numberInput, defaultCountryCode: '64' }
+    });
+
+    if (response.ok && response.type === 'PLUGIN_RESULT') {
+      setNumberResult(response.result as NumberCheckerResult);
+      setNumberError(null);
+      return;
+    }
+
+    if (!response.ok) {
+      setNumberError(response.message);
+    }
   };
 
   useEffect(() => {
@@ -74,6 +125,23 @@ export function RuntimeMonitorApp(): JSX.Element {
       <div style={{ marginBottom: 8, fontSize: 11 }} data-testid="ws-platform-indicator-inline">
         Platform: {platform?.os ?? 'n/a'} / {platform?.arch ?? 'n/a'} ({platform?.enabled ? 'enabled' : 'disabled'})
       </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-number-checker-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Number checker</div>
+        <div style={{ fontSize: 11 }}>Enabled: {numberEnabled ? 'yes' : 'no'}</div>
+        <input
+          data-testid="ws-number-checker-inline-input"
+          value={numberInput}
+          onChange={(event) => setNumberInput(event.target.value)}
+          style={{ marginTop: 6, width: '100%' }}
+        />
+        <button onClick={() => void runNumberCheck()} style={{ marginTop: 6 }}>Validate</button>
+        <div style={{ marginTop: 6, fontSize: 11 }} data-testid="ws-number-checker-inline-result">
+          {numberResult ? `${numberResult.isValid ? 'valid' : 'invalid'} / ${numberResult.e164Candidate}` : 'No validation yet'}
+        </div>
+        {numberError ? <div style={{ marginTop: 4, color: '#b00020', fontSize: 11 }}>{numberError}</div> : null}
+      </div>
+
       <div style={{ maxHeight: 180, overflow: 'auto' }}>
         {plugins.map((plugin) => (
           <div key={plugin.id} style={{ fontSize: 11, marginBottom: 4 }}>
