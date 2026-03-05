@@ -55,3 +55,4 @@ export function RuntimeMonitorApp(): JSX.Element {
     </div>
   );
 }
+
