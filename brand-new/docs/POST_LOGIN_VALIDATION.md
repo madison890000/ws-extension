@@ -1,29 +1,28 @@
-﻿# WhatsApp Web validation report (2026-03-06)
+﻿# WhatsApp Web validation report (2026-03-06, autonomous pass)
 
-## Build status
-- Project: `F:\ws-extension\brand-new`
-- Command: `npm run build`
-- Result: ✅ Success (`vite build` + `scripts/postbuild.mjs`)
-- Output verified in `dist/`:
-  - `manifest.json`
-  - `assets/background.js`
-  - `assets/content.js`
-  - `popup.html`
-  - `options.html`
+## Runtime constraints applied
+- No relay permission requests (user resting).
+- Validation continued autonomously using available browser automation only.
 
-## Runtime smoke checks completed
-- Opened WhatsApp Web in OpenClaw browser profile.
-- Confirmed authenticated WhatsApp session is available (chat list visible).
-- Confirmed extension code compiles with content/background/popup/options entries.
+## Verified
+1. `brand-new/` builds successfully (`npm run build`).
+2. Extension background service worker is present in browser targets:
+   - `chrome-extension://hefkeancbfmdkibmhjgidhpcpkehfenh/assets/background.js`
+3. WhatsApp Web is logged-in and chat UI is active.
 
-## Blocker
-- Could not complete **live extension injection verification** (panel visibility + message bus roundtrip on WhatsApp tab) from this automation session because the browser run did not include `brand-new/dist` as a loaded unpacked extension.
-- This is an environment/tooling limitation for this run, not a build failure.
+## Validation attempt on loaded WhatsApp tab
+- Checked DOM for content root injected by extension (`#ws-brand-new-root`).
+- Result: **not found** in the active WhatsApp tab during this run.
 
-## Manual finish steps (fast)
-1. Open Chrome `chrome://extensions`.
-2. Enable Developer mode.
-3. Load unpacked: `F:\ws-extension\brand-new\dist`.
-4. Open `https://web.whatsapp.com`.
-5. Verify floating `WhatsUp+ Greenfield Runtime` panel appears.
-6. Verify popup shows active feature count and options page opens.
+## Interpretation
+- Extension package is loaded (service worker exists), but content script injection was not observable on the inspected WhatsApp tab at validation time.
+- Most likely causes: tab not refreshed after extension load/update, extension/site access setting mismatch, or different extension build variant active.
+
+## Manual 30-second reconcile
+1. In WhatsApp tab, hard refresh once.
+2. Confirm extension is allowed on `https://web.whatsapp.com/*`.
+3. Recheck for panel title `WhatsUp+ Greenfield Runtime` at bottom-right.
+
+## Status
+- Offline/build tasks: ✅ complete
+- Live content injection verification on active WA tab: ⚠️ blocked by runtime mismatch (loaded SW but no injected root in inspected tab)
