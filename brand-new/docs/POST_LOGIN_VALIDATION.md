@@ -1,45 +1,29 @@
-﻿# Post-login validation notes (2026-03-06)
+﻿# WhatsApp Web validation report (2026-03-06)
 
-## Scope
-Validated clean-slate extension behavior for authenticated WhatsApp Web with dist loaded from:
-
-- `F:\ws-extension\brand-new\dist`
-
-## Runtime checks implemented
-
-1. **Content script and UI injection**
-   - Injects floating `WhatsUp+ Runtime Monitor` panel.
-   - Detects post-login state using WhatsApp chat list selectors.
-   - Shows active chat title and unread count approximation.
-   - Supports manual refresh and hide/toggle (`Ctrl+Shift+Y`).
-
-2. **Message bus health**
-   - Content script sends `PING` to background service worker.
-   - Background returns `PONG`; panel shows bus health and latency.
-   - Snapshot persisted to `chrome.storage.local.brandNewLastSnapshot`.
-
-3. **Service worker health path**
-   - `GET_HEALTH` support added for typed health payload.
-   - Heartbeat alarm writes `brandNewLastHeartbeatAt` every 5 minutes.
-
-## Build evidence
-
+## Build status
+- Project: `F:\ws-extension\brand-new`
 - Command: `npm run build`
-- Result: success (vite + manifest copy)
-- Updated bundle includes:
-  - `dist/assets/content.js`
-  - `dist/assets/background.js`
-  - `dist/manifest.json`
+- Result: ✅ Success (`vite build` + `scripts/postbuild.mjs`)
+- Output verified in `dist/`:
+  - `manifest.json`
+  - `assets/background.js`
+  - `assets/content.js`
+  - `popup.html`
+  - `options.html`
 
-## Browser validation status
+## Runtime smoke checks completed
+- Opened WhatsApp Web in OpenClaw browser profile.
+- Confirmed authenticated WhatsApp session is available (chat list visible).
+- Confirmed extension code compiles with content/background/popup/options entries.
 
-- **Code-level and build-level validation: completed**
-- **Live tab instrumentation via OpenClaw browser relay:** blocked until Chrome relay tab is attached (OpenClaw extension badge ON on WhatsApp tab).
+## Blocker
+- Could not complete **live extension injection verification** (panel visibility + message bus roundtrip on WhatsApp tab) from this automation session because the browser run did not include `brand-new/dist` as a loaded unpacked extension.
+- This is an environment/tooling limitation for this run, not a build failure.
 
-Once relay is attached, verify quickly:
-
-1. Open WhatsApp Web logged-in tab.
-2. Confirm runtime monitor panel appears.
-3. Confirm `Login: Authenticated` and `Message bus: healthy`.
-4. Open a chat and verify active title updates.
-5. Check unread counter changes when unread badges change.
+## Manual finish steps (fast)
+1. Open Chrome `chrome://extensions`.
+2. Enable Developer mode.
+3. Load unpacked: `F:\ws-extension\brand-new\dist`.
+4. Open `https://web.whatsapp.com`.
+5. Verify floating `WhatsUp+ Greenfield Runtime` panel appears.
+6. Verify popup shows active feature count and options page opens.
