@@ -1,61 +1,88 @@
-﻿import type { HealthStatus, RuntimeRequest, RuntimeResponse } from '../shared/types';
+﻿import { getPlugin, plugins } from '../plugins/registry';
+import type { RuntimeRequest, RuntimeResponse, RuntimeSnapshot } from '../shared/types';
 
-const HEARTBEAT_ALARM = 'brandNewHeartbeat';
-
-async function bootstrapStorage(): Promise<void> {
-  const now = Date.now();
-  const existing = await chrome.storage.local.get(['brandNewInstalledAt']);
-  if (!existing.brandNewInstalledAt) {
-    await chrome.storage.local.set({ brandNewInstalledAt: now });
+async function initPlugins(): Promise<void> {
+  for (const plugin of plugins) {
+    try {
+      await plugin.init();
+      plugin.state.health = 'healthy';
+    } catch (error) {
+      plugin.state.health = 'degraded';
+      plugin.state.lastError = error instanceof Error ? error.message : String(error);
+    }
   }
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
-  await bootstrapStorage();
+function snapshot(): RuntimeSnapshot {
+  return {
+    generatedAt: Date.now(),
+    plugins: plugins.map((plugin) => ({ ...plugin.meta, ...plugin.state }))
+  };
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  void initPlugins();
 });
 
-chrome.runtime.onStartup.addListener(async () => {
-  await bootstrapStorage();
+chrome.runtime.onStartup.addListener(() => {
+  void initPlugins();
 });
 
-chrome.alarms.create(HEARTBEAT_ALARM, { periodInMinutes: 5 });
-
-chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name !== HEARTBEAT_ALARM) return;
-  await chrome.storage.local.set({ brandNewLastHeartbeatAt: Date.now() });
-});
+void initPlugins();
 
 chrome.runtime.onMessage.addListener((message: RuntimeRequest, _sender, sendResponse) => {
-  if (!message || typeof message !== 'object' || !('type' in message)) {
-    sendResponse({ ok: false, error: 'Invalid message payload' } satisfies RuntimeResponse);
-    return;
-  }
-
-  if (message.type === 'PING') {
-    sendResponse({
-      ok: true,
-      type: 'PONG',
-      serverTime: Date.now(),
-      sentAt: message.sentAt,
-    } satisfies RuntimeResponse);
-    return;
-  }
-
-  if (message.type === 'GET_HEALTH') {
-    void (async () => {
-      const state = await chrome.storage.local.get(['brandNewInstalledAt', 'brandNewLastHeartbeatAt']);
-      const status: HealthStatus = state.brandNewInstalledAt ? 'ready' : 'booting';
-      sendResponse({
+  (async () => {
+    if (message.type === 'PING') {
+      const response: RuntimeResponse = {
         ok: true,
-        type: 'HEALTH',
-        installedAt: state.brandNewInstalledAt,
-        lastHeartbeatAt: state.brandNewLastHeartbeatAt,
-        serviceWorkerAliveAt: Date.now(),
-        status,
-      } satisfies RuntimeResponse);
-    })();
-    return true;
-  }
+        type: 'PONG',
+        sentAt: message.sentAt,
+        receivedAt: Date.now()
+      };
+      sendResponse(response);
+      return;
+    }
 
-  sendResponse({ ok: false, error: 'Unsupported message type' } satisfies RuntimeResponse);
+    if (message.type === 'GET_RUNTIME_SNAPSHOT') {
+      const response: RuntimeResponse = {
+        ok: true,
+        type: 'RUNTIME_SNAPSHOT',
+        snapshot: snapshot()
+      };
+      sendResponse(response);
+      return;
+    }
+
+    if (message.type === 'RUN_PLUGIN_COMMAND') {
+      const plugin = getPlugin(message.pluginId);
+      if (!plugin) {
+        const response: RuntimeResponse = { ok: false, type: 'ERROR', message: `Unknown plugin: ${message.pluginId}` };
+        sendResponse(response);
+        return;
+      }
+
+      const result = await plugin.execute(message.command, message.payload);
+      const response: RuntimeResponse = {
+        ok: true,
+        type: 'PLUGIN_RESULT',
+        pluginId: message.pluginId,
+        command: message.command,
+        result
+      };
+      sendResponse(response);
+      return;
+    }
+
+    const unknown: RuntimeResponse = { ok: false, type: 'ERROR', message: 'Unknown request type' };
+    sendResponse(unknown);
+  })().catch((error) => {
+    const response: RuntimeResponse = {
+      ok: false,
+      type: 'ERROR',
+      message: error instanceof Error ? error.message : String(error)
+    };
+    sendResponse(response);
+  });
+
+  return true;
 });

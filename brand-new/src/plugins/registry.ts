@@ -1,0 +1,60 @@
+﻿import type { RuntimePlugin } from '../shared/types';
+
+const FEATURE_IDS = [
+  ['core-bootstrap-runtime', 'Core Bootstrap Runtime', 'core'],
+  ['menu-ux-shell', 'Menu UX Shell', 'ui'],
+  ['message-broadcast', 'Message Broadcast', 'messaging'],
+  ['automation-rules', 'Automation Rules', 'automation'],
+  ['proxy-network', 'Proxy Network', 'network'],
+  ['contact-export', 'Contact Export', 'contacts'],
+  ['group-management-tools', 'Group Management Tools', 'groups'],
+  ['group-single-link', 'Group Single Link', 'groups'],
+  ['analytics-dashboard', 'Analytics Dashboard', 'analytics'],
+  ['multimedia-tools', 'Multimedia Tools', 'media'],
+  ['webhook-integration', 'Webhook Integration', 'integration'],
+  ['extension-options', 'Extension Options', 'settings'],
+  ['privacy-manager', 'Privacy Manager', 'privacy'],
+  ['backup-restore-manager', 'Backup Restore Manager', 'data'],
+  ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
+  ['ai-assistant', 'AI Assistant', 'ai'],
+  ['scheduled-messages', 'Scheduled Messages', 'messaging'],
+  ['voice-cloning', 'Voice Cloning', 'ai'],
+  ['sticker-maker', 'Sticker Maker', 'media'],
+  ['group-commands', 'Group Commands', 'groups'],
+  ['group-clone', 'Group Clone', 'groups'],
+  ['message-translator', 'Message Translator', 'ai'],
+  ['auto-update', 'Auto Update', 'core'],
+  ['number-checker', 'Number Checker', 'validation'],
+  ['post-status', 'Post Status', 'status'],
+  ['platform-indicator', 'Platform Indicator', 'ui'],
+  ['send-to-non-contact', 'Send to Non Contact', 'messaging'],
+  ['private-message', 'Private Message', 'messaging'],
+  ['sync-manager', 'Sync Manager', 'sync']
+] as const;
+
+function createStubPlugin(id: string, title: string, category: string): RuntimePlugin {
+  return {
+    meta: { id, title, category },
+    state: { enabled: true, health: 'healthy' },
+    async init() {
+      return;
+    },
+    async execute(command, payload) {
+      return {
+        ok: true,
+        pluginId: id,
+        command,
+        payload,
+        note: 'Greenfield runtime stub. Implement feature service here.'
+      };
+    }
+  };
+}
+
+export const plugins: RuntimePlugin[] = FEATURE_IDS.map(([id, title, category]) =>
+  createStubPlugin(id, title, category)
+);
+
+export function getPlugin(pluginId: string): RuntimePlugin | undefined {
+  return plugins.find((plugin) => plugin.meta.id === pluginId);
+}

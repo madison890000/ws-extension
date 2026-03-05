@@ -1,26 +1,36 @@
-﻿export type HealthStatus = 'booting' | 'ready' | 'degraded';
+﻿export type PluginHealth = 'healthy' | 'degraded' | 'stopped';
+
+export interface PluginMeta {
+  id: string;
+  title: string;
+  category: string;
+}
+
+export interface PluginRuntimeState {
+  enabled: boolean;
+  health: PluginHealth;
+  lastError?: string;
+}
+
+export interface RuntimePlugin {
+  meta: PluginMeta;
+  state: PluginRuntimeState;
+  init(): Promise<void>;
+  execute(command: string, payload?: unknown): Promise<unknown>;
+}
+
+export interface RuntimeSnapshot {
+  generatedAt: number;
+  plugins: Array<PluginMeta & PluginRuntimeState>;
+}
 
 export type RuntimeRequest =
   | { type: 'PING'; sentAt: number }
-  | { type: 'GET_HEALTH' };
+  | { type: 'GET_RUNTIME_SNAPSHOT' }
+  | { type: 'RUN_PLUGIN_COMMAND'; pluginId: string; command: string; payload?: unknown };
 
 export type RuntimeResponse =
-  | { ok: true; type: 'PONG'; serverTime: number; sentAt: number }
-  | {
-      ok: true;
-      type: 'HEALTH';
-      installedAt?: number;
-      lastHeartbeatAt?: number;
-      serviceWorkerAliveAt: number;
-      status: HealthStatus;
-    }
-  | { ok: false; error: string };
-
-export interface UiSnapshot {
-  isLoggedIn: boolean;
-  activeChatTitle: string;
-  unreadChats: number;
-  busStatus: 'healthy' | 'down';
-  latencyMs?: number;
-  generatedAt: number;
-}
+  | { ok: true; type: 'PONG'; sentAt: number; receivedAt: number }
+  | { ok: true; type: 'RUNTIME_SNAPSHOT'; snapshot: RuntimeSnapshot }
+  | { ok: true; type: 'PLUGIN_RESULT'; pluginId: string; command: string; result: unknown }
+  | { ok: false; type: 'ERROR'; message: string };

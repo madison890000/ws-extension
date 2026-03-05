@@ -1,23 +1,22 @@
-# ws-extension brand-new
-
-Clean-slate MV3 extension scaffold using Vite + TypeScript.
+﻿# Brand-New Extension (React-first)
 
 ## Commands
 - `npm install`
 - `npm run build`
 
+## Output
+- `dist/` contains MV3 package.
+
 ## Load in Chrome
 1. Open `chrome://extensions`
-2. Enable **Developer mode**
-3. Click **Load unpacked**
-4. Select `F:/ws-extension/brand-new/dist`
+2. Enable Developer mode
+3. Load unpacked -> select `brand-new/dist`
+4. Open `https://web.whatsapp.com`
 
-## Current baseline
-- MV3 service worker heartbeat + storage check.
-- WhatsApp Web content script overlay proving load before user login.
-- Foundation for incremental feature ports.
+## Validation scope
+- Popup renders plugin count from runtime snapshot.
+- Options page renders React settings shell.
+- Content panel renders runtime plugin health list.
 
-## Zero-legacy policy
-- This implementation is intentionally independent from legacy code paths.
-- Legacy repo is used only to verify feature coverage.
-- New modules must follow typed contracts, DI boundaries, and test-first acceptance criteria.
+## Login boundary
+- Any chat-action validation beyond runtime health requires WhatsApp login (QR scan by user).

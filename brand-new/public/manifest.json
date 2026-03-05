@@ -1,10 +1,12 @@
-{
+﻿{
   "manifest_version": 3,
   "name": "WhatsUp+ Brand New",
-  "version": "0.1.0",
-  "description": "Clean-slate architecture baseline for WhatsApp Web enhancement",
+  "version": "0.2.0",
+  "description": "Greenfield React-first architecture baseline for WhatsApp Web enhancement",
   "permissions": ["storage", "alarms"],
   "host_permissions": ["https://web.whatsapp.com/*"],
+  "action": { "default_popup": "popup.html" },
+  "options_page": "options.html",
   "background": { "service_worker": "assets/background.js", "type": "module" },
   "content_scripts": [
     {
