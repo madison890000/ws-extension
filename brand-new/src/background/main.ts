@@ -1,7 +1,9 @@
-﻿import { getPlugin, plugins } from '../plugins/registry';
+import { getPlugin, plugins } from '../plugins/registry';
 import type { RuntimeDiagnostics, RuntimeRequest, RuntimeResponse, RuntimeSnapshot } from '../shared/types';
 
 const runtimeStartedAt = Date.now();
+const WHATSAPP_URL_PATTERN = 'https://web.whatsapp.com/*';
+const CONTENT_SCRIPT_FILE = 'assets/content.js';
 
 async function initPlugins(): Promise<void> {
   for (const plugin of plugins) {
@@ -32,15 +34,52 @@ function diagnostics(): RuntimeDiagnostics {
   };
 }
 
+async function injectContentScriptIntoOpenWhatsAppTabs(): Promise<void> {
+  const tabs = await chrome.tabs.query({ url: [WHATSAPP_URL_PATTERN] });
+  if (!tabs.length) return;
+
+  await Promise.all(
+    tabs
+      .filter((tab) => typeof tab.id === 'number')
+      .map(async (tab) => {
+        try {
+          await chrome.scripting.executeScript({
+            target: { tabId: tab.id as number, allFrames: false },
+            files: [CONTENT_SCRIPT_FILE]
+          });
+        } catch {
+          // Tab may be in transient state; declarative content script remains as fallback.
+        }
+      })
+  );
+}
+
+async function bootstrapRuntime(): Promise<void> {
+  await initPlugins();
+  await injectContentScriptIntoOpenWhatsAppTabs();
+}
+
 chrome.runtime.onInstalled.addListener(() => {
-  void initPlugins();
+  void bootstrapRuntime();
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  void initPlugins();
+  void bootstrapRuntime();
 });
 
-void initPlugins();
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (!tab.url?.startsWith('https://web.whatsapp.com/')) return;
+  if (changeInfo.status !== 'complete') return;
+
+  void chrome.scripting.executeScript({
+    target: { tabId, allFrames: false },
+    files: [CONTENT_SCRIPT_FILE]
+  }).catch(() => {
+    // Ignore transient failures; declarative content script remains as fallback.
+  });
+});
+
+void bootstrapRuntime();
 
 chrome.runtime.onMessage.addListener((message: RuntimeRequest, _sender, sendResponse) => {
   (async () => {

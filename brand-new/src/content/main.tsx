@@ -3,6 +3,13 @@ import { createRoot } from 'react-dom/client';
 import { RuntimeMonitorApp } from './App';
 
 const ROOT_ID = 'ws-brand-new-root';
+const INIT_FLAG = '__WS_BRAND_NEW_CONTENT_BOOTSTRAPPED__';
+
+declare global {
+  interface Window {
+    __WS_BRAND_NEW_CONTENT_BOOTSTRAPPED__?: boolean;
+  }
+}
 
 function ensureRoot(): HTMLDivElement {
   let root = document.getElementById(ROOT_ID) as HTMLDivElement | null;
@@ -24,16 +31,30 @@ function ensureRoot(): HTMLDivElement {
     'box-shadow:0 4px 14px rgba(0,0,0,.35)',
     'min-width:280px',
     'max-width:320px',
-    'line-height:1.4',
+    'line-height:1.4'
   ].join(';');
 
   document.body.appendChild(root);
   return root;
 }
 
-const mountNode = ensureRoot();
-createRoot(mountNode).render(
-  <React.StrictMode>
-    <RuntimeMonitorApp />
-  </React.StrictMode>
-);
+function mountWhenBodyReady(): void {
+  if (window[INIT_FLAG]) return;
+  if (!document.body) return;
+
+  window[INIT_FLAG] = true;
+  const mountNode = ensureRoot();
+  createRoot(mountNode).render(
+    <React.StrictMode>
+      <RuntimeMonitorApp />
+    </React.StrictMode>
+  );
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    mountWhenBodyReady();
+  }, { once: true });
+} else {
+  mountWhenBodyReady();
+}

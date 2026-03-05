@@ -1,9 +1,9 @@
-﻿{
+{
   "manifest_version": 3,
   "name": "WhatsUp+ Brand New",
   "version": "0.2.0",
   "description": "Greenfield React-first architecture baseline for WhatsApp Web enhancement",
-  "permissions": ["storage", "alarms"],
+  "permissions": ["storage", "alarms", "scripting", "tabs"],
   "host_permissions": ["https://web.whatsapp.com/*"],
   "action": { "default_popup": "popup.html" },
   "options_page": "options.html",
@@ -12,7 +12,9 @@
     {
       "matches": ["https://web.whatsapp.com/*"],
       "js": ["assets/content.js"],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "all_frames": false,
+      "match_about_blank": false
     }
   ]
 }

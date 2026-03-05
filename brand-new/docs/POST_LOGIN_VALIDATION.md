@@ -13,6 +13,16 @@ Close the live-injection validation gap using deterministic checks without reque
 2. Unpacked extension loaded from `F:\ws-extension\brand-new\dist` in the already-open browser session.
 3. WhatsApp is logged in at `https://web.whatsapp.com/`.
 
+## Reliability controls now implemented
+1. Manifest hardening:
+   - host permission and content-script match both pinned to `https://web.whatsapp.com/*`.
+   - `run_at: document_idle`, `all_frames: false`, `match_about_blank: false`.
+2. Background proactive injection:
+   - On worker boot (`onInstalled`, `onStartup`, runtime start), execute `assets/content.js` into all currently open WhatsApp tabs.
+   - On `tabs.onUpdated` with `status=complete`, re-execute `assets/content.js` for WhatsApp tabs.
+3. Content root idempotency guard:
+   - Root mount uses `window.__WS_BRAND_NEW_CONTENT_BOOTSTRAPPED__` and fixed `#ws-brand-new-root` so repeat injection is safe.
+
 ## Deterministic checklist
 
 ### A) Extension runtime presence
@@ -30,7 +40,7 @@ Close the live-injection validation gap using deterministic checks without reque
 - On WhatsApp tab, selector:
   - `#ws-brand-new-root`
 - Expected result: **present**.
-- If missing while A is present: likely stale tab or host permission mismatch.
+- If missing while A is present: one manual tab refresh once, then re-check C.
 
 ### D) React runtime monitor visible
 - Within `#ws-brand-new-root`, selector:
@@ -60,18 +70,22 @@ Close the live-injection validation gap using deterministic checks without reque
   - `Ext ID:`
 - Expected result: all fields visible and populated (except transient ping).
 
+## Deterministic local guard (source-level)
+Run this after edits:
+
+```bash
+npm run check:content-injection
+```
+
+Expected output:
+
+- `PASS check-content-injection: manifest injection configuration is deterministic.`
+
 ## Failure triage matrix
 1. A fails -> extension not loaded in current browser profile.
 2. A passes, C fails -> refresh WhatsApp tab once and re-check C/D/E.
 3. C passes, E fails -> background bus issue; inspect `PING`/`GET_RUNTIME_SNAPSHOT` responses.
 4. D passes, G fails -> popup bundle/runtime issue; rebuild and reload extension.
-
-## Current run result
-- A: pass
-- B: pass
-- C: fail (root missing on inspected tab)
-- D/E/F: blocked by C
-- G: implemented in code; live popup open for `chrome-extension://` blocked by current automation protocol.
 
 ## Notes
 This checklist is deterministic and script-friendly for future CI-style browser automation.
