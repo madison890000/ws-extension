@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'vite';
+import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
 const buildStamp = new Date().toISOString();
@@ -14,8 +14,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        content: resolve(__dirname, 'src/content/main.tsx'),
-        background: resolve(__dirname, 'src/background/main.ts'),
+                background: resolve(__dirname, 'src/background/main.ts'),
         popup: resolve(__dirname, 'popup.html'),
         options: resolve(__dirname, 'options.html')
       },

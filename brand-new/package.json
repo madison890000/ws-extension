@@ -1,22 +1,22 @@
 {
-    "name":  "ws-extension-brand-new",
-    "version":  "0.1.0",
-    "private":  true,
-    "type":  "module",
-    "scripts":  {
-                    "dev":  "vite",
-                    "build":  "vite build \u0026\u0026 node scripts/postbuild.mjs",
-                    "preview":  "vite preview",
-                    "check:content-injection":  "node scripts/check-content-injection.mjs"
-                },
-    "dependencies":  {
-                         "react":  "^18.3.1",
-                         "react-dom":  "^18.3.1"
-                     },
-    "devDependencies":  {
-                            "@types/react":  "^18.3.12",
-                            "@types/react-dom":  "^18.3.1",
-                            "typescript":  "^5.6.3",
-                            "vite":  "^5.4.10"
-                        }
+  "name": "ws-extension-brand-new",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/build-content.mjs && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "check:content-injection": "node scripts/check-content-injection.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
 }
