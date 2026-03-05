@@ -1,25 +1,22 @@
-# Send to Non-Contact - Legacy Implementation Analysis
+﻿# Send to Non Contact - Legacy Coverage & Greenfield Plan
 
-## Code Paths
+## Legacy code paths
 - `modules/send-to-non-contact/index.js`
 - `modules/send-to-non-contact/ui.js`
-- `modules/send-to-non-contact/countries.js`
 
-## Data Flow
-1. Trigger from menu action / startup hook / content script lifecycle.
-2. Module entry (`index.js`) validates dependencies and initializes core/UI/storage helpers.
-3. Core logic calls WA/WPP bridge APIs and/or manipulates DOM in WhatsApp Web.
-4. State persisted via localStorage/chrome.storage/module storage wrappers.
-5. UI feedback via toastr/alertify/custom modal components.
+## Legacy behavior summary
+- Feature is wired through manifest-loaded scripts and menu/event activation in WhatsApp Web context.
+- Runtime behavior depends on WPP/WA-JS bridge availability and WhatsApp DOM selectors.
 
-## Dependencies
-- Runtime globals: `window`, `chrome.runtime`, `chrome.storage`.
-- WhatsApp integration: WPP / WA-JS / in-page bridge scripts.
-- UI libs: jQuery, toastr, alertify, SweetAlert2, selectize, flatpickr (feature-dependent).
+## Greenfield implementation approach
+- Implement as isolated plugin module with typed contract (`capabilities`, `commands`, `state schema`).
+- Register plugin in central runtime lifecycle (`init`, `start`, `stop`, `health`).
+- Expose feature settings/actions through React surfaces (popup/options/content panel).
+- Persist through normalized storage adapter with schema versioning.
+- Route network/scheduling through background worker and keep content script UI-focused.
 
-## Risks
-- Tight coupling to obfuscated/unstable WhatsApp DOM and internal objects.
-- Global namespace collisions and load-order fragility across many scripts.
-- Mixed persistence layers can cause config drift and difficult migrations.
-- Hard-to-test side effects due to implicit globals and runtime monkey patches.
-- Security/privacy exposure from broad host permissions and injected page-world code.
+## Acceptance for parity
+- Feature appears in runtime registry and UI catalog.
+- Commands execute through unified message bus with telemetry events.
+- Feature-level config read/write survives extension reload.
+- Failures are isolated and visible without breaking other plugins.

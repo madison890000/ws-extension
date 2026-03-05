@@ -1,85 +1,57 @@
-# Brand-New Architecture (Clean Slate)
+﻿# Brand-New Architecture (Greenfield, React-first)
 
-> Principle: **Zero legacy constraints**. Old code is used only as a feature checklist, not as an implementation reference.
->
-> Non-goals:
-> - No direct porting of legacy globals, script-order coupling, monkey patches, or storage keys.
-> - No compatibility shims in core architecture.
-> - No preservation of legacy folder/module structure.
+## Principles
+- No legacy carry-over in code structure; legacy is used only as behavior baseline.
+- React-first UX for all extension-controlled surfaces.
+- Plugin-first runtime: every feature is a plugin with explicit lifecycle and contracts.
+- MV3-compliant separation: background orchestrates privileged work; content handles in-page UX.
 
-## Goals
-- Rebuild from first principles with modern extension engineering practices.
-- High maintainability with explicit module boundaries.
-- Strong testability through dependency injection and adapter interfaces.
-- Security-first design with least privilege and strict trust boundaries.
-- Deterministic build/release pipeline with reproducible artifacts.
+## High-level topology
+1. **Background Service Worker (Orchestrator)**
+   - Owns plugin registry, permissions, alarms/scheduler, network clients, and telemetry.
+   - Exposes typed command bus (`runtime.sendMessage`) with strict request/response schemas.
+2. **Content Runtime (WhatsApp Web Host)**
+   - Injects a single React root and mounts a feature panel/launcher.
+   - Uses adapter layer for WhatsApp DOM + WPP hooks (no direct plugin DOM poking).
+3. **Popup App (React)**
+   - Quick controls, health status, unread telemetry, feature toggles.
+4. **Options App (React)**
+   - Full settings, API tokens, backup/import/export, diagnostics.
+5. **Shared Core**
+   - `plugin-sdk`: interfaces, command contracts, lifecycle types.
+   - `storage`: versioned schemas + migrations.
+   - `events`: typed event bus + audit trail.
 
+## Plugin contract
+Each plugin provides:
+- `meta`: id, title, category, required permissions.
+- `capabilities`: commands/events/storage schema.
+- `lifecycle`: `init(ctx)`, `start()`, `stop()`, `health()`.
+- `ui`: optional React settings panel + quick actions metadata.
 
-## Clean-Slate Design Rules
-- Domain-first contracts before adapters/UI implementation.
-- Every feature is re-specified as product behavior + acceptance criteria.
-- New storage schema with migrations from v1 only through explicit import jobs (optional), never implicit key reuse.
-- All WhatsApp interactions pass through typed adapter ports; no direct dependency on opaque WA internals in feature code.
-- Ban global mutable state outside DI container and runtime kernel.
-- Ban inline script injection and dynamic eval patterns.
+## React UI model
+- **Content shell**: docked runtime panel with command palette + per-feature action cards.
+- **Popup**: compact status + quick execution of common actions.
+- **Options**: tabs for all features, storage inspector, backup/export/import.
 
-## Technology Baseline
-- Build: **Vite** + TypeScript.
-- Extension target: Manifest V3.
-- UI: lightweight vanilla TS + Lit (optional) for componentized panels.
-- State: typed store layer over `chrome.storage.local` with schema versioning.
-- Messaging: typed event bus over `chrome.runtime.sendMessage` and `window.postMessage` gateway.
-- WhatsApp integration: adapter abstraction with pluggable implementations:
-  - `WppAdapter` (WPPConnect-based)
-  - `DomAdapter` (DOM-only fallback)
+## Data and execution flow
+1. User action in React UI.
+2. UI dispatches typed command to background bus.
+3. Background routes to target plugin (or adapter service).
+4. Plugin returns structured result and emits telemetry event.
+5. UI updates via response + event subscription.
 
-## Layered Architecture
-1. **Entry Layer**
-   - `background/` service worker (alarms, updates, notifications, jobs)
-   - `content/` bootstrap on WhatsApp Web
-   - `options/` extension options page
-2. **Application Layer**
-   - Feature orchestrators (Broadcast, Automation, Status, Privacy, etc.)
-   - Use-cases with explicit inputs/outputs and no DOM dependencies
-3. **Domain Layer**
-   - Pure business entities and validation rules
-   - Scheduler rules, message templates, translation policies
-4. **Infrastructure Layer**
-   - Storage repository adapters
-   - WhatsApp API adapters
-   - Network clients and auth providers
+## Reliability and safety
+- Per-plugin failure boundary; uncaught plugin errors do not crash global runtime.
+- Feature flags and kill-switch in storage for safe rollout.
+- Health checks and heartbeat events from each plugin.
+- Permission-aware command gate (deny if permission/capability absent).
 
-## Feature Packaging
-- Each feature in `src/features/<feature>/` with:
-  - `domain/`
-  - `application/`
-  - `infra/`
-  - `ui/`
-  - `index.ts`
-- Feature registration through a central `FeatureRegistry` and runtime capability checks.
+## Coverage mapping
+All legacy baseline features are represented in plugin registry:
+- core-bootstrap-runtime, menu-ux-shell, message-broadcast, automation-rules, proxy-network, contact-export, group-management-tools, group-single-link, analytics-dashboard, multimedia-tools, webhook-integration, extension-options, privacy-manager, backup-restore-manager, chatbot-flow-builder, ai-assistant, scheduled-messages, voice-cloning, sticker-maker, group-commands, group-clone, message-translator, auto-update, number-checker, post-status, platform-indicator, send-to-non-contact, private-message, sync-manager.
 
-## Security Model
-- Strict CSP and no remote code execution.
-- Minimal host permissions (`https://web.whatsapp.com/*` and explicit API domains only).
-- Sanitized user content rendering.
-- Signed update metadata verification.
-- Sensitive settings encrypted at rest (WebCrypto + per-install key material).
-
-## Test Strategy
-- Unit: Vitest for domain/application logic.
-- Contract tests: adapter contracts for WPP/DOM integration.
-- Integration: Playwright extension load + pre-login UI checks.
-- Regression snapshots for menu and modal rendering.
-
-## Build/Release Workflow
-1. `npm run lint && npm run test`
-2. `npm run build` emits `dist/` unpacked extension
-3. `npm run package` creates versioned zip
-4. CI publishes checksum + release notes
-5. Manual/CI smoke test against WhatsApp Web pre-login and logged-in paths
-
-## Migration Plan
-- Phase A: Stand up new shell + options + storage schema.
-- Phase B: Implement core features (menu, non-contact send, broadcast, privacy).
-- Phase C: Add advanced modules (status, automation, analytics, AI).
-- Phase D: deprecate legacy scripts; run compatibility shim window for one release.
+## Build system
+- Vite + TypeScript + React.
+- Multi-entry output for: background, content, popup, options.
+- Post-build manifest copy and static validation script.
