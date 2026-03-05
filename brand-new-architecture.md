@@ -1,10 +1,27 @@
 # Brand-New Architecture (Clean Slate)
 
+> Principle: **Zero legacy constraints**. Old code is used only as a feature checklist, not as an implementation reference.
+>
+> Non-goals:
+> - No direct porting of legacy globals, script-order coupling, monkey patches, or storage keys.
+> - No compatibility shims in core architecture.
+> - No preservation of legacy folder/module structure.
+
 ## Goals
+- Rebuild from first principles with modern extension engineering practices.
 - High maintainability with explicit module boundaries.
 - Strong testability through dependency injection and adapter interfaces.
 - Security-first design with least privilege and strict trust boundaries.
 - Deterministic build/release pipeline with reproducible artifacts.
+
+
+## Clean-Slate Design Rules
+- Domain-first contracts before adapters/UI implementation.
+- Every feature is re-specified as product behavior + acceptance criteria.
+- New storage schema with migrations from v1 only through explicit import jobs (optional), never implicit key reuse.
+- All WhatsApp interactions pass through typed adapter ports; no direct dependency on opaque WA internals in feature code.
+- Ban global mutable state outside DI container and runtime kernel.
+- Ban inline script injection and dynamic eval patterns.
 
 ## Technology Baseline
 - Build: **Vite** + TypeScript.
