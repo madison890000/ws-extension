@@ -1,4 +1,4 @@
-# Post-login validation (deterministic, existing browser session only)
+﻿# Post-login validation (deterministic, existing browser session only)
 
 Date: 2026-03-06
 Browser mode: Use the already-open user browser session only (no alternate browser mode, no relay permission prompts)
@@ -22,6 +22,9 @@ Close the live-injection validation gap using deterministic checks without reque
    - On `tabs.onUpdated` with `status=complete`, re-execute `assets/content.js` for WhatsApp tabs.
 3. Content root idempotency guard:
    - Root mount uses `window.__WS_BRAND_NEW_CONTENT_BOOTSTRAPPED__` and fixed `#ws-brand-new-root` so repeat injection is safe.
+4. Platform indicator functional plugin:
+   - Real plugin commands wired via runtime bus (`GET_STATUS`, `GET_PLATFORM_INFO`, `SET_ENABLED`).
+   - Enabled state persisted in `chrome.storage.local`.
 
 ## Deterministic checklist
 
@@ -70,6 +73,17 @@ Close the live-injection validation gap using deterministic checks without reque
   - `Ext ID:`
 - Expected result: all fields visible and populated (except transient ping).
 
+### H) Platform indicator diagnostics (new)
+- Popup page fields visible:
+  - `[data-testid="ws-platform-indicator-enabled"]`
+  - `[data-testid="ws-platform-indicator-os"]`
+  - `[data-testid="ws-platform-indicator-arch"]`
+  - `[data-testid="ws-platform-indicator-nacl"]`
+- Expected result: values populated (`enabled yes/no`, and non-empty OS/arch values).
+- Toggle action:
+  - Click `Disable platform indicator` then `Refresh diagnostics`.
+  - Expected: enabled changes to `no` and survives popup reopen/reload.
+
 ## Deterministic local guard (source-level)
 Run this after edits:
 
@@ -86,6 +100,7 @@ Expected output:
 2. A passes, C fails -> refresh WhatsApp tab once and re-check C/D/E.
 3. C passes, E fails -> background bus issue; inspect `PING`/`GET_RUNTIME_SNAPSHOT` responses.
 4. D passes, G fails -> popup bundle/runtime issue; rebuild and reload extension.
+5. G passes, H fails -> `platform-indicator` plugin command/state path issue; inspect `RUN_PLUGIN_COMMAND` response for `platform-indicator`.
 
 ## Notes
 This checklist is deterministic and script-friendly for future CI-style browser automation.

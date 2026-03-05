@@ -1,6 +1,7 @@
 ﻿import type { RuntimePlugin } from '../shared/types';
+import { createPlatformIndicatorPlugin } from './platformIndicator';
 
-const FEATURE_IDS = [
+const STUB_FEATURES = [
   ['core-bootstrap-runtime', 'Core Bootstrap Runtime', 'core'],
   ['menu-ux-shell', 'Menu UX Shell', 'ui'],
   ['message-broadcast', 'Message Broadcast', 'messaging'],
@@ -26,7 +27,6 @@ const FEATURE_IDS = [
   ['auto-update', 'Auto Update', 'core'],
   ['number-checker', 'Number Checker', 'validation'],
   ['post-status', 'Post Status', 'status'],
-  ['platform-indicator', 'Platform Indicator', 'ui'],
   ['send-to-non-contact', 'Send to Non Contact', 'messaging'],
   ['private-message', 'Private Message', 'messaging'],
   ['sync-manager', 'Sync Manager', 'sync']
@@ -51,9 +51,10 @@ function createStubPlugin(id: string, title: string, category: string): RuntimeP
   };
 }
 
-export const plugins: RuntimePlugin[] = FEATURE_IDS.map(([id, title, category]) =>
-  createStubPlugin(id, title, category)
-);
+export const plugins: RuntimePlugin[] = [
+  ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
+  createPlatformIndicatorPlugin()
+];
 
 export function getPlugin(pluginId: string): RuntimePlugin | undefined {
   return plugins.find((plugin) => plugin.meta.id === pluginId);
