@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { RuntimeRequest, RuntimeResponse } from '../shared/types';
 
 interface PlatformIndicatorInfo {
@@ -22,15 +22,24 @@ interface NumberCheckerStatus {
   lastResult: NumberCheckerResult | null;
 }
 
+function isExtensionContextInvalidatedError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /Extension context invalidated/i.test(message);
+}
+
 async function send<T extends RuntimeResponse>(request: RuntimeRequest): Promise<T> {
   return new Promise((resolve, reject) => {
-    chrome.runtime.sendMessage(request, (response: T) => {
-      if (chrome.runtime.lastError) {
-        reject(new Error(chrome.runtime.lastError.message));
-        return;
-      }
-      resolve(response);
-    });
+    try {
+      chrome.runtime.sendMessage(request, (response: T) => {
+        if (chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message));
+          return;
+        }
+        resolve(response);
+      });
+    } catch (error) {
+      reject(error);
+    }
   });
 }
 
@@ -40,80 +49,103 @@ export function RuntimeMonitorApp(): JSX.Element {
   const [plugins, setPlugins] = useState<Array<{ id: string; title: string; health: string }>>([]);
   const [platform, setPlatform] = useState<PlatformIndicatorInfo | null>(null);
   const [numberEnabled, setNumberEnabled] = useState(true);
-  const [numberInput, setNumberInput] = useState('021 123 4567');
+  const [numberInput, setNumberInput] = useState('');
   const [numberResult, setNumberResult] = useState<NumberCheckerResult | null>(null);
   const [numberError, setNumberError] = useState<string | null>(null);
 
   const refresh = async (): Promise<void> => {
-    const [snapshot, pong, platformInfo, numberStatus] = await Promise.all([
-      send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
-      send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
-      send<RuntimeResponse>({
-        type: 'RUN_PLUGIN_COMMAND',
-        pluginId: 'platform-indicator',
-        command: 'GET_PLATFORM_INFO'
-      }),
-      send<RuntimeResponse>({
-        type: 'RUN_PLUGIN_COMMAND',
-        pluginId: 'number-checker',
-        command: 'GET_STATUS'
-      })
-    ]);
+    try {
+      const [snapshot, pong, platformInfo, numberStatus] = await Promise.all([
+        send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
+        send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'platform-indicator',
+          command: 'GET_PLATFORM_INFO'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'number-checker',
+          command: 'GET_STATUS'
+        })
+      ]);
 
-    if (!snapshot.ok || snapshot.type !== 'RUNTIME_SNAPSHOT') {
-      setStatus('runtime unavailable');
-      return;
-    }
+      if (!snapshot.ok || snapshot.type !== 'RUNTIME_SNAPSHOT') {
+        setStatus('runtime unavailable');
+        return;
+      }
 
-    setStatus('healthy');
-    setPlugins(
-      snapshot.snapshot.plugins.map((plugin) => ({
-        id: plugin.id,
-        title: plugin.title,
-        health: plugin.health
-      }))
-    );
+      setStatus('healthy');
+      setPlugins(
+        snapshot.snapshot.plugins.map((plugin) => ({
+          id: plugin.id,
+          title: plugin.title,
+          health: plugin.health
+        }))
+      );
 
-    if (pong.ok && pong.type === 'PONG') {
-      setPingMs(Math.max(0, pong.receivedAt - pong.sentAt));
-    }
+      if (pong.ok && pong.type === 'PONG') {
+        setPingMs(Math.max(0, pong.receivedAt - pong.sentAt));
+      }
 
-    if (platformInfo.ok && platformInfo.type === 'PLUGIN_RESULT') {
-      setPlatform(platformInfo.result as PlatformIndicatorInfo);
-    }
+      if (platformInfo.ok && platformInfo.type === 'PLUGIN_RESULT') {
+        setPlatform(platformInfo.result as PlatformIndicatorInfo);
+      }
 
-    if (numberStatus.ok && numberStatus.type === 'PLUGIN_RESULT') {
-      const statusResult = numberStatus.result as NumberCheckerStatus;
-      setNumberEnabled(statusResult.enabled);
-      setNumberResult(statusResult.lastResult ?? null);
-      setNumberError(null);
-    } else if (!numberStatus.ok) {
-      setNumberError(numberStatus.message);
+      if (numberStatus.ok && numberStatus.type === 'PLUGIN_RESULT') {
+        const statusResult = numberStatus.result as NumberCheckerStatus;
+        setNumberEnabled(statusResult.enabled);
+        setNumberResult(null);
+        setNumberError(null);
+      } else if (!numberStatus.ok) {
+        setNumberError(numberStatus.message);
+      }
+    } catch (error) {
+      if (isExtensionContextInvalidatedError(error)) {
+        setStatus('context invalidated - refresh tab');
+        setNumberError('Extension updated/reloaded. Please refresh this tab.');
+        return;
+      }
+
+      setStatus('runtime error');
+      setNumberError(error instanceof Error ? error.message : String(error));
     }
   };
 
   const runNumberCheck = async (): Promise<void> => {
-    const response = await send<RuntimeResponse>({
-      type: 'RUN_PLUGIN_COMMAND',
-      pluginId: 'number-checker',
-      command: 'VALIDATE_NUMBER',
-      payload: { input: numberInput, defaultCountryCode: '64' }
-    });
+    try {
+      const response = await send<RuntimeResponse>({
+        type: 'RUN_PLUGIN_COMMAND',
+        pluginId: 'number-checker',
+        command: 'VALIDATE_NUMBER',
+        payload: { input: numberInput, defaultCountryCode: '64' }
+      });
 
-    if (response.ok && response.type === 'PLUGIN_RESULT') {
-      setNumberResult(response.result as NumberCheckerResult);
-      setNumberError(null);
-      return;
-    }
+      if (response.ok && response.type === 'PLUGIN_RESULT') {
+        setNumberResult(response.result as NumberCheckerResult);
+        setNumberError(null);
+        return;
+      }
 
-    if (!response.ok) {
-      setNumberError(response.message);
+      if (!response.ok) {
+        setNumberError(response.message);
+      }
+    } catch (error) {
+      if (isExtensionContextInvalidatedError(error)) {
+        setStatus('context invalidated - refresh tab');
+        setNumberError('Extension updated/reloaded. Please refresh this tab.');
+        return;
+      }
+
+      setNumberError(error instanceof Error ? error.message : String(error));
     }
   };
 
   useEffect(() => {
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 15000);
+    const timer = window.setInterval(() => {
+      void refresh();
+    }, 15000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -132,7 +164,8 @@ export function RuntimeMonitorApp(): JSX.Element {
         <input
           data-testid="ws-number-checker-inline-input"
           value={numberInput}
-          onChange={(event) => setNumberInput(event.target.value)}
+          onChange={(event) => { setNumberInput(event.target.value); setNumberResult(null); }}
+          placeholder='e.g. 021 123 4567'
           style={{ marginTop: 6, width: '100%' }}
         />
         <button onClick={() => void runNumberCheck()} style={{ marginTop: 6 }}>Validate</button>
