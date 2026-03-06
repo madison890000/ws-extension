@@ -139,6 +139,16 @@ interface ScheduledMessagesStatus {
   canceled: number;
 }
 
+interface VoiceCloningStatus {
+  enabled: boolean;
+  health: string;
+  profiles: number;
+  tasks: number;
+  pending: number;
+  completed: number;
+  failed: number;
+}
+
 interface ExtensionOptionsSettings {
   language: string;
   timezone: string;
@@ -200,10 +210,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [extensionOptions, setExtensionOptions] = useState<ExtensionOptionsSettings | null>(null);
   const [backupRestoreStatus, setBackupRestoreStatus] = useState<BackupRestoreStatus | null>(null);
   const [scheduledMessagesStatus, setScheduledMessagesStatus] = useState<ScheduledMessagesStatus | null>(null);
+  const [voiceCloningStatus, setVoiceCloningStatus] = useState<VoiceCloningStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, voiceCloningResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -279,6 +290,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'scheduled-messages',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'voice-cloning',
           command: 'GET_STATUS'
         })
       ]);
@@ -365,6 +381,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (scheduledMessagesResponse.ok && scheduledMessagesResponse.type === 'PLUGIN_RESULT') {
         setScheduledMessagesStatus(scheduledMessagesResponse.result as ScheduledMessagesStatus);
+      }
+
+      if (voiceCloningResponse.ok && voiceCloningResponse.type === 'PLUGIN_RESULT') {
+        setVoiceCloningStatus(voiceCloningResponse.result as VoiceCloningStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -534,6 +554,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         <div style={{ fontWeight: 600, fontSize: 12 }}>Scheduled messages</div>
         <div style={{ fontSize: 11 }}>
           total={scheduledMessagesStatus?.total ?? 0} | pending={scheduledMessagesStatus?.pending ?? 0} | completed={scheduledMessagesStatus?.completed ?? 0} | canceled={scheduledMessagesStatus?.canceled ?? 0}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-voice-cloning-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Voice cloning</div>
+        <div style={{ fontSize: 11 }}>
+          profiles={voiceCloningStatus?.profiles ?? 0} | tasks={voiceCloningStatus?.tasks ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          completed={voiceCloningStatus?.completed ?? 0} | failed={voiceCloningStatus?.failed ?? 0}
         </div>
       </div>
 

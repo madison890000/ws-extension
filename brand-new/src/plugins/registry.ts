@@ -15,13 +15,13 @@ import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
 import { createScheduledMessagesPlugin } from './scheduledMessages';
 import { createWebhookIntegrationPlugin } from './webhookIntegration';
+import { createVoiceCloningPlugin } from './voiceCloning';
 
 const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
-  ['voice-cloning', 'Voice Cloning', 'ai'],
   ['sticker-maker', 'Sticker Maker', 'media'],
   ['group-commands', 'Group Commands', 'groups'],
   ['group-clone', 'Group Clone', 'groups'],
@@ -68,6 +68,7 @@ export function createPluginRegistry(
     createGroupSingleLinkPlugin(),
     createWebhookIntegrationPlugin(),
     createScheduledMessagesPlugin(),
+    createVoiceCloningPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createMultimediaToolsPlugin(),
