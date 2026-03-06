@@ -102,4 +102,6 @@ coverage/
 # Chrome extension development
 .chrome-extension-*
 
+brand-new/docs/artifacts
+
 

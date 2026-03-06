@@ -26,7 +26,7 @@ The command will:
 3. Count current bridge history files under `docs/artifacts/history`
 4. Output report JSON:
    - `docs/artifacts/release-readiness-latest.json`
-5. Print a machine-readable single-line JSON summary to stdout (CI-friendly)
+5. Print a machine-readable single-line JSON summary to stdout (CI-friendly, stable keys/order for parsers)
 
 ## Exit codes
 
@@ -44,6 +44,8 @@ The first stdout line is JSON (single line), for example:
 
 Suggested CI usage: parse line 1 as JSON, then consume `overallStatus`, `exitCode`, and `checkStatus`.
 
+Stability contract: key names and field order of this first-line JSON are intentionally stable for CI comparison/snapshot tests.
+
 ## Report schema (minimum)
 
 `release-readiness-latest.json` includes:
@@ -54,6 +56,8 @@ Suggested CI usage: parse line 1 as JSON, then consume `overallStatus`, `exitCod
 - `exitCode`: `0 | 2 | 3`
 - `failureCategory`: `checks-failed | artifact-missing-or-corrupt | release-gate-failed | null`
 - `checks`: required npm checks with status, exitCode, duration, summary
+  - `checks[*].summary` is a stable JSON string with only: `status`, `mode`, `artifactPath`, `exitCode`
+  - noisy npm banner lines are filtered out before summary generation
 - `artifacts`: bridge latest/summary snapshot + history file count + report path
   - includes `exists`, `valid`, and `error` for latest/summary artifacts
 - `notes`: non-blocking findings (missing files, invalid JSON, non-pass bridge artifact, no history)

@@ -42,17 +42,77 @@ function npmCommand() {
   return process.platform === 'win32' ? 'npm.cmd' : 'npm';
 }
 
-function summarizeOutput(text) {
+function parseJsonFromLine(line) {
+  const candidate = line.trim();
+  if (!candidate.startsWith('{') || !candidate.endsWith('}')) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    return null;
+  }
+}
+
+function toStableCheckSummary(summary) {
+  return JSON.stringify({
+    status: summary.status,
+    mode: summary.mode,
+    artifactPath: summary.artifactPath,
+    exitCode: summary.exitCode
+  });
+}
+
+function summarizeOutput(text, fallbackExitCode) {
   const lines = text
     .split(/\r?\n/u)
     .map((line) => line.trim())
     .filter(Boolean);
 
   if (lines.length === 0) {
-    return '';
+    return toStableCheckSummary({
+      status: null,
+      mode: null,
+      artifactPath: null,
+      exitCode: fallbackExitCode
+    });
   }
 
-  return lines.slice(-3).join(' | ');
+  const jsonObjects = lines
+    .map((line) => parseJsonFromLine(line))
+    .filter((item) => item && typeof item === 'object');
+  const firstObjectWithSignal = jsonObjects.find((item) => (
+    typeof item.overallStatus === 'string'
+    || typeof item.status === 'string'
+    || typeof item.exitCode === 'number'
+  ));
+
+  const statusFromText = lines.find((line) => /\b(PASS|FAIL)\b/u.test(line));
+  const modeFromText = lines.find((line) => /^mode\s*:/iu.test(line));
+  const artifactFromText = lines.find((line) => /^(artifact(\s+written)?|report\s+path)\s*:/iu.test(line));
+  const exitFromText = lines.find((line) => /\bexit\s+\d+\b/iu.test(line));
+
+  const stableSummary = {
+    status: firstObjectWithSignal?.overallStatus
+      ?? firstObjectWithSignal?.status
+      ?? (statusFromText ? (statusFromText.match(/\b(PASS|FAIL)\b/u)?.[1] ?? null) : null),
+    mode: firstObjectWithSignal?.mode
+      ?? (modeFromText ? modeFromText.replace(/^mode\s*:/iu, '').trim() : null),
+    artifactPath: firstObjectWithSignal?.reportPath
+      ?? firstObjectWithSignal?.artifactPath
+      ?? firstObjectWithSignal?.outputPath
+      ?? (artifactFromText ? artifactFromText.replace(/^(artifact(\s+written)?|report\s+path)\s*:/iu, '').trim() : null),
+    exitCode: typeof firstObjectWithSignal?.exitCode === 'number'
+      ? firstObjectWithSignal.exitCode
+      : (exitFromText ? Number.parseInt(exitFromText.match(/\bexit\s+(\d+)\b/iu)?.[1] ?? '', 10) : fallbackExitCode)
+  };
+
+  if (!Number.isFinite(stableSummary.exitCode)) {
+    stableSummary.exitCode = fallbackExitCode;
+  }
+
+  return toStableCheckSummary(stableSummary);
 }
 
 function runNpmScript(name) {
@@ -83,7 +143,7 @@ function runNpmScript(name) {
         status: code === 0 ? 'PASS' : 'FAIL',
         exitCode: code ?? 1,
         durationMs,
-        summary: summarizeOutput(combined)
+        summary: summarizeOutput(combined, code ?? 1)
       });
     });
   });
