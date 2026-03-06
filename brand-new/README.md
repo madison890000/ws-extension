@@ -1,9 +1,10 @@
-﻿# Brand-New Extension (React-first)
+# Brand-New Extension (React-first)
 
 ## Commands
 - `npm install`
 - `npm run build`
 - `npm run check:content-injection`
+- `npm run check:bridge-quick`
 
 ## Output
 - `dist/` contains MV3 package.

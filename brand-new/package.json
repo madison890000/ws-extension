@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && node scripts/build-content.mjs && node scripts/postbuild.mjs",
     "preview": "vite preview",
-    "check:content-injection": "node scripts/check-content-injection.mjs"
+    "check:content-injection": "node scripts/check-content-injection.mjs",
+    "check:bridge-quick": "node scripts/check-bridge-quick.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
