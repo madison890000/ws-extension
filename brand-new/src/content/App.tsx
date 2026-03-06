@@ -89,6 +89,16 @@ interface GroupSingleLinkStatus {
   updatedAt: number | null;
 }
 
+interface GroupCloneStatus {
+  enabled: boolean;
+  health: string;
+  total: number;
+  pending: number;
+  completed: number;
+  failed: number;
+  canceled: number;
+}
+
 interface AnalyticsDashboardSummary {
   hasSnapshot: boolean;
   pluginCount: number;
@@ -220,6 +230,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [groupManagementStatus, setGroupManagementStatus] = useState<GroupManagementStatus | null>(null);
   const [groupCommandsStatus, setGroupCommandsStatus] = useState<GroupCommandsStatus | null>(null);
   const [groupSingleLinkStatus, setGroupSingleLinkStatus] = useState<GroupSingleLinkStatus | null>(null);
+  const [groupCloneStatus, setGroupCloneStatus] = useState<GroupCloneStatus | null>(null);
   const [analyticsDashboardStatus, setAnalyticsDashboardStatus] = useState<AnalyticsDashboardStatus | null>(null);
   const [multimediaToolsStatus, setMultimediaToolsStatus] = useState<MultimediaToolsStatus | null>(null);
   const [stickerMakerStatus, setStickerMakerStatus] = useState<StickerMakerStatus | null>(null);
@@ -231,7 +242,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -282,6 +293,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'group-single-link',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'group-clone',
           command: 'GET_STATUS'
         }),
         send<RuntimeResponse>({
@@ -387,6 +403,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (groupSingleLink.ok && groupSingleLink.type === 'PLUGIN_RESULT') {
         setGroupSingleLinkStatus(groupSingleLink.result as GroupSingleLinkStatus);
+      }
+
+      if (groupClone.ok && groupClone.type === 'PLUGIN_RESULT') {
+        setGroupCloneStatus(groupClone.result as GroupCloneStatus);
       }
 
       if (analyticsDashboard.ok && analyticsDashboard.type === 'PLUGIN_RESULT') {
@@ -545,6 +565,15 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last updated: {formatTime(groupSingleLinkStatus?.updatedAt ?? null)}
+        </div>
+      </div>
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-group-clone-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Group clone</div>
+        <div style={{ fontSize: 11 }}>
+          total={groupCloneStatus?.total ?? 0} | pending={groupCloneStatus?.pending ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          completed={groupCloneStatus?.completed ?? 0} | failed={groupCloneStatus?.failed ?? 0} | canceled={groupCloneStatus?.canceled ?? 0}
         </div>
       </div>
 

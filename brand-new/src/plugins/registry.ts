@@ -8,6 +8,7 @@ import { createExtensionOptionsPlugin } from './extensionOptions';
 import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
 import { createGroupCommandsPlugin } from './groupCommands';
 import { createGroupManagementToolsPlugin } from './groupManagementTools';
+import { createGroupClonePlugin } from './groupClone';
 import { createGroupSingleLinkPlugin } from './groupSingleLink';
 import { createMenuUxShellPlugin } from './menuUxShell';
 import { createMessageBroadcastPlugin } from './messageBroadcast';
@@ -24,7 +25,6 @@ const STUB_FEATURES = [
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
-    ['group-clone', 'Group Clone', 'groups'],
   ['message-translator', 'Message Translator', 'ai'],
   ['auto-update', 'Auto Update', 'core'],
   ['post-status', 'Post Status', 'status'],
@@ -66,6 +66,7 @@ export function createPluginRegistry(
     createExtensionOptionsPlugin(),
     createGroupCommandsPlugin(),
     createGroupManagementToolsPlugin(),
+    createGroupClonePlugin(),
     createGroupSingleLinkPlugin(),
     createWebhookIntegrationPlugin(),
     createScheduledMessagesPlugin(),
