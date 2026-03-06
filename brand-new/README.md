@@ -5,6 +5,7 @@
 - `npm run build`
 - `npm run check:content-injection`
 - `npm run check:bridge-quick`
+- `npm run check:release-readiness`
 
 ## Output
 - `dist/` contains MV3 package.
@@ -24,3 +25,7 @@
 
 ## Login boundary
 - Any chat-action validation beyond runtime health requires WhatsApp login (QR scan by user).
+
+## Release readiness docs
+- `docs/RELEASE_READINESS.md`
+- Output report: `docs/artifacts/release-readiness-latest.json`
