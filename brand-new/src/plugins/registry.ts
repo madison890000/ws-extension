@@ -1,5 +1,6 @@
 import type { RuntimeBootstrapController } from '../background/bootstrapController';
 import type { RuntimePlugin } from '../shared/types';
+import { createAnalyticsDashboardPlugin } from './analyticsDashboard';
 import { createAutomationRulesPlugin } from './automationRules';
 import { createContactExportPlugin } from './contactExport';
 import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
@@ -12,7 +13,6 @@ import { createPlatformIndicatorPlugin } from './platformIndicator';
 
 const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
-  ['analytics-dashboard', 'Analytics Dashboard', 'analytics'],
   ['multimedia-tools', 'Multimedia Tools', 'media'],
   ['webhook-integration', 'Webhook Integration', 'integration'],
   ['extension-options', 'Extension Options', 'settings'],
@@ -52,10 +52,14 @@ function createStubPlugin(id: string, title: string, category: string): RuntimeP
   };
 }
 
-export function createPluginRegistry(controller: RuntimeBootstrapController): RuntimePlugin[] {
+export function createPluginRegistry(
+  controller: RuntimeBootstrapController,
+  getPlugins: () => RuntimePlugin[]
+): RuntimePlugin[] {
   return [
     createCoreBootstrapRuntimePlugin(controller),
     createMenuUxShellPlugin(),
+    createAnalyticsDashboardPlugin(getPlugins),
     createAutomationRulesPlugin(),
     createContactExportPlugin(),
     createGroupManagementToolsPlugin(),
@@ -70,4 +74,3 @@ export function createPluginRegistry(controller: RuntimeBootstrapController): Ru
 export function getPlugin(plugins: RuntimePlugin[], pluginId: string): RuntimePlugin | undefined {
   return plugins.find((plugin) => plugin.meta.id === pluginId);
 }
-

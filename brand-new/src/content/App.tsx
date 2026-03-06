@@ -83,6 +83,26 @@ interface GroupSingleLinkStatus {
   updatedAt: number | null;
 }
 
+interface AnalyticsDashboardSummary {
+  hasSnapshot: boolean;
+  pluginCount: number;
+  healthyCount: number;
+  stoppedCount: number;
+  degradedCount: number;
+  generatedAt: number | null;
+}
+
+interface AnalyticsDashboardStatus {
+  latest: {
+    pluginCount: number;
+    healthyCount: number;
+    stoppedCount: number;
+    degradedCount: number;
+    generatedAt: number;
+  } | null;
+  summary: AnalyticsDashboardSummary;
+}
+
 export type InjectState = 'attached' | 'recovered';
 
 interface RuntimeMonitorAppProps {
@@ -134,7 +154,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -180,6 +200,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'group-single-link',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'analytics-dashboard',
           command: 'GET_STATUS'
         })
       ]);
@@ -241,6 +266,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (groupSingleLink.ok && groupSingleLink.type === 'PLUGIN_RESULT') {
         setGroupSingleLinkStatus(groupSingleLink.result as GroupSingleLinkStatus);
+      }
+
+      if (analyticsDashboard.ok && analyticsDashboard.type === 'PLUGIN_RESULT') {
+        setAnalyticsDashboardStatus(analyticsDashboard.result as AnalyticsDashboardStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -359,6 +388,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last updated: {formatTime(groupSingleLinkStatus?.updatedAt ?? null)}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-analytics-dashboard-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Analytics dashboard</div>
+        <div style={{ fontSize: 11 }}>
+          healthy={analyticsDashboardStatus?.summary.healthyCount ?? 0} | degraded={analyticsDashboardStatus?.summary.degradedCount ?? 0} | stopped={analyticsDashboardStatus?.summary.stoppedCount ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          Generated: {formatTime(analyticsDashboardStatus?.summary.generatedAt ?? null)}
         </div>
       </div>
 

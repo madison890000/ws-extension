@@ -12,7 +12,7 @@ const bootstrapController = createRuntimeBootstrapController({
   getPlugins: () => plugins
 });
 
-plugins = createPluginRegistry(bootstrapController);
+plugins = createPluginRegistry(bootstrapController, () => plugins);
 
 function snapshot(): RuntimeSnapshot {
   return {
