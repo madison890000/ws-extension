@@ -14,7 +14,9 @@
     "check:bridge-quick:history500": "node scripts/check-bridge-quick.mjs --history-max=500",
     "check:bridge-quick:custom": "node scripts/check-bridge-quick.mjs --recent=25 --history-max=400",
     "check:bridge-quick:env-example": "node -e \"process.env.BRIDGE_QUICKCHECK_RECENT_LIMIT='15';process.env.BRIDGE_QUICKCHECK_HISTORY_MAX='300';import('./scripts/check-bridge-quick.mjs')\"",
-    "check:release-readiness": "node scripts/check-release-readiness.mjs"
+    "check:release-readiness": "node scripts/check-release-readiness.mjs",
+    "check:release-readiness:strict": "node scripts/check-release-readiness.mjs --strict-current-run",
+    "check:release-readiness:env-example": "node -e \"process.env.RELEASE_READINESS_STRICT_CURRENT_RUN='1';import('./scripts/check-release-readiness.mjs')\""
   },
   "dependencies": {
     "react": "^18.3.1",

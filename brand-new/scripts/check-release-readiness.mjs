@@ -13,6 +13,21 @@ const REPORT_PATH = path.resolve(ARTIFACTS_DIR, 'release-readiness-latest.json')
 
 const REQUIRED_CHECKS = ['check:bridge-quick', 'check:content-injection'];
 
+function parseCliOptions(argv) {
+  return {
+    strictCurrentRun: argv.includes('--strict-current-run')
+  };
+}
+
+function parseBooleanEnv(value) {
+  if (value == null) {
+    return false;
+  }
+
+  const normalized = String(value).trim().toLowerCase();
+  return ['1', 'true', 'yes', 'on'].includes(normalized);
+}
+
 function toPosixPath(value) {
   return value.replaceAll('\\', '/');
 }
@@ -91,6 +106,9 @@ async function writeReport(report) {
   await writeFile(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 }
 
+const cliOptions = parseCliOptions(process.argv.slice(2));
+const strictCurrentRun = cliOptions.strictCurrentRun || parseBooleanEnv(process.env.RELEASE_READINESS_STRICT_CURRENT_RUN);
+
 const timestamp = new Date().toISOString();
 const checkResults = [];
 for (const scriptName of REQUIRED_CHECKS) {
@@ -114,13 +132,19 @@ if (bridgeLatest.exists && bridgeLatest.data?.overallStatus !== 'PASS') {
 if (historyFileCount === 0) {
   notes.push('No bridge quickcheck history files detected.');
 }
+if (strictCurrentRun) {
+  notes.push('Strict current run mode enabled: overallStatus ignores historical latest artifact status.');
+}
 
 const hasFailedCheck = checkResults.some((item) => item.status !== 'PASS');
 const bridgeArtifactPass = bridgeLatest.exists && bridgeLatest.data?.overallStatus === 'PASS';
-const overallStatus = !hasFailedCheck && bridgeArtifactPass ? 'PASS' : 'FAIL';
+const overallStatus = strictCurrentRun
+  ? (hasFailedCheck ? 'FAIL' : 'PASS')
+  : (!hasFailedCheck && bridgeArtifactPass ? 'PASS' : 'FAIL');
 
 const report = {
   timestamp,
+  strictCurrentRun,
   overallStatus,
   checks: checkResults.map((item) => ({
     name: item.name,
@@ -158,6 +182,7 @@ await writeReport(report);
 
 if (overallStatus === 'PASS') {
   console.log('PASS check:release-readiness');
+  console.log(`Mode: ${strictCurrentRun ? 'strict-current-run' : 'default'}`);
   console.log(`Artifact written: ${toPosixPath(path.relative(REPO_ROOT, REPORT_PATH))}`);
 } else {
   console.error('FAIL check:release-readiness. See docs/artifacts/release-readiness-latest.json for details.');

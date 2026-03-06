@@ -5,7 +5,8 @@
 - `npm run build`
 - `npm run check:content-injection`
 - `npm run check:bridge-quick`
-- `npm run check:release-readiness`
+- `npm run check:release-readiness` (default, includes latest artifact gate)
+- `npm run check:release-readiness:strict` (current run only)
 
 ## Output
 - `dist/` contains MV3 package.
@@ -29,3 +30,5 @@
 ## Release readiness docs
 - `docs/RELEASE_READINESS.md`
 - Output report: `docs/artifacts/release-readiness-latest.json`
+
+Strict mode can also be enabled via env var: `RELEASE_READINESS_STRICT_CURRENT_RUN=1 npm run check:release-readiness`.
