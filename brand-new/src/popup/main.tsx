@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { RuntimeDiagnostics, RuntimeRequest, RuntimeResponse } from '../shared/types';
 import { MessageBroadcastPanel } from './components/MessageBroadcastPanel';
@@ -12,6 +12,7 @@ import { WebhookIntegrationPanel } from './components/WebhookIntegrationPanel';
 import { ScheduledMessagesPanel } from './components/ScheduledMessagesPanel';
 import { PostStatusPanel } from './components/PostStatusPanel';
 import { VoiceCloningPanel } from './components/VoiceCloningPanel';
+import { BackupRestoreManagerPanel } from './components/BackupRestoreManagerPanel';
 
 interface PlatformIndicatorInfo {
   enabled: boolean;
@@ -206,6 +207,7 @@ function PopupApp(): JSX.Element {
       <ScheduledMessagesPanel send={send} />
       <PostStatusPanel send={send} />
       <VoiceCloningPanel send={send} />
+      <BackupRestoreManagerPanel send={send} />
     </main>
   );
 }

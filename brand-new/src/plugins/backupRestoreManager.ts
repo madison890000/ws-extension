@@ -46,6 +46,11 @@ interface ConfigBackup {
   snapshot: BackupSnapshot;
 }
 
+interface ImportBackupPayload {
+  backup: unknown;
+  restoreAfterImport?: unknown;
+}
+
 function getManifestVersion(): string {
   return chrome.runtime.getManifest().version ?? '0.0.0';
 }
@@ -167,6 +172,32 @@ function normalizeBackup(candidate: unknown): ConfigBackup | null {
   };
 }
 
+function parseImportedBackup(payload: unknown): ConfigBackup {
+  if (typeof payload !== 'object' || payload === null || !('backup' in payload)) {
+    throw new Error('IMPORT_BACKUP payload must include backup object.');
+  }
+
+  const backup = normalizeBackup((payload as ImportBackupPayload).backup);
+  if (!backup) {
+    throw new Error('Invalid backup payload structure.');
+  }
+
+  return backup;
+}
+
+function normalizeVersion(version: string): number[] {
+  return version
+    .split('.')
+    .map((segment) => Number.parseInt(segment, 10))
+    .map((part) => (Number.isFinite(part) ? part : 0));
+}
+
+function isCompatibleVersion(current: string, incoming: string): boolean {
+  const [currentMajor] = normalizeVersion(current);
+  const [incomingMajor] = normalizeVersion(incoming);
+  return currentMajor === incomingMajor;
+}
+
 async function readBackups(): Promise<ConfigBackup[]> {
   const stored = await chrome.storage.local.get(STORAGE_KEY_BACKUPS);
   const value = stored[STORAGE_KEY_BACKUPS];
@@ -255,6 +286,7 @@ export function createBackupRestoreManagerPlugin(): RuntimePlugin {
         return {
           enabled: true,
           health: 'healthy' as const,
+          backups,
           ...summarize(backups)
         };
       }
@@ -275,6 +307,7 @@ export function createBackupRestoreManagerPlugin(): RuntimePlugin {
         return {
           ok: true,
           backup,
+          backups: nextBackups,
           ...summarize(nextBackups)
         };
       }
@@ -296,12 +329,62 @@ export function createBackupRestoreManagerPlugin(): RuntimePlugin {
           throw new Error(`Backup not found: ${id}`);
         }
 
-        await restoreSnapshot(backup.snapshot);
+        const currentVersion = getManifestVersion();
+        if (!isCompatibleVersion(currentVersion, backup.version)) {
+          throw new Error(`Version incompatible: current=${currentVersion}, backup=${backup.version}`);
+        }
+
+        const beforeRestore = await readSnapshot();
+
+        try {
+          await restoreSnapshot(backup.snapshot);
+        } catch (cause) {
+          await restoreSnapshot(beforeRestore);
+          throw new Error(`Restore failed and rolled back: ${cause instanceof Error ? cause.message : 'unknown error'}`);
+        }
+
         return {
           ok: true,
           restoredBackupId: backup.id,
           restoredAt: Date.now(),
+          backups,
           ...summarize(backups)
+        };
+      }
+
+      if (command === 'IMPORT_BACKUP') {
+        const importedBackup = parseImportedBackup(payload);
+        const restoreAfterImport = typeof (payload as ImportBackupPayload).restoreAfterImport === 'boolean'
+          ? ((payload as ImportBackupPayload).restoreAfterImport as boolean)
+          : true;
+
+        const currentVersion = getManifestVersion();
+        if (!isCompatibleVersion(currentVersion, importedBackup.version)) {
+          throw new Error(`Version incompatible: current=${currentVersion}, backup=${importedBackup.version}`);
+        }
+
+        const backups = await readBackups();
+        const deduped = backups.filter((entry) => entry.id !== importedBackup.id);
+        const nextBackups = [importedBackup, ...deduped].slice(0, BACKUP_LIMIT);
+
+        const beforeRestore = await readSnapshot();
+        await writeBackups(nextBackups);
+
+        if (restoreAfterImport) {
+          try {
+            await restoreSnapshot(importedBackup.snapshot);
+          } catch (cause) {
+            await restoreSnapshot(beforeRestore);
+            throw new Error(`Import restore failed and rolled back: ${cause instanceof Error ? cause.message : 'unknown error'}`);
+          }
+        }
+
+        return {
+          ok: true,
+          importedBackupId: importedBackup.id,
+          restored: restoreAfterImport,
+          backups: nextBackups,
+          ...summarize(nextBackups)
         };
       }
 
@@ -318,6 +401,7 @@ export function createBackupRestoreManagerPlugin(): RuntimePlugin {
         return {
           ok: true,
           deletedBackupId: id,
+          backups: nextBackups,
           ...summarize(nextBackups)
         };
       }
@@ -335,5 +419,7 @@ export const __backupRestoreManagerInternals = {
   normalizeRules,
   normalizeBackup,
   summarize,
-  parseIdPayload
+  parseIdPayload,
+  parseImportedBackup,
+  isCompatibleVersion
 };
