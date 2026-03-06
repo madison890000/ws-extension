@@ -22,6 +22,15 @@ interface NumberCheckerStatus {
   lastResult: NumberCheckerResult | null;
 }
 
+interface CoreBootstrapStatus {
+  runtimeStartedAt: number;
+  uptimeMs: number;
+  version: string;
+  buildStamp: string;
+  lastBootstrapAt: number | null;
+  bootstrapCount: number;
+}
+
 export type InjectState = 'attached' | 'recovered';
 
 interface RuntimeMonitorAppProps {
@@ -49,6 +58,11 @@ async function send<T extends RuntimeResponse>(request: RuntimeRequest): Promise
   });
 }
 
+function formatTime(epochMs: number | null): string {
+  if (!epochMs) return 'n/a';
+  return new Date(epochMs).toLocaleTimeString();
+}
+
 export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.Element {
   const [status, setStatus] = useState('loading');
   const [pingMs, setPingMs] = useState<number | null>(null);
@@ -58,10 +72,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [numberInput, setNumberInput] = useState('');
   const [numberResult, setNumberResult] = useState<NumberCheckerResult | null>(null);
   const [numberError, setNumberError] = useState<string | null>(null);
+  const [coreStatus, setCoreStatus] = useState<CoreBootstrapStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -72,6 +87,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'number-checker',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'core-bootstrap-runtime',
           command: 'GET_STATUS'
         })
       ]);
@@ -105,6 +125,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         setNumberError(null);
       } else if (!numberStatus.ok) {
         setNumberError(numberStatus.message);
+      }
+
+      if (coreBootstrapStatus.ok && coreBootstrapStatus.type === 'PLUGIN_RESULT') {
+        setCoreStatus(coreBootstrapStatus.result as CoreBootstrapStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -163,6 +187,14 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
       <div style={{ marginBottom: 8 }} data-testid="ws-runtime-ping">Ping: {pingMs === null ? 'n/a' : `${pingMs} ms`}</div>
       <div style={{ marginBottom: 8, fontSize: 11 }} data-testid="ws-platform-indicator-inline">
         Platform: {platform?.os ?? 'n/a'} / {platform?.arch ?? 'n/a'} ({platform?.enabled ? 'enabled' : 'disabled'})
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-core-bootstrap-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Core runtime</div>
+        <div style={{ fontSize: 11 }}>Version: {coreStatus?.version ?? 'n/a'} ({coreStatus?.buildStamp ?? 'n/a'})</div>
+        <div style={{ fontSize: 11 }}>Uptime: {coreStatus ? `${Math.floor(coreStatus.uptimeMs / 1000)}s` : 'n/a'}</div>
+        <div style={{ fontSize: 11 }}>Bootstrap count: {coreStatus?.bootstrapCount ?? 'n/a'}</div>
+        <div style={{ fontSize: 11 }}>Last bootstrap: {formatTime(coreStatus?.lastBootstrapAt ?? null)}</div>
       </div>
 
       <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-number-checker-inline">

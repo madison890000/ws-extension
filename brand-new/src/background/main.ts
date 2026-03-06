@@ -1,21 +1,18 @@
-import { getPlugin, plugins } from '../plugins/registry';
-import type { RuntimeDiagnostics, RuntimeRequest, RuntimeResponse, RuntimeSnapshot } from '../shared/types';
+import { createRuntimeBootstrapController } from './bootstrapController';
+import { createPluginRegistry, getPlugin } from '../plugins/registry';
+import type { RuntimeDiagnostics, RuntimePlugin, RuntimeRequest, RuntimeResponse, RuntimeSnapshot } from '../shared/types';
 
 const runtimeStartedAt = Date.now();
-const WHATSAPP_URL_PATTERN = 'https://web.whatsapp.com/*';
-const CONTENT_SCRIPT_FILE = 'assets/content.js';
+let plugins: RuntimePlugin[] = [];
 
-async function initPlugins(): Promise<void> {
-  for (const plugin of plugins) {
-    try {
-      await plugin.init();
-      plugin.state.health = 'healthy';
-    } catch (error) {
-      plugin.state.health = 'degraded';
-      plugin.state.lastError = error instanceof Error ? error.message : String(error);
-    }
-  }
-}
+const bootstrapController = createRuntimeBootstrapController({
+  runtimeStartedAt,
+  version: __APP_VERSION__,
+  buildStamp: __BUILD_STAMP__,
+  getPlugins: () => plugins
+});
+
+plugins = createPluginRegistry(bootstrapController);
 
 function snapshot(): RuntimeSnapshot {
   return {
@@ -34,37 +31,12 @@ function diagnostics(): RuntimeDiagnostics {
   };
 }
 
-async function injectContentScriptIntoOpenWhatsAppTabs(): Promise<void> {
-  const tabs = await chrome.tabs.query({ url: [WHATSAPP_URL_PATTERN] });
-  if (!tabs.length) return;
-
-  await Promise.all(
-    tabs
-      .filter((tab) => typeof tab.id === 'number')
-      .map(async (tab) => {
-        try {
-          await chrome.scripting.executeScript({
-            target: { tabId: tab.id as number, allFrames: false },
-            files: [CONTENT_SCRIPT_FILE]
-          });
-        } catch {
-          // Tab may be in transient state; declarative content script remains as fallback.
-        }
-      })
-  );
-}
-
-async function bootstrapRuntime(): Promise<void> {
-  await initPlugins();
-  await injectContentScriptIntoOpenWhatsAppTabs();
-}
-
 chrome.runtime.onInstalled.addListener(() => {
-  void bootstrapRuntime();
+  void bootstrapController.runBootstrap('onInstalled');
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  void bootstrapRuntime();
+  void bootstrapController.runBootstrap('onStartup');
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
@@ -73,13 +45,13 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 
   void chrome.scripting.executeScript({
     target: { tabId, allFrames: false },
-    files: [CONTENT_SCRIPT_FILE]
+    files: ['assets/content.js']
   }).catch(() => {
     // Ignore transient failures; declarative content script remains as fallback.
   });
 });
 
-void bootstrapRuntime();
+void bootstrapController.runBootstrap('startup');
 
 chrome.runtime.onMessage.addListener((message: RuntimeRequest, _sender, sendResponse) => {
   (async () => {
@@ -115,7 +87,7 @@ chrome.runtime.onMessage.addListener((message: RuntimeRequest, _sender, sendResp
     }
 
     if (message.type === 'RUN_PLUGIN_COMMAND') {
-      const plugin = getPlugin(message.pluginId);
+      const plugin = getPlugin(plugins, message.pluginId);
       if (!plugin) {
         const response: RuntimeResponse = { ok: false, type: 'ERROR', message: `Unknown plugin: ${message.pluginId}` };
         sendResponse(response);

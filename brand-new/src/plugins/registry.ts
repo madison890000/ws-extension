@@ -1,9 +1,10 @@
-﻿import type { RuntimePlugin } from '../shared/types';
+import type { RuntimeBootstrapController } from '../background/bootstrapController';
+import type { RuntimePlugin } from '../shared/types';
+import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
 
 const STUB_FEATURES = [
-  ['core-bootstrap-runtime', 'Core Bootstrap Runtime', 'core'],
   ['menu-ux-shell', 'Menu UX Shell', 'ui'],
   ['message-broadcast', 'Message Broadcast', 'messaging'],
   ['automation-rules', 'Automation Rules', 'automation'],
@@ -51,12 +52,15 @@ function createStubPlugin(id: string, title: string, category: string): RuntimeP
   };
 }
 
-export const plugins: RuntimePlugin[] = [
-  ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
-  createPlatformIndicatorPlugin(),
-  createNumberCheckerPlugin()
-];
+export function createPluginRegistry(controller: RuntimeBootstrapController): RuntimePlugin[] {
+  return [
+    createCoreBootstrapRuntimePlugin(controller),
+    ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
+    createPlatformIndicatorPlugin(),
+    createNumberCheckerPlugin()
+  ];
+}
 
-export function getPlugin(pluginId: string): RuntimePlugin | undefined {
+export function getPlugin(plugins: RuntimePlugin[], pluginId: string): RuntimePlugin | undefined {
   return plugins.find((plugin) => plugin.meta.id === pluginId);
 }
