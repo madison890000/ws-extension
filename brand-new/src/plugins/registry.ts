@@ -4,6 +4,7 @@ import { createAutomationRulesPlugin } from './automationRules';
 import { createContactExportPlugin } from './contactExport';
 import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
 import { createGroupManagementToolsPlugin } from './groupManagementTools';
+import { createGroupSingleLinkPlugin } from './groupSingleLink';
 import { createMenuUxShellPlugin } from './menuUxShell';
 import { createMessageBroadcastPlugin } from './messageBroadcast';
 import { createNumberCheckerPlugin } from './numberChecker';
@@ -11,7 +12,6 @@ import { createPlatformIndicatorPlugin } from './platformIndicator';
 
 const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
-  ['group-single-link', 'Group Single Link', 'groups'],
   ['analytics-dashboard', 'Analytics Dashboard', 'analytics'],
   ['multimedia-tools', 'Multimedia Tools', 'media'],
   ['webhook-integration', 'Webhook Integration', 'integration'],
@@ -59,6 +59,7 @@ export function createPluginRegistry(controller: RuntimeBootstrapController): Ru
     createAutomationRulesPlugin(),
     createContactExportPlugin(),
     createGroupManagementToolsPlugin(),
+    createGroupSingleLinkPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createPlatformIndicatorPlugin(),
@@ -69,3 +70,4 @@ export function createPluginRegistry(controller: RuntimeBootstrapController): Ru
 export function getPlugin(plugins: RuntimePlugin[], pluginId: string): RuntimePlugin | undefined {
   return plugins.find((plugin) => plugin.meta.id === pluginId);
 }
+
