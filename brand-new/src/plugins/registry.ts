@@ -13,6 +13,7 @@ import { createMessageBroadcastPlugin } from './messageBroadcast';
 import { createMultimediaToolsPlugin } from './multimediaTools';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
+import { createScheduledMessagesPlugin } from './scheduledMessages';
 import { createWebhookIntegrationPlugin } from './webhookIntegration';
 
 const STUB_FEATURES = [
@@ -20,7 +21,6 @@ const STUB_FEATURES = [
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
-  ['scheduled-messages', 'Scheduled Messages', 'messaging'],
   ['voice-cloning', 'Voice Cloning', 'ai'],
   ['sticker-maker', 'Sticker Maker', 'media'],
   ['group-commands', 'Group Commands', 'groups'],
@@ -67,6 +67,7 @@ export function createPluginRegistry(
     createGroupManagementToolsPlugin(),
     createGroupSingleLinkPlugin(),
     createWebhookIntegrationPlugin(),
+    createScheduledMessagesPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createMultimediaToolsPlugin(),

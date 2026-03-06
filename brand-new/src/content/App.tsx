@@ -130,6 +130,15 @@ interface BackupRestoreStatus {
   lastBackupAt: number | null;
 }
 
+interface ScheduledMessagesStatus {
+  enabled: boolean;
+  health: string;
+  total: number;
+  pending: number;
+  completed: number;
+  canceled: number;
+}
+
 interface ExtensionOptionsSettings {
   language: string;
   timezone: string;
@@ -190,10 +199,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [webhookIntegrationStatus, setWebhookIntegrationStatus] = useState<WebhookIntegrationStatus | null>(null);
   const [extensionOptions, setExtensionOptions] = useState<ExtensionOptionsSettings | null>(null);
   const [backupRestoreStatus, setBackupRestoreStatus] = useState<BackupRestoreStatus | null>(null);
+  const [scheduledMessagesStatus, setScheduledMessagesStatus] = useState<ScheduledMessagesStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -264,6 +274,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'backup-restore-manager',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'scheduled-messages',
           command: 'GET_STATUS'
         })
       ]);
@@ -346,6 +361,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (backupRestoreResponse.ok && backupRestoreResponse.type === 'PLUGIN_RESULT') {
         setBackupRestoreStatus(backupRestoreResponse.result as BackupRestoreStatus);
+      }
+
+      if (scheduledMessagesResponse.ok && scheduledMessagesResponse.type === 'PLUGIN_RESULT') {
+        setScheduledMessagesStatus(scheduledMessagesResponse.result as ScheduledMessagesStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -508,6 +527,13 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last backup: {formatTime(backupRestoreStatus?.lastBackupAt ?? null)}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-scheduled-messages-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Scheduled messages</div>
+        <div style={{ fontSize: 11 }}>
+          total={scheduledMessagesStatus?.total ?? 0} | pending={scheduledMessagesStatus?.pending ?? 0} | completed={scheduledMessagesStatus?.completed ?? 0} | canceled={scheduledMessagesStatus?.canceled ?? 0}
         </div>
       </div>
 
