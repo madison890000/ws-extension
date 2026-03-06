@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-03-06T03:34:15.153Z",
+  "overallStatus": "PASS",
+  "checks": [
+    {
+      "name": "check:bridge-quick",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 386,
+      "summary": "History retention: kept 4 (max 200), deleted 0. | Summary written: docs/artifacts/bridge-quickcheck-summary.json (recent=10) | Usage: copy/paste scripts/bridge-quickcheck.page.js into DevTools Console on logged-in https://web.whatsapp.com/."
+    },
+    {
+      "name": "check:content-injection",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 390,
+      "summary": "> ws-extension-brand-new@0.1.0 check:content-injection | > node scripts/check-content-injection.mjs | PASS check-content-injection: manifest injection configuration is deterministic."
+    }
+  ],
+  "artifacts": {
+    "bridgeQuickcheckLatest": {
+      "path": "docs/artifacts/bridge-quickcheck-latest.json",
+      "exists": true,
+      "timestamp": "2026-03-06T03:34:15.464Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    "bridgeQuickcheckSummary": {
+      "path": "docs/artifacts/bridge-quickcheck-summary.json",
+      "exists": true,
+      "generatedAt": "2026-03-06T03:34:15.490Z",
+      "recentCount": 4
+    },
+    "history": {
+      "path": "docs/artifacts/history",
+      "fileCount": 4
+    },
+    "releaseReadinessReport": {
+      "path": "docs/artifacts/release-readiness-latest.json"
+    }
+  },
+  "notes": []
+}

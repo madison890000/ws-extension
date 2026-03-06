@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-03-06T03:34:15.464Z",
+  "overallStatus": "PASS",
+  "checks": {
+    "PING": {
+      "status": "PASS",
+      "requiredToken": "sendBridgeCommand('PING')"
+    },
+    "SNAPSHOT": {
+      "status": "PASS",
+      "requiredToken": "sendBridgeCommand('GET_RUNTIME_SNAPSHOT')"
+    },
+    "PLATFORM": {
+      "status": "PASS",
+      "requiredToken": "sendBridgeCommand('RUN_PLUGIN_COMMAND'"
+    }
+  },
+  "failureReasons": []
+}

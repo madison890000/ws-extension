@@ -1,0 +1,31 @@
+{
+  "name": "ws-extension-brand-new",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/build-content.mjs && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "check:content-injection": "node scripts/check-content-injection.mjs",
+    "check:bridge-quick": "node scripts/check-bridge-quick.mjs",
+    "check:bridge-quick:archive": "node scripts/check-bridge-quick.mjs",
+    "check:bridge-quick:recent20": "node scripts/check-bridge-quick.mjs --recent=20",
+    "check:bridge-quick:history500": "node scripts/check-bridge-quick.mjs --history-max=500",
+    "check:bridge-quick:custom": "node scripts/check-bridge-quick.mjs --recent=25 --history-max=400",
+    "check:bridge-quick:env-example": "node -e \"process.env.BRIDGE_QUICKCHECK_RECENT_LIMIT='15';process.env.BRIDGE_QUICKCHECK_HISTORY_MAX='300';import('./scripts/check-bridge-quick.mjs')\"",
+    "check:release-readiness": "node scripts/check-release-readiness.mjs",
+    "check:release-readiness:strict": "node scripts/check-release-readiness.mjs --strict-current-run",
+    "check:release-readiness:env-example": "node -e \"process.env.RELEASE_READINESS_STRICT_CURRENT_RUN='1';import('./scripts/check-release-readiness.mjs')\""
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}

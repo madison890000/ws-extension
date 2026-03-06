@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-03-06T19:15:28.872Z",
+  "recentLimit": 10,
+  "historyMaxKeep": 200,
+  "recent": [
+    {
+      "timestamp": "2026-03-06T19:15:28.681Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T15:04:14.404Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T15:03:54.675Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T14:54:37.723Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T14:46:51.830Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T14:25:46.489Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T14:05:30.709Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T13:57:34.897Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T13:43:41.614Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T13:25:14.722Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    }
+  ],
+  "failureReasonCounts": {}
+}
