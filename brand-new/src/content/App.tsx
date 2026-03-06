@@ -31,6 +31,14 @@ interface CoreBootstrapStatus {
   bootstrapCount: number;
 }
 
+interface MenuUxShellStatus {
+  opened: boolean;
+  compact: boolean;
+  theme: 'dark' | 'light';
+  enabled: boolean;
+  health: string;
+}
+
 export type InjectState = 'attached' | 'recovered';
 
 interface RuntimeMonitorAppProps {
@@ -73,10 +81,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [numberResult, setNumberResult] = useState<NumberCheckerResult | null>(null);
   const [numberError, setNumberError] = useState<string | null>(null);
   const [coreStatus, setCoreStatus] = useState<CoreBootstrapStatus | null>(null);
+  const [menuUxStatus, setMenuUxStatus] = useState<MenuUxShellStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -92,6 +101,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'core-bootstrap-runtime',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'menu-ux-shell',
           command: 'GET_STATUS'
         })
       ]);
@@ -129,6 +143,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (coreBootstrapStatus.ok && coreBootstrapStatus.type === 'PLUGIN_RESULT') {
         setCoreStatus(coreBootstrapStatus.result as CoreBootstrapStatus);
+      }
+
+      if (menuStatus.ok && menuStatus.type === 'PLUGIN_RESULT') {
+        setMenuUxStatus(menuStatus.result as MenuUxShellStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -187,6 +205,15 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
       <div style={{ marginBottom: 8 }} data-testid="ws-runtime-ping">Ping: {pingMs === null ? 'n/a' : `${pingMs} ms`}</div>
       <div style={{ marginBottom: 8, fontSize: 11 }} data-testid="ws-platform-indicator-inline">
         Platform: {platform?.os ?? 'n/a'} / {platform?.arch ?? 'n/a'} ({platform?.enabled ? 'enabled' : 'disabled'})
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-menu-ux-shell-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Menu UX Shell</div>
+        <div style={{ fontSize: 11 }}>
+          {menuUxStatus
+            ? `opened=${menuUxStatus.opened ? 'yes' : 'no'} | compact=${menuUxStatus.compact ? 'yes' : 'no'} | theme=${menuUxStatus.theme}`
+            : 'Status: n/a'}
+        </div>
       </div>
 
       <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-core-bootstrap-inline">

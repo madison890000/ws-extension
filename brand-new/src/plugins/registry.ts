@@ -1,11 +1,11 @@
 import type { RuntimeBootstrapController } from '../background/bootstrapController';
 import type { RuntimePlugin } from '../shared/types';
 import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
+import { createMenuUxShellPlugin } from './menuUxShell';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
 
 const STUB_FEATURES = [
-  ['menu-ux-shell', 'Menu UX Shell', 'ui'],
   ['message-broadcast', 'Message Broadcast', 'messaging'],
   ['automation-rules', 'Automation Rules', 'automation'],
   ['proxy-network', 'Proxy Network', 'network'],
@@ -55,6 +55,7 @@ function createStubPlugin(id: string, title: string, category: string): RuntimeP
 export function createPluginRegistry(controller: RuntimeBootstrapController): RuntimePlugin[] {
   return [
     createCoreBootstrapRuntimePlugin(controller),
+    createMenuUxShellPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createPlatformIndicatorPlugin(),
     createNumberCheckerPlugin()
