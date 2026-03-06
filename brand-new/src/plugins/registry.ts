@@ -20,6 +20,7 @@ import { createPlatformIndicatorPlugin } from './platformIndicator';
 import { createPrivateMessagePlugin } from './privateMessage';
 import { createPostStatusPlugin } from './postStatus';
 import { createSendToNonContactPlugin } from './sendToNonContact';
+import { createSyncManagerPlugin } from './syncManager';
 import { createScheduledMessagesPlugin } from './scheduledMessages';
 import { createStickerMakerPlugin } from './stickerMaker';
 import { createWebhookIntegrationPlugin } from './webhookIntegration';
@@ -29,8 +30,7 @@ const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
-  ['ai-assistant', 'AI Assistant', 'ai'],
-  ['sync-manager', 'Sync Manager', 'sync']
+  ['ai-assistant', 'AI Assistant', 'ai']
 ] as const;
 
 function createStubPlugin(id: string, title: string, category: string): RuntimePlugin {
@@ -76,6 +76,7 @@ export function createPluginRegistry(
     createStickerMakerPlugin(),
     createSendToNonContactPlugin(),
     createPrivateMessagePlugin(),
+    createSyncManagerPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createMessageTranslatorPlugin(),

@@ -220,6 +220,15 @@ interface PrivateMessageStatus {
   lastSentAt: number | null;
 }
 
+interface SyncManagerStatus {
+  enabled: boolean;
+  intervalMin: number;
+  scope: string;
+  lastStatus: 'idle' | 'running' | 'success' | 'failed';
+  lastRunAt: number | null;
+  syncedItems: number;
+}
+
 interface ExtensionOptionsSettings {
   language: string;
   timezone: string;
@@ -290,10 +299,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [autoUpdateStatus, setAutoUpdateStatus] = useState<AutoUpdateStatus | null>(null);
   const [sendToNonContactStatus, setSendToNonContactStatus] = useState<SendToNonContactStatus | null>(null);
   const [privateMessageStatus, setPrivateMessageStatus] = useState<PrivateMessageStatus | null>(null);
+  const [syncManagerStatus, setSyncManagerStatus] = useState<SyncManagerStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, postStatusResponse, stickerMakerResponse, voiceCloningResponse, autoUpdateResponse, sendToNonContactResponse, privateMessageResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, postStatusResponse, stickerMakerResponse, voiceCloningResponse, autoUpdateResponse, sendToNonContactResponse, privateMessageResponse, syncManagerResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -414,6 +424,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'private-message',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'sync-manager',
           command: 'GET_STATUS'
         })
       ]);
@@ -536,6 +551,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (privateMessageResponse.ok && privateMessageResponse.type === 'PLUGIN_RESULT') {
         setPrivateMessageStatus(privateMessageResponse.result as PrivateMessageStatus);
+      }
+
+      if (syncManagerResponse.ok && syncManagerResponse.type === 'PLUGIN_RESULT') {
+        setSyncManagerStatus(syncManagerResponse.result as SyncManagerStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -788,6 +807,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           completed={voiceCloningStatus?.completed ?? 0} | failed={voiceCloningStatus?.failed ?? 0}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-sync-manager-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Sync manager</div>
+        <div style={{ fontSize: 11 }}>
+          enabled={syncManagerStatus?.enabled ? 'yes' : 'no'} | lastStatus={syncManagerStatus?.lastStatus ?? 'idle'} | syncedItems={syncManagerStatus?.syncedItems ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          lastRunAt={formatTime(syncManagerStatus?.lastRunAt ?? null)} | scope={syncManagerStatus?.scope ?? 'n/a'} | intervalMin={syncManagerStatus?.intervalMin ?? 'n/a'}
         </div>
       </div>
 
