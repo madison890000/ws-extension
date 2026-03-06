@@ -6,6 +6,7 @@ import { createBackupRestoreManagerPlugin } from './backupRestoreManager';
 import { createContactExportPlugin } from './contactExport';
 import { createExtensionOptionsPlugin } from './extensionOptions';
 import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
+import { createGroupCommandsPlugin } from './groupCommands';
 import { createGroupManagementToolsPlugin } from './groupManagementTools';
 import { createGroupSingleLinkPlugin } from './groupSingleLink';
 import { createMenuUxShellPlugin } from './menuUxShell';
@@ -23,8 +24,7 @@ const STUB_FEATURES = [
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
-  ['group-commands', 'Group Commands', 'groups'],
-  ['group-clone', 'Group Clone', 'groups'],
+    ['group-clone', 'Group Clone', 'groups'],
   ['message-translator', 'Message Translator', 'ai'],
   ['auto-update', 'Auto Update', 'core'],
   ['post-status', 'Post Status', 'status'],
@@ -64,6 +64,7 @@ export function createPluginRegistry(
     createBackupRestoreManagerPlugin(),
     createContactExportPlugin(),
     createExtensionOptionsPlugin(),
+    createGroupCommandsPlugin(),
     createGroupManagementToolsPlugin(),
     createGroupSingleLinkPlugin(),
     createWebhookIntegrationPlugin(),
@@ -81,3 +82,4 @@ export function createPluginRegistry(
 export function getPlugin(plugins: RuntimePlugin[], pluginId: string): RuntimePlugin | undefined {
   return plugins.find((plugin) => plugin.meta.id === pluginId);
 }
+

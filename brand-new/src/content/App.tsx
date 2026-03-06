@@ -78,6 +78,12 @@ interface GroupManagementStatus {
   lastUpdatedAt: number | null;
 }
 
+interface GroupCommandsStatus {
+  commands: number;
+  enabled: number;
+  runs: number;
+}
+
 interface GroupSingleLinkStatus {
   hasLink: boolean;
   updatedAt: number | null;
@@ -212,6 +218,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [automationRulesStatus, setAutomationRulesStatus] = useState<AutomationRulesStatus | null>(null);
   const [contactExportStatus, setContactExportStatus] = useState<ContactExportStatus | null>(null);
   const [groupManagementStatus, setGroupManagementStatus] = useState<GroupManagementStatus | null>(null);
+  const [groupCommandsStatus, setGroupCommandsStatus] = useState<GroupCommandsStatus | null>(null);
   const [groupSingleLinkStatus, setGroupSingleLinkStatus] = useState<GroupSingleLinkStatus | null>(null);
   const [analyticsDashboardStatus, setAnalyticsDashboardStatus] = useState<AnalyticsDashboardStatus | null>(null);
   const [multimediaToolsStatus, setMultimediaToolsStatus] = useState<MultimediaToolsStatus | null>(null);
@@ -224,7 +231,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -265,6 +272,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'group-management-tools',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'group-commands',
           command: 'GET_STATUS'
         }),
         send<RuntimeResponse>({
@@ -367,6 +379,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (groupManagement.ok && groupManagement.type === 'PLUGIN_RESULT') {
         setGroupManagementStatus(groupManagement.result as GroupManagementStatus);
+      }
+
+      if (groupCommands.ok && groupCommands.type === 'PLUGIN_RESULT') {
+        setGroupCommandsStatus(groupCommands.result as GroupCommandsStatus);
       }
 
       if (groupSingleLink.ok && groupSingleLink.type === 'PLUGIN_RESULT') {
@@ -512,6 +528,13 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last updated: {formatTime(groupManagementStatus?.lastUpdatedAt ?? null)}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-group-commands-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Group commands</div>
+        <div style={{ fontSize: 11 }}>
+          Commands: {groupCommandsStatus?.commands ?? 0} | Enabled: {groupCommandsStatus?.enabled ?? 0} | Runs: {groupCommandsStatus?.runs ?? 0}
         </div>
       </div>
 
