@@ -1,6 +1,7 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { RuntimeDiagnostics, RuntimeRequest, RuntimeResponse } from '../shared/types';
+import { MessageBroadcastPanel } from './components/MessageBroadcastPanel';
 
 interface PlatformIndicatorInfo {
   enabled: boolean;
@@ -183,6 +184,8 @@ function PopupApp(): JSX.Element {
         Validate number
       </button>
       <button onClick={() => void refresh()} style={{ marginTop: 10, marginLeft: 8 }}>Refresh diagnostics</button>
+
+      <MessageBroadcastPanel send={send} />
     </main>
   );
 }

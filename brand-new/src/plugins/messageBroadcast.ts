@@ -5,6 +5,8 @@ const STORAGE_KEY_LAST_TASKS = 'plugin:message-broadcast:last-tasks';
 
 interface BroadcastPayload {
   numbers: string[];
+  message?: string;
+  attachments?: string[];
 }
 
 type BroadcastTaskStatus = 'queued' | 'sent' | 'failed';
@@ -17,6 +19,8 @@ interface BroadcastTask {
   queuedAt: number;
   sentAt: number | null;
   failedAt: number | null;
+  message: string;
+  attachments: string[];
 }
 
 interface BroadcastSummary {
@@ -32,6 +36,7 @@ interface BroadcastStatus {
   enabled: boolean;
   health: string;
   lastSummary: BroadcastSummary | null;
+  lastTasks: BroadcastTask[];
 }
 
 function parseBroadcastPayload(payload: unknown): BroadcastPayload {
@@ -39,13 +44,20 @@ function parseBroadcastPayload(payload: unknown): BroadcastPayload {
     throw new Error('Payload must be an object with `numbers` array.');
   }
 
-  const numbers = (payload as { numbers: unknown }).numbers;
-  if (!Array.isArray(numbers)) {
+  const source = payload as { numbers: unknown; message?: unknown; attachments?: unknown };
+  if (!Array.isArray(source.numbers)) {
     throw new Error('Payload `numbers` must be an array.');
   }
 
+  const message = typeof source.message === 'string' ? source.message : '';
+  const attachments = Array.isArray(source.attachments)
+    ? source.attachments.map((value) => String(value ?? '').trim()).filter(Boolean)
+    : [];
+
   return {
-    numbers: numbers.map((value) => String(value ?? ''))
+    numbers: source.numbers.map((value) => String(value ?? '')),
+    message,
+    attachments
   };
 }
 
@@ -83,7 +95,12 @@ function shouldSimulateFailure(normalizedNumber: string): boolean {
   return normalizedNumber.endsWith('0000');
 }
 
-function createQueuedTasks(planned: Array<{ rawInput: string; normalizedNumber: string }>, startedAt: number): BroadcastTask[] {
+function createQueuedTasks(
+  planned: Array<{ rawInput: string; normalizedNumber: string }>,
+  startedAt: number,
+  message: string,
+  attachments: string[]
+): BroadcastTask[] {
   return planned.map((entry, index) => ({
     id: `mb-${startedAt}-${index + 1}`,
     rawInput: entry.rawInput,
@@ -91,7 +108,9 @@ function createQueuedTasks(planned: Array<{ rawInput: string; normalizedNumber: 
     status: 'queued',
     queuedAt: startedAt,
     sentAt: null,
-    failedAt: null
+    failedAt: null,
+    message,
+    attachments
   }));
 }
 
@@ -123,10 +142,16 @@ async function readLastSummary(): Promise<BroadcastSummary | null> {
   return value as BroadcastSummary;
 }
 
+async function readLastTasks(): Promise<BroadcastTask[]> {
+  const stored = await chrome.storage.local.get(STORAGE_KEY_LAST_TASKS);
+  const value = stored[STORAGE_KEY_LAST_TASKS];
+  return Array.isArray(value) ? (value as BroadcastTask[]) : [];
+}
+
 async function runBroadcast(payload: BroadcastPayload, dryRun: boolean): Promise<{ summary: BroadcastSummary; tasks: BroadcastTask[] }> {
   const startedAt = Date.now();
   const planned = normalizeNumbers(payload.numbers);
-  const tasks = createQueuedTasks(planned, startedAt);
+  const tasks = createQueuedTasks(planned, startedAt, payload.message ?? '', payload.attachments ?? []);
 
   if (!dryRun) {
     for (const task of tasks) {
@@ -185,12 +210,37 @@ export function createMessageBroadcastPlugin(): RuntimePlugin {
         };
       }
 
+      if (command === 'RETRY_FAILED') {
+        const lastTasks = await readLastTasks();
+        const failedNumbers = lastTasks.filter((task) => task.status === 'failed').map((task) => task.normalizedNumber);
+        const retryPayload: BroadcastPayload = {
+          numbers: failedNumbers,
+          message: typeof payload === 'object' && payload !== null && 'message' in payload ? String((payload as { message?: unknown }).message ?? '') : '',
+          attachments:
+            typeof payload === 'object' &&
+            payload !== null &&
+            'attachments' in payload &&
+            Array.isArray((payload as { attachments?: unknown }).attachments)
+              ? (payload as { attachments: unknown[] }).attachments.map((item) => String(item ?? ''))
+              : []
+        };
+
+        const { summary, tasks } = await runBroadcast(retryPayload, false);
+
+        return {
+          ok: true,
+          summary,
+          tasks
+        };
+      }
+
       if (command === 'GET_STATUS') {
-        const lastSummary = await readLastSummary();
+        const [lastSummary, lastTasks] = await Promise.all([readLastSummary(), readLastTasks()]);
         const status: BroadcastStatus = {
           enabled: true,
           health: 'healthy',
-          lastSummary
+          lastSummary,
+          lastTasks
         };
 
         return status;
