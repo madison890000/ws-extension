@@ -183,6 +183,16 @@ interface VoiceCloningStatus {
   failed: number;
 }
 
+interface AutoUpdateStatus {
+  enabled: boolean;
+  health: string;
+  channel: string;
+  currentVersion: string;
+  lastStatus: string | null;
+  lastCheckedAt: number | null;
+  historyCount: number;
+}
+
 interface ExtensionOptionsSettings {
   language: string;
   timezone: string;
@@ -249,10 +259,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [backupRestoreStatus, setBackupRestoreStatus] = useState<BackupRestoreStatus | null>(null);
   const [scheduledMessagesStatus, setScheduledMessagesStatus] = useState<ScheduledMessagesStatus | null>(null);
   const [voiceCloningStatus, setVoiceCloningStatus] = useState<VoiceCloningStatus | null>(null);
+  const [autoUpdateStatus, setAutoUpdateStatus] = useState<AutoUpdateStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse, autoUpdateResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -353,6 +364,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'voice-cloning',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'auto-update',
           command: 'GET_STATUS'
         })
       ]);
@@ -460,6 +476,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
       if (voiceCloningResponse.ok && voiceCloningResponse.type === 'PLUGIN_RESULT') {
         setVoiceCloningStatus(voiceCloningResponse.result as VoiceCloningStatus);
       }
+
+      if (autoUpdateResponse.ok && autoUpdateResponse.type === 'PLUGIN_RESULT') {
+        setAutoUpdateStatus(autoUpdateResponse.result as AutoUpdateStatus);
+      }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
         setStatus('context invalidated - refresh tab');
@@ -534,6 +554,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         <div style={{ fontSize: 11 }}>Uptime: {coreStatus ? `${Math.floor(coreStatus.uptimeMs / 1000)}s` : 'n/a'}</div>
         <div style={{ fontSize: 11 }}>Bootstrap count: {coreStatus?.bootstrapCount ?? 'n/a'}</div>
         <div style={{ fontSize: 11 }}>Last bootstrap: {formatTime(coreStatus?.lastBootstrapAt ?? null)}</div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-auto-update-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Auto update</div>
+        <div style={{ fontSize: 11 }}>
+          channel={autoUpdateStatus?.channel ?? 'n/a'} | currentVersion={autoUpdateStatus?.currentVersion ?? 'n/a'}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          lastStatus={autoUpdateStatus?.lastStatus ?? 'n/a'} | lastCheckedAt={formatTime(autoUpdateStatus?.lastCheckedAt ?? null)}
+        </div>
       </div>
 
       <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-message-broadcast-inline">

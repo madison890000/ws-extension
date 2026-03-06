@@ -2,6 +2,7 @@ import type { RuntimeBootstrapController } from '../background/bootstrapControll
 import type { RuntimePlugin } from '../shared/types';
 import { createAnalyticsDashboardPlugin } from './analyticsDashboard';
 import { createAutomationRulesPlugin } from './automationRules';
+import { createAutoUpdatePlugin } from './autoUpdate';
 import { createBackupRestoreManagerPlugin } from './backupRestoreManager';
 import { createContactExportPlugin } from './contactExport';
 import { createExtensionOptionsPlugin } from './extensionOptions';
@@ -26,8 +27,7 @@ const STUB_FEATURES = [
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
-  ['auto-update', 'Auto Update', 'core'],
-  ['post-status', 'Post Status', 'status'],
+    ['post-status', 'Post Status', 'status'],
   ['send-to-non-contact', 'Send to Non Contact', 'messaging'],
   ['private-message', 'Private Message', 'messaging'],
   ['sync-manager', 'Sync Manager', 'sync']
@@ -62,6 +62,7 @@ export function createPluginRegistry(
     createAnalyticsDashboardPlugin(getPlugins),
     createAutomationRulesPlugin(),
     createBackupRestoreManagerPlugin(),
+    createAutoUpdatePlugin(),
     createContactExportPlugin(),
     createExtensionOptionsPlugin(),
     createGroupCommandsPlugin(),
