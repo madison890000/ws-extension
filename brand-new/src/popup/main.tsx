@@ -5,6 +5,7 @@ import { MessageBroadcastPanel } from './components/MessageBroadcastPanel';
 import { AutomationRulesPanel } from './components/AutomationRulesPanel';
 import { ContactExportPanel } from './components/ContactExportPanel';
 import { GroupManagementToolsPanel } from './components/GroupManagementToolsPanel';
+import { GroupSingleLinkPanel } from './components/GroupSingleLinkPanel';
 
 interface PlatformIndicatorInfo {
   enabled: boolean;
@@ -192,9 +193,11 @@ function PopupApp(): JSX.Element {
       <AutomationRulesPanel send={send} />
       <ContactExportPanel send={send} />
       <GroupManagementToolsPanel send={send} />
+      <GroupSingleLinkPanel send={send} />
     </main>
   );
 }
 
 createRoot(document.getElementById('root')!).render(<PopupApp />);
+
 
