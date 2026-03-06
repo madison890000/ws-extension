@@ -173,6 +173,15 @@ interface ScheduledMessagesStatus {
   canceled: number;
 }
 
+interface PostStatusStatus {
+  enabled: boolean;
+  health: string;
+  total: number;
+  published: number;
+  failed: number;
+  lastPublishedAt: number | null;
+}
+
 interface VoiceCloningStatus {
   enabled: boolean;
   health: string;
@@ -258,12 +267,13 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [extensionOptions, setExtensionOptions] = useState<ExtensionOptionsSettings | null>(null);
   const [backupRestoreStatus, setBackupRestoreStatus] = useState<BackupRestoreStatus | null>(null);
   const [scheduledMessagesStatus, setScheduledMessagesStatus] = useState<ScheduledMessagesStatus | null>(null);
+  const [postStatusSummary, setPostStatusSummary] = useState<PostStatusStatus | null>(null);
   const [voiceCloningStatus, setVoiceCloningStatus] = useState<VoiceCloningStatus | null>(null);
   const [autoUpdateStatus, setAutoUpdateStatus] = useState<AutoUpdateStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse, autoUpdateResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, postStatusResponse, stickerMakerResponse, voiceCloningResponse, autoUpdateResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -354,6 +364,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'scheduled-messages',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'post-status',
           command: 'GET_STATUS'
         }),
         send<RuntimeResponse>({
@@ -467,6 +482,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (scheduledMessagesResponse.ok && scheduledMessagesResponse.type === 'PLUGIN_RESULT') {
         setScheduledMessagesStatus(scheduledMessagesResponse.result as ScheduledMessagesStatus);
+      }
+
+      if (postStatusResponse.ok && postStatusResponse.type === 'PLUGIN_RESULT') {
+        setPostStatusSummary(postStatusResponse.result as PostStatusStatus);
       }
 
       if (stickerMakerResponse.ok && stickerMakerResponse.type === 'PLUGIN_RESULT') {
@@ -684,6 +703,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         <div style={{ fontWeight: 600, fontSize: 12 }}>Scheduled messages</div>
         <div style={{ fontSize: 11 }}>
           total={scheduledMessagesStatus?.total ?? 0} | pending={scheduledMessagesStatus?.pending ?? 0} | completed={scheduledMessagesStatus?.completed ?? 0} | canceled={scheduledMessagesStatus?.canceled ?? 0}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-post-status-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Post status</div>
+        <div style={{ fontSize: 11 }}>
+          total={postStatusSummary?.total ?? 0} | published={postStatusSummary?.published ?? 0} | failed={postStatusSummary?.failed ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          Last published: {formatTime(postStatusSummary?.lastPublishedAt ?? null)}
         </div>
       </div>
 
