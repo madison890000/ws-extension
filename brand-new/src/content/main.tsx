@@ -1,11 +1,14 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
-import { RuntimeMonitorApp } from './App';
+import { createRoot, type Root } from 'react-dom/client';
+import { RuntimeMonitorApp, type InjectState } from './App';
 import type { RuntimeRequest, RuntimeResponse } from '../shared/types';
 
 const ROOT_ID = 'ws-brand-new-root';
 const INIT_FLAG = '__WS_BRAND_NEW_CONTENT_BOOTSTRAPPED__';
 const E2E_RES_TYPE = 'WS_BRAND_NEW_E2E_RESPONSE';
+
+const REINJECT_OBSERVER_FLAG = '__WS_BRAND_NEW_REINJECT_OBSERVER_ATTACHED__';
+const REINJECT_VISIBILITY_FLAG = '__WS_BRAND_NEW_VISIBILITY_LISTENER_ATTACHED__';
 
 type E2ERequestData = {
   source: 'ws-brand-new-e2e';
@@ -19,8 +22,14 @@ type E2ERequestData = {
 declare global {
   interface Window {
     __WS_BRAND_NEW_CONTENT_BOOTSTRAPPED__?: boolean;
+    __WS_BRAND_NEW_REINJECT_OBSERVER_ATTACHED__?: boolean;
+    __WS_BRAND_NEW_VISIBILITY_LISTENER_ATTACHED__?: boolean;
   }
 }
+
+let runtimeRoot: Root | null = null;
+let currentMountNode: HTMLDivElement | null = null;
+let injectState: InjectState = 'attached';
 
 async function send<T extends RuntimeResponse>(request: RuntimeRequest): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -107,18 +116,69 @@ function ensureRoot(): HTMLDivElement {
   return root;
 }
 
+function renderRuntimePanel(state: InjectState): void {
+  const mountNode = ensureRoot();
+
+  if (runtimeRoot && currentMountNode !== mountNode) {
+    runtimeRoot.unmount();
+    runtimeRoot = null;
+  }
+
+  if (!runtimeRoot) {
+    runtimeRoot = createRoot(mountNode);
+  }
+
+  currentMountNode = mountNode;
+
+  runtimeRoot.render(
+    <React.StrictMode>
+      <RuntimeMonitorApp injectState={state} />
+    </React.StrictMode>
+  );
+}
+
+function recoverRuntimePanelIfMissing(): void {
+  if (!document.body) return;
+
+  const hasRoot = Boolean(document.getElementById(ROOT_ID));
+  if (hasRoot) return;
+
+  injectState = 'recovered';
+  renderRuntimePanel(injectState);
+}
+
+function attachReinjectGuards(): void {
+  if (!window[REINJECT_OBSERVER_FLAG]) {
+    const observer = new MutationObserver(() => {
+      recoverRuntimePanelIfMissing();
+    });
+
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+
+    window[REINJECT_OBSERVER_FLAG] = true;
+  }
+
+  if (!window[REINJECT_VISIBILITY_FLAG]) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      recoverRuntimePanelIfMissing();
+    });
+
+    window[REINJECT_VISIBILITY_FLAG] = true;
+  }
+}
+
 function mountWhenBodyReady(): void {
   if (window[INIT_FLAG]) return;
   if (!document.body) return;
 
   window[INIT_FLAG] = true;
   attachE2EBridge();
-  const mountNode = ensureRoot();
-  createRoot(mountNode).render(
-    <React.StrictMode>
-      <RuntimeMonitorApp />
-    </React.StrictMode>
-  );
+  renderRuntimePanel(injectState);
+  attachReinjectGuards();
 }
 
 if (document.readyState === 'loading') {

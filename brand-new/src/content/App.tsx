@@ -22,6 +22,12 @@ interface NumberCheckerStatus {
   lastResult: NumberCheckerResult | null;
 }
 
+export type InjectState = 'attached' | 'recovered';
+
+interface RuntimeMonitorAppProps {
+  injectState: InjectState;
+}
+
 function isExtensionContextInvalidatedError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   return /Extension context invalidated/i.test(message);
@@ -43,7 +49,7 @@ async function send<T extends RuntimeResponse>(request: RuntimeRequest): Promise
   });
 }
 
-export function RuntimeMonitorApp(): JSX.Element {
+export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.Element {
   const [status, setStatus] = useState('loading');
   const [pingMs, setPingMs] = useState<number | null>(null);
   const [plugins, setPlugins] = useState<Array<{ id: string; title: string; health: string }>>([]);
@@ -153,6 +159,7 @@ export function RuntimeMonitorApp(): JSX.Element {
     <div data-testid="ws-runtime-monitor-panel">
       <div style={{ fontWeight: 700, marginBottom: 8 }} data-testid="ws-runtime-monitor-title">WhatsUp+ Greenfield Runtime</div>
       <div style={{ marginBottom: 4 }} data-testid="ws-runtime-bus-status">Bus status: {status}</div>
+      <div style={{ marginBottom: 4 }} data-testid="ws-runtime-inject-state">Inject state: {injectState}</div>
       <div style={{ marginBottom: 8 }} data-testid="ws-runtime-ping">Ping: {pingMs === null ? 'n/a' : `${pingMs} ms`}</div>
       <div style={{ marginBottom: 8, fontSize: 11 }} data-testid="ws-platform-indicator-inline">
         Platform: {platform?.os ?? 'n/a'} / {platform?.arch ?? 'n/a'} ({platform?.enabled ? 'enabled' : 'disabled'})

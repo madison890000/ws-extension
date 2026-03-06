@@ -1,4 +1,4 @@
-﻿# Build and Validation Log
+# Build and Validation Log
 
 ## Completed
 - `npm run build` succeeded in `brand-new`.
@@ -12,6 +12,15 @@
   - Updates runtime health to `healthy`/`stopped` based on enabled state.
 - Popup diagnostics now show platform details (`os`, `arch`, `nacl_arch`) and include an enable/disable toggle for the platform-indicator plugin.
 - Content runtime monitor now shows inline platform status sourced from plugin command execution.
+- Content injection now has auto-reinject self-healing:
+  - If `#ws-brand-new-root` is removed, the content script re-creates and remounts it idempotently.
+  - The runtime panel includes `Inject state: attached | recovered` for fast manual confirmation.
+  - Existing page bridge (`window.postMessage`) and diagnostics API behavior remain unchanged.
+
+## Recovery behavior notes
+- Reinjection is guarded by a single mutation observer + visibility listener to avoid duplicate roots.
+- Recovery triggers only when the root is missing; otherwise no-op.
+- After recovery, monitor state remains `recovered` for that page lifetime to provide visible audit context.
 
 ## Browser automation boundary
 - Browser validation must use the user’s already-open browser session only.
