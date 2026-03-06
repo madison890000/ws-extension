@@ -1,6 +1,8 @@
-import type { RuntimePlugin } from '../shared/types';
+﻿import type { RuntimePlugin } from '../shared/types';
 
 const STORAGE_KEY_GROUPS = 'plugin:group-management-tools:groups';
+const STORAGE_KEY_LINK_TOOLS = 'plugin:group-management-tools:link-tools';
+const STORAGE_KEY_BATCH_LOGS = 'plugin:group-management-tools:batch-logs';
 
 export interface GroupRecord {
   groupId: string;
@@ -14,6 +16,30 @@ interface GroupStatus {
   groups: number;
   members: number;
   lastUpdatedAt: number | null;
+}
+
+interface GroupLinkToolRecord {
+  id: string;
+  name: string;
+  groupIds: string[];
+  links: string[];
+  alwaysSameGroup: boolean;
+  deleteWhenFull: boolean;
+  maxParticipants: number;
+  updatedAt: number;
+}
+
+interface BatchOperationLog {
+  id: string;
+  mode: 'add' | 'remove';
+  selectedGroupIds: string[];
+  members: string[];
+  successGroups: string[];
+  failedGroups: string[];
+  processed: number;
+  total: number;
+  startedAt: number;
+  finishedAt: number;
 }
 
 interface UpsertGroupPayload {
@@ -120,6 +146,66 @@ function normalizeGroup(candidate: unknown): GroupRecord | null {
   };
 }
 
+function normalizeLinkTool(candidate: unknown): GroupLinkToolRecord | null {
+  if (typeof candidate !== 'object' || candidate === null) return null;
+  const value = candidate as Partial<GroupLinkToolRecord>;
+  if (
+    typeof value.id !== 'string' ||
+    typeof value.name !== 'string' ||
+    !Array.isArray(value.groupIds) ||
+    !Array.isArray(value.links) ||
+    typeof value.alwaysSameGroup !== 'boolean' ||
+    typeof value.deleteWhenFull !== 'boolean' ||
+    typeof value.maxParticipants !== 'number' ||
+    typeof value.updatedAt !== 'number'
+  ) {
+    return null;
+  }
+
+  return {
+    id: value.id.trim(),
+    name: value.name.trim(),
+    groupIds: Array.from(new Set(value.groupIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0).map((id) => id.trim()))),
+    links: Array.from(new Set(value.links.filter((link): link is string => typeof link === 'string' && link.trim().length > 0).map((link) => link.trim()))),
+    alwaysSameGroup: value.alwaysSameGroup,
+    deleteWhenFull: value.deleteWhenFull,
+    maxParticipants: value.maxParticipants,
+    updatedAt: value.updatedAt
+  };
+}
+
+function normalizeBatchLog(candidate: unknown): BatchOperationLog | null {
+  if (typeof candidate !== 'object' || candidate === null) return null;
+  const value = candidate as Partial<BatchOperationLog>;
+  if (
+    typeof value.id !== 'string' ||
+    (value.mode !== 'add' && value.mode !== 'remove') ||
+    !Array.isArray(value.selectedGroupIds) ||
+    !Array.isArray(value.members) ||
+    !Array.isArray(value.successGroups) ||
+    !Array.isArray(value.failedGroups) ||
+    typeof value.processed !== 'number' ||
+    typeof value.total !== 'number' ||
+    typeof value.startedAt !== 'number' ||
+    typeof value.finishedAt !== 'number'
+  ) {
+    return null;
+  }
+
+  return {
+    id: value.id,
+    mode: value.mode,
+    selectedGroupIds: value.selectedGroupIds.filter((x): x is string => typeof x === 'string'),
+    members: value.members.filter((x): x is string => typeof x === 'string'),
+    successGroups: value.successGroups.filter((x): x is string => typeof x === 'string'),
+    failedGroups: value.failedGroups.filter((x): x is string => typeof x === 'string'),
+    processed: value.processed,
+    total: value.total,
+    startedAt: value.startedAt,
+    finishedAt: value.finishedAt
+  };
+}
+
 async function readGroups(): Promise<GroupRecord[]> {
   const stored = await chrome.storage.local.get(STORAGE_KEY_GROUPS);
   const value = stored[STORAGE_KEY_GROUPS];
@@ -134,6 +220,35 @@ async function readGroups(): Promise<GroupRecord[]> {
 
 async function writeGroups(groups: GroupRecord[]): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEY_GROUPS]: groups });
+}
+
+async function readLinkTools(): Promise<GroupLinkToolRecord[]> {
+  const stored = await chrome.storage.local.get(STORAGE_KEY_LINK_TOOLS);
+  const value = stored[STORAGE_KEY_LINK_TOOLS];
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => normalizeLinkTool(item))
+    .filter((item): item is GroupLinkToolRecord => item !== null && item.id.length > 0)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+async function writeLinkTools(records: GroupLinkToolRecord[]): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEY_LINK_TOOLS]: records });
+}
+
+async function readBatchLogs(): Promise<BatchOperationLog[]> {
+  const stored = await chrome.storage.local.get(STORAGE_KEY_BATCH_LOGS);
+  const value = stored[STORAGE_KEY_BATCH_LOGS];
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => normalizeBatchLog(item))
+    .filter((item): item is BatchOperationLog => item !== null)
+    .sort((a, b) => b.startedAt - a.startedAt)
+    .slice(0, 12);
+}
+
+async function writeBatchLogs(logs: BatchOperationLog[]): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEY_BATCH_LOGS]: logs.slice(0, 12) });
 }
 
 function buildStatus(groups: GroupRecord[]): GroupStatus {
@@ -163,6 +278,127 @@ function buildGroupRecord(input: UpsertGroupPayload['group'], current: GroupReco
   };
 }
 
+function toInviteCode(groupId: string): string {
+  const clean = groupId.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  const code = `${clean}WHATSUPPLUSMOCK0000`.slice(0, 22);
+  return code.padEnd(22, 'X');
+}
+
+function captureLinksFromGroupIds(groupIds: string[]): string[] {
+  return groupIds.map((groupId) => `https://chat.whatsapp.com/${toInviteCode(groupId)}`);
+}
+
+function getDefaultMockGroups(): GroupRecord[] {
+  return [
+    {
+      groupId: '120363111111111111@g.us',
+      name: 'NZ Customers - Auckland',
+      members: ['+64210000001', '+64210000002'],
+      tags: ['sales'],
+      updatedAt: Date.now() - 90_000
+    },
+    {
+      groupId: '120363222222222222@g.us',
+      name: 'NZ Customers - Wellington',
+      members: ['+64210000003'],
+      tags: ['support'],
+      updatedAt: Date.now() - 60_000
+    },
+    {
+      groupId: '120363333333333333@g.us',
+      name: 'Pilot Group - Christchurch',
+      members: ['+64210000004', '+64210000005', '+64210000006'],
+      tags: ['pilot'],
+      updatedAt: Date.now() - 30_000
+    }
+  ];
+}
+
+async function ensureMockGroupsIfEmpty(): Promise<GroupRecord[]> {
+  const groups = await readGroups();
+  if (groups.length > 0) return groups;
+  const seeded = getDefaultMockGroups().sort((a, b) => b.updatedAt - a.updatedAt);
+  await writeGroups(seeded);
+  return seeded;
+}
+
+function parseUpsertLinkToolPayload(payload: unknown): {
+  id?: string;
+  name: string;
+  groupIds: string[];
+  links: string[];
+  alwaysSameGroup: boolean;
+  deleteWhenFull: boolean;
+  maxParticipants: number;
+} {
+  if (typeof payload !== 'object' || payload === null) {
+    throw new Error('UPSERT_LINK_TOOL payload must be an object.');
+  }
+
+  const input = payload as {
+    id?: unknown;
+    name?: unknown;
+    groupIds?: unknown;
+    links?: unknown;
+    alwaysSameGroup?: unknown;
+    deleteWhenFull?: unknown;
+    maxParticipants?: unknown;
+  };
+
+  const name = assertNonEmptyString('name', input.name);
+  const groupIds = normalizeUniqueStrings(input.groupIds ?? [], 'groupIds');
+  const links = normalizeUniqueStrings(input.links ?? [], 'links');
+  const maxParticipantsNumber = Number(input.maxParticipants ?? 1024);
+
+  if (!Number.isFinite(maxParticipantsNumber) || maxParticipantsNumber < 100 || maxParticipantsNumber > 4096) {
+    throw new Error('maxParticipants must be a finite number between 100 and 4096.');
+  }
+
+  return {
+    id: typeof input.id === 'string' && input.id.trim().length > 0 ? input.id.trim() : undefined,
+    name,
+    groupIds,
+    links,
+    alwaysSameGroup: Boolean(input.alwaysSameGroup),
+    deleteWhenFull: Boolean(input.deleteWhenFull),
+    maxParticipants: Math.round(maxParticipantsNumber)
+  };
+}
+
+function parseCapturePayload(payload: unknown): { groupIds: string[] } {
+  if (typeof payload !== 'object' || payload === null || !('groupIds' in payload)) {
+    throw new Error('CAPTURE_GROUP_LINKS payload must contain `groupIds`.');
+  }
+
+  return {
+    groupIds: normalizeUniqueStrings((payload as { groupIds: unknown }).groupIds, 'groupIds')
+  };
+}
+
+function parseBatchPayload(payload: unknown): { mode: 'add' | 'remove'; groupIds: string[]; members: string[] } {
+  if (typeof payload !== 'object' || payload === null) {
+    throw new Error('RUN_MEMBER_BATCH payload must be an object.');
+  }
+
+  const input = payload as { mode?: unknown; groupIds?: unknown; members?: unknown };
+  if (input.mode !== 'add' && input.mode !== 'remove') {
+    throw new Error('mode must be add or remove.');
+  }
+
+  const groupIds = normalizeUniqueStrings(input.groupIds ?? [], 'groupIds');
+  const members = normalizeUniqueStrings(input.members ?? [], 'members');
+
+  if (groupIds.length === 0) {
+    throw new Error('At least one group must be selected.');
+  }
+
+  if (members.length === 0) {
+    throw new Error('At least one member is required.');
+  }
+
+  return { mode: input.mode, groupIds, members };
+}
+
 export function createGroupManagementToolsPlugin(): RuntimePlugin {
   return {
     meta: {
@@ -175,16 +411,27 @@ export function createGroupManagementToolsPlugin(): RuntimePlugin {
       health: 'healthy'
     },
     async init() {
-      return;
+      await ensureMockGroupsIfEmpty();
     },
     async execute(command, payload) {
       if (command === 'GET_STATUS') {
-        const groups = await readGroups();
-        return buildStatus(groups);
+        const groups = await ensureMockGroupsIfEmpty();
+        const linkTools = await readLinkTools();
+        const batchLogs = await readBatchLogs();
+        return {
+          ...buildStatus(groups),
+          groupsList: groups,
+          linkTools,
+          batchLogs,
+          mock: {
+            adminGroups: groups.map((group) => ({ id: group.groupId, name: group.name, members: group.members.length })),
+            sampleMembers: ['+64210012345', '+64210023456', '+64210034567', '+64210045678']
+          }
+        };
       }
 
       if (command === 'LIST_GROUPS') {
-        const groups = await readGroups();
+        const groups = await ensureMockGroupsIfEmpty();
         return {
           groups,
           ...buildStatus(groups)
@@ -193,7 +440,7 @@ export function createGroupManagementToolsPlugin(): RuntimePlugin {
 
       if (command === 'UPSERT_GROUP') {
         const parsed = parseUpsertPayload(payload);
-        const groups = await readGroups();
+        const groups = await ensureMockGroupsIfEmpty();
         const targetId = assertNonEmptyString('group.groupId', parsed.group.groupId);
         const targetIndex = groups.findIndex((group) => group.groupId === targetId);
         const nextGroup = buildGroupRecord(parsed.group, targetIndex >= 0 ? groups[targetIndex] : null);
@@ -216,7 +463,7 @@ export function createGroupManagementToolsPlugin(): RuntimePlugin {
 
       if (command === 'DELETE_GROUP') {
         const parsed = parseDeletePayload(payload);
-        const groups = await readGroups();
+        const groups = await ensureMockGroupsIfEmpty();
         const nextGroups = groups.filter((group) => group.groupId !== parsed.groupId);
 
         if (nextGroups.length === groups.length) {
@@ -234,7 +481,7 @@ export function createGroupManagementToolsPlugin(): RuntimePlugin {
       if (command === 'ADD_MEMBERS') {
         const parsed = parseMembersPayload('ADD_MEMBERS', payload);
         const toAdd = normalizeUniqueStrings(parsed.members, 'members');
-        const groups = await readGroups();
+        const groups = await ensureMockGroupsIfEmpty();
         const targetIndex = groups.findIndex((group) => group.groupId === parsed.groupId);
 
         if (targetIndex < 0) {
@@ -263,7 +510,7 @@ export function createGroupManagementToolsPlugin(): RuntimePlugin {
       if (command === 'REMOVE_MEMBERS') {
         const parsed = parseMembersPayload('REMOVE_MEMBERS', payload);
         const toRemove = new Set(normalizeUniqueStrings(parsed.members, 'members'));
-        const groups = await readGroups();
+        const groups = await ensureMockGroupsIfEmpty();
         const targetIndex = groups.findIndex((group) => group.groupId === parsed.groupId);
 
         if (targetIndex < 0) {
@@ -285,6 +532,117 @@ export function createGroupManagementToolsPlugin(): RuntimePlugin {
         return {
           ok: true,
           group: updatedGroup,
+          ...buildStatus(sorted)
+        };
+      }
+
+      if (command === 'CAPTURE_GROUP_LINKS') {
+        const parsed = parseCapturePayload(payload);
+        return {
+          links: captureLinksFromGroupIds(parsed.groupIds),
+          total: parsed.groupIds.length
+        };
+      }
+
+      if (command === 'UPSERT_LINK_TOOL') {
+        const parsed = parseUpsertLinkToolPayload(payload);
+        const records = await readLinkTools();
+        const id = parsed.id ?? `gl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+        const nextRecord: GroupLinkToolRecord = {
+          id,
+          name: parsed.name,
+          groupIds: parsed.groupIds,
+          links: parsed.links,
+          alwaysSameGroup: parsed.alwaysSameGroup,
+          deleteWhenFull: parsed.deleteWhenFull,
+          maxParticipants: parsed.maxParticipants,
+          updatedAt: Date.now()
+        };
+
+        const index = records.findIndex((item) => item.id === id);
+        if (index >= 0) {
+          records[index] = nextRecord;
+        } else {
+          records.push(nextRecord);
+        }
+
+        const sorted = records.sort((a, b) => b.updatedAt - a.updatedAt);
+        await writeLinkTools(sorted);
+
+        return {
+          ok: true,
+          record: nextRecord,
+          linkTools: sorted
+        };
+      }
+
+      if (command === 'DELETE_LINK_TOOL') {
+        const parsed = parseDeletePayload(payload);
+        const records = await readLinkTools();
+        const next = records.filter((item) => item.id !== parsed.groupId);
+        if (next.length === records.length) {
+          throw new Error(`Link tool record not found: ${parsed.groupId}`);
+        }
+        await writeLinkTools(next);
+        return {
+          ok: true,
+          deletedId: parsed.groupId,
+          linkTools: next
+        };
+      }
+
+      if (command === 'RUN_MEMBER_BATCH') {
+        const parsed = parseBatchPayload(payload);
+        const groups = await ensureMockGroupsIfEmpty();
+        const nextGroups = [...groups];
+
+        const successGroups: string[] = [];
+        const failedGroups: string[] = [];
+
+        for (const groupId of parsed.groupIds) {
+          const index = nextGroups.findIndex((group) => group.groupId === groupId);
+          if (index < 0) {
+            failedGroups.push(groupId);
+            continue;
+          }
+
+          const current = nextGroups[index];
+          const members = parsed.mode === 'add'
+            ? Array.from(new Set([...current.members, ...parsed.members]))
+            : current.members.filter((member) => !parsed.members.includes(member));
+
+          nextGroups[index] = {
+            ...current,
+            members,
+            updatedAt: Date.now()
+          };
+          successGroups.push(groupId);
+        }
+
+        const sorted = nextGroups.sort((a, b) => b.updatedAt - a.updatedAt);
+        await writeGroups(sorted);
+
+        const log: BatchOperationLog = {
+          id: `batch-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          mode: parsed.mode,
+          selectedGroupIds: parsed.groupIds,
+          members: parsed.members,
+          successGroups,
+          failedGroups,
+          processed: parsed.groupIds.length,
+          total: parsed.groupIds.length,
+          startedAt: Date.now() - 300,
+          finishedAt: Date.now()
+        };
+
+        const history = await readBatchLogs();
+        await writeBatchLogs([log, ...history]);
+
+        return {
+          ok: true,
+          log,
+          groupsList: sorted,
+          batchLogs: [log, ...history].slice(0, 12),
           ...buildStatus(sorted)
         };
       }
