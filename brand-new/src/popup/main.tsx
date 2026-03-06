@@ -12,6 +12,7 @@ import { WebhookIntegrationPanel } from './components/WebhookIntegrationPanel';
 import { ScheduledMessagesPanel } from './components/ScheduledMessagesPanel';
 import { PostStatusPanel } from './components/PostStatusPanel';
 import { VoiceCloningPanel } from './components/VoiceCloningPanel';
+import { ChatbotFlowBuilderPanel } from './components/ChatbotFlowBuilderPanel';
 import { BackupRestoreManagerPanel } from './components/BackupRestoreManagerPanel';
 
 interface PlatformIndicatorInfo {
@@ -208,6 +209,7 @@ function PopupApp(): JSX.Element {
       <PostStatusPanel send={send} />
       <VoiceCloningPanel send={send} />
       <BackupRestoreManagerPanel send={send} />
+      <ChatbotFlowBuilderPanel send={send} />
     </main>
   );
 }

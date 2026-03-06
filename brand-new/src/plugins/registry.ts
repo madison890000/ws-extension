@@ -3,6 +3,7 @@ import type { RuntimePlugin } from '../shared/types';
 import { createAnalyticsDashboardPlugin } from './analyticsDashboard';
 import { createAutomationRulesPlugin } from './automationRules';
 import { createAutoUpdatePlugin } from './autoUpdate';
+import { createChatbotFlowBuilderPlugin } from './chatbotFlowBuilder';
 import { createBackupRestoreManagerPlugin } from './backupRestoreManager';
 import { createContactExportPlugin } from './contactExport';
 import { createExtensionOptionsPlugin } from './extensionOptions';
@@ -29,8 +30,7 @@ import { createVoiceCloningPlugin } from './voiceCloning';
 const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
   ['privacy-manager', 'Privacy Manager', 'privacy'],
-  ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
-  ['ai-assistant', 'AI Assistant', 'ai']
+    ['ai-assistant', 'AI Assistant', 'ai']
 ] as const;
 
 function createStubPlugin(id: string, title: string, category: string): RuntimePlugin {
@@ -77,6 +77,7 @@ export function createPluginRegistry(
     createSendToNonContactPlugin(),
     createPrivateMessagePlugin(),
     createSyncManagerPlugin(),
+    createChatbotFlowBuilderPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createMessageTranslatorPlugin(),
