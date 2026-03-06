@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,7 +10,10 @@ const LATEST_ARTIFACT_PATH = path.resolve(ARTIFACTS_DIR, 'bridge-quickcheck-late
 const SUMMARY_ARTIFACT_PATH = path.resolve(ARTIFACTS_DIR, 'bridge-quickcheck-summary.json');
 const HISTORY_PREFIX = 'bridge-quickcheck-';
 const HISTORY_SUFFIX = '.json';
-const SUMMARY_RECENT_LIMIT = 10;
+const DEFAULT_SUMMARY_RECENT_LIMIT = 10;
+const DEFAULT_HISTORY_MAX_KEEP = 200;
+const ENV_RECENT_LIMIT = 'BRIDGE_QUICKCHECK_RECENT_LIMIT';
+const ENV_HISTORY_MAX_KEEP = 'BRIDGE_QUICKCHECK_HISTORY_MAX';
 
 const TOKEN_BY_CHECK = {
   PING: "sendBridgeCommand('PING')",
@@ -95,6 +98,46 @@ function parseHistoryTimestampFromFileName(fileName) {
   return isoTimestamp;
 }
 
+function parsePositiveInt(value, label) {
+  const parsed = Number.parseInt(String(value), 10);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`${label} must be a positive integer. Received: ${value}`);
+  }
+  return parsed;
+}
+
+function getCliValue(name) {
+  const args = process.argv.slice(2);
+  const prefix = `--${name}=`;
+
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+
+    if (arg === `--${name}`) {
+      return args[index + 1];
+    }
+
+    if (arg.startsWith(prefix)) {
+      return arg.slice(prefix.length);
+    }
+  }
+
+  return undefined;
+}
+
+function resolveLimits() {
+  const cliRecent = getCliValue('recent');
+  const cliHistoryMax = getCliValue('history-max');
+
+  const recentLimitValue = cliRecent ?? process.env[ENV_RECENT_LIMIT] ?? DEFAULT_SUMMARY_RECENT_LIMIT;
+  const historyMaxKeepValue = cliHistoryMax ?? process.env[ENV_HISTORY_MAX_KEEP] ?? DEFAULT_HISTORY_MAX_KEEP;
+
+  return {
+    recentLimit: parsePositiveInt(recentLimitValue, 'recent limit'),
+    historyMaxKeep: parsePositiveInt(historyMaxKeepValue, 'history max keep')
+  };
+}
+
 async function writeJson(filePath, data) {
   await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
@@ -112,18 +155,35 @@ async function writeArtifacts(report) {
   return historyPath;
 }
 
-async function loadRecentHistory(limit) {
+async function listHistoryCandidates() {
   await mkdir(HISTORY_DIR, { recursive: true });
   const files = await readdir(HISTORY_DIR);
 
-  const candidates = files
+  return files
     .map((fileName) => ({
       fileName,
       isoTimestamp: parseHistoryTimestampFromFileName(fileName)
     }))
     .filter((item) => item.isoTimestamp)
-    .sort((a, b) => new Date(b.isoTimestamp).getTime() - new Date(a.isoTimestamp).getTime())
-    .slice(0, limit);
+    .sort((a, b) => new Date(b.isoTimestamp).getTime() - new Date(a.isoTimestamp).getTime());
+}
+
+async function pruneHistory(maxKeep) {
+  const candidates = await listHistoryCandidates();
+  const toDelete = candidates.slice(maxKeep);
+
+  await Promise.all(
+    toDelete.map((entry) => rm(path.join(HISTORY_DIR, entry.fileName), { force: true }))
+  );
+
+  return {
+    keptCount: Math.min(candidates.length, maxKeep),
+    deletedCount: toDelete.length
+  };
+}
+
+async function loadRecentHistory(limit) {
+  const candidates = (await listHistoryCandidates()).slice(0, limit);
 
   const entries = [];
   for (const candidate of candidates) {
@@ -139,7 +199,7 @@ async function loadRecentHistory(limit) {
   return entries;
 }
 
-function buildSummary(entries, limit) {
+function buildSummary(entries, limits) {
   const failureReasonCounts = {};
 
   for (const entry of entries) {
@@ -150,7 +210,8 @@ function buildSummary(entries, limit) {
 
   return {
     generatedAt: new Date().toISOString(),
-    recentLimit: limit,
+    recentLimit: limits.recentLimit,
+    historyMaxKeep: limits.historyMaxKeep,
     recent: entries.map((entry) => ({
       timestamp: entry.timestamp,
       overallStatus: entry.overallStatus,
@@ -160,6 +221,7 @@ function buildSummary(entries, limit) {
   };
 }
 
+const limits = resolveLimits();
 const raw = await readFile(SCRIPT_PATH);
 const content = raw.toString('utf8');
 const checks = createCheckStatus(content);
@@ -175,8 +237,9 @@ const report = {
 };
 
 const historyPath = await writeArtifacts(report);
-const recentHistory = await loadRecentHistory(SUMMARY_RECENT_LIMIT);
-const summary = buildSummary(recentHistory, SUMMARY_RECENT_LIMIT);
+const pruneResult = await pruneHistory(limits.historyMaxKeep);
+const recentHistory = await loadRecentHistory(limits.recentLimit);
+const summary = buildSummary(recentHistory, limits);
 await writeJson(SUMMARY_ARTIFACT_PATH, summary);
 
 if (overallStatus !== 'PASS') {
@@ -187,5 +250,6 @@ if (overallStatus !== 'PASS') {
 console.log('PASS check:bridge-quick: script exists, UTF-8 (no BOM), and includes required bridge checks.');
 console.log('Artifact written: docs/artifacts/bridge-quickcheck-latest.json');
 console.log(`Archive written: ${path.relative(path.resolve(CURRENT_DIR, '..'), historyPath).replaceAll('\\', '/')}`);
-console.log('Summary written: docs/artifacts/bridge-quickcheck-summary.json');
+console.log(`History retention: kept ${pruneResult.keptCount} (max ${limits.historyMaxKeep}), deleted ${pruneResult.deletedCount}.`);
+console.log(`Summary written: docs/artifacts/bridge-quickcheck-summary.json (recent=${limits.recentLimit})`);
 console.log('Usage: copy/paste scripts/bridge-quickcheck.page.js into DevTools Console on logged-in https://web.whatsapp.com/.');

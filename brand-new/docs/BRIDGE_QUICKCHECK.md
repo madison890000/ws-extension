@@ -18,6 +18,16 @@ It also detects and reports `Extension context invalidated.` with a direct recov
 - History artifacts (auto-generated): `docs/artifacts/history/bridge-quickcheck-<timestamp>.json`
 - Summary artifact (auto-generated): `docs/artifacts/bridge-quickcheck-summary.json`
 
+## Retention defaults and overrides
+- `recent` window default: **10** (summary includes latest 10 runs)
+- `history` max keep default: **200** (older files are auto-pruned)
+
+Supported overrides (CLI has priority over env):
+- CLI: `--recent=<N>` and `--history-max=<N>`
+- Env: `BRIDGE_QUICKCHECK_RECENT_LIMIT` and `BRIDGE_QUICKCHECK_HISTORY_MAX`
+
+Both values must be positive integers.
+
 ## npm command
 ```bash
 npm run check:bridge-quick
@@ -25,14 +35,32 @@ npm run check:bridge-quick
 npm run check:bridge-quick:archive
 ```
 
+Custom examples:
+```bash
+npm run check:bridge-quick:recent20
+npm run check:bridge-quick:history500
+npm run check:bridge-quick:custom
+npm run check:bridge-quick:env-example
+```
+
+Direct CLI/env examples:
+```bash
+node scripts/check-bridge-quick.mjs --recent=25 --history-max=400
+```
+
+```bash
+BRIDGE_QUICKCHECK_RECENT_LIMIT=15 BRIDGE_QUICKCHECK_HISTORY_MAX=300 node scripts/check-bridge-quick.mjs
+```
+
 Expected output:
 - `PASS check:bridge-quick: ...`
 - `Artifact written: docs/artifacts/bridge-quickcheck-latest.json`
 - `Archive written: docs/artifacts/history/bridge-quickcheck-<timestamp>.json`
-- `Summary written: docs/artifacts/bridge-quickcheck-summary.json`
+- `History retention: kept ... (max ...), deleted ...`
+- `Summary written: docs/artifacts/bridge-quickcheck-summary.json (recent=...)`
 
 This command validates the quickcheck script is present, UTF-8 without BOM, and includes required bridge checks.
-It rewrites the latest artifact, appends a timestamped history artifact, and rebuilds a summary snapshot (latest 10 runs).
+It rewrites the latest artifact, appends a timestamped history artifact, prunes history above the max keep limit, and rebuilds the summary snapshot.
 
 ## Artifact format (delivery evidence)
 `docs/artifacts/bridge-quickcheck-latest.json` includes at least:
@@ -47,7 +75,8 @@ It rewrites the latest artifact, appends a timestamped history artifact, and reb
 
 `docs/artifacts/bridge-quickcheck-summary.json` includes:
 - `generatedAt`
-- `recentLimit` (currently `10`)
+- `recentLimit`
+- `historyMaxKeep`
 - `recent` (latest N runs with `timestamp`, `overallStatus`, `failureReasons`)
 - `failureReasonCounts` (aggregated counts from the `recent` window)
 
