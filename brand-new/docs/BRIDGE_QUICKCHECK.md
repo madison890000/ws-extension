@@ -15,18 +15,24 @@ It also detects and reports `Extension context invalidated.` with a direct recov
 - Browser snippet: `scripts/bridge-quickcheck.page.js`
 - Local guard script: `scripts/check-bridge-quick.mjs`
 - Latest artifact (auto-generated): `docs/artifacts/bridge-quickcheck-latest.json`
+- History artifacts (auto-generated): `docs/artifacts/history/bridge-quickcheck-<timestamp>.json`
+- Summary artifact (auto-generated): `docs/artifacts/bridge-quickcheck-summary.json`
 
 ## npm command
 ```bash
 npm run check:bridge-quick
+# alias:
+npm run check:bridge-quick:archive
 ```
 
 Expected output:
 - `PASS check:bridge-quick: ...`
 - `Artifact written: docs/artifacts/bridge-quickcheck-latest.json`
+- `Archive written: docs/artifacts/history/bridge-quickcheck-<timestamp>.json`
+- `Summary written: docs/artifacts/bridge-quickcheck-summary.json`
 
 This command validates the quickcheck script is present, UTF-8 without BOM, and includes required bridge checks.
-It also rewrites the latest quickcheck artifact JSON on every run.
+It rewrites the latest artifact, appends a timestamped history artifact, and rebuilds a summary snapshot (latest 10 runs).
 
 ## Artifact format (delivery evidence)
 `docs/artifacts/bridge-quickcheck-latest.json` includes at least:
@@ -34,6 +40,16 @@ It also rewrites the latest quickcheck artifact JSON on every run.
 - `overallStatus`
 - `checks` (`PING` / `SNAPSHOT` / `PLATFORM`)
 - `failureReasons`
+
+`docs/artifacts/history/bridge-quickcheck-<timestamp>.json`:
+- same schema as `latest`
+- one file per run for traceable history
+
+`docs/artifacts/bridge-quickcheck-summary.json` includes:
+- `generatedAt`
+- `recentLimit` (currently `10`)
+- `recent` (latest N runs with `timestamp`, `overallStatus`, `failureReasons`)
+- `failureReasonCounts` (aggregated counts from the `recent` window)
 
 Quick read examples:
 
@@ -43,6 +59,14 @@ cat docs/artifacts/bridge-quickcheck-latest.json
 
 ```bash
 node -e "const r=require('./docs/artifacts/bridge-quickcheck-latest.json'); console.log(r.overallStatus, r.failureReasons)"
+```
+
+```bash
+ls docs/artifacts/history
+```
+
+```bash
+cat docs/artifacts/bridge-quickcheck-summary.json
 ```
 
 ## Run on page (logged-in WhatsApp)

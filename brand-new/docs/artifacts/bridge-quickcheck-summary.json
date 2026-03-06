@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-03-06T02:06:30.517Z",
+  "recentLimit": 10,
+  "recent": [
+    {
+      "timestamp": "2026-03-06T02:06:30.485Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "timestamp": "2026-03-06T02:06:26.615Z",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    }
+  ],
+  "failureReasonCounts": {}
+}
