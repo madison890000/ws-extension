@@ -10,6 +10,7 @@ import { AnalyticsDashboardPanel } from './components/AnalyticsDashboardPanel';
 import { MultimediaToolsPanel } from './components/MultimediaToolsPanel';
 import { WebhookIntegrationPanel } from './components/WebhookIntegrationPanel';
 import { ScheduledMessagesPanel } from './components/ScheduledMessagesPanel';
+import { PostStatusPanel } from './components/PostStatusPanel';
 
 interface PlatformIndicatorInfo {
   enabled: boolean;
@@ -202,11 +203,13 @@ function PopupApp(): JSX.Element {
       <MultimediaToolsPanel send={send} />
       <WebhookIntegrationPanel send={send} />
       <ScheduledMessagesPanel send={send} />
+      <PostStatusPanel send={send} />
     </main>
   );
 }
 
 createRoot(document.getElementById('root')!).render(<PopupApp />);
+
 
 
 
