@@ -1,10 +1,10 @@
-import type { RuntimePlugin } from '../shared/types';
+﻿import type { RuntimePlugin } from '../shared/types';
 
 const STORAGE_KEY_MEDIA_TASKS = 'plugin:multimedia-tools:tasks';
 const TASK_LIMIT = 100;
 const TASK_SETTLE_MS = 1500;
 
-type MediaTaskType = 'image' | 'sticker' | 'audio';
+type MediaTaskType = 'image' | 'sticker' | 'audio' | 'video' | 'document';
 type MediaTaskStatus = 'pending' | 'completed' | 'failed';
 
 export interface MediaTask {
@@ -15,14 +15,32 @@ export interface MediaTask {
   createdAt: number;
   updatedAt: number;
   outputPreview: string;
+  sourceName: string;
+  sourceSize: number;
+  sourceMimeType: string;
+  compression: {
+    enabled: boolean;
+    quality: number;
+  };
 }
 
 interface CreateMediaTaskPayload {
   type: MediaTaskType;
   prompt: string;
+  sourceName: string;
+  sourceSize: number;
+  sourceMimeType: string;
+  compression: {
+    enabled: boolean;
+    quality: number;
+  };
 }
 
 interface DeleteMediaTaskPayload {
+  id: string;
+}
+
+interface RetryMediaTaskPayload {
   id: string;
 }
 
@@ -33,21 +51,52 @@ function assertNonEmptyString(field: string, value: unknown): string {
   return value.trim();
 }
 
+function clampQuality(value: unknown): number {
+  const numeric = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(numeric)) return 0.7;
+  return Math.min(1, Math.max(0.1, numeric));
+}
+
+function normalizeMediaType(value: unknown): MediaTaskType {
+  const raw = assertNonEmptyString('type', value).toLowerCase();
+  if (raw === 'image' || raw === 'sticker' || raw === 'audio' || raw === 'video' || raw === 'document') {
+    return raw;
+  }
+
+  throw new Error('type must be one of: image, sticker, audio, video, document.');
+}
+
 function parseCreatePayload(payload: unknown): CreateMediaTaskPayload {
   if (typeof payload !== 'object' || payload === null) {
     throw new Error('CREATE_MEDIA_TASK payload must be an object.');
   }
 
-  const typeRaw = assertNonEmptyString('type', (payload as { type?: unknown }).type).toLowerCase();
-  const prompt = assertNonEmptyString('prompt', (payload as { prompt?: unknown }).prompt);
+  const payloadObj = payload as Record<string, unknown>;
+  const prompt = typeof payloadObj.prompt === 'string' && payloadObj.prompt.trim().length > 0
+    ? payloadObj.prompt.trim()
+    : 'Legacy multimedia task';
 
-  if (typeRaw !== 'image' && typeRaw !== 'sticker' && typeRaw !== 'audio') {
-    throw new Error('type must be one of: image, sticker, audio.');
-  }
+  const sourceName = typeof payloadObj.sourceName === 'string' && payloadObj.sourceName.trim().length > 0
+    ? payloadObj.sourceName.trim()
+    : 'mock-source.bin';
+
+  const sourceSize = Number.isFinite(Number(payloadObj.sourceSize)) ? Math.max(0, Number(payloadObj.sourceSize)) : 0;
+  const sourceMimeType = typeof payloadObj.sourceMimeType === 'string' ? payloadObj.sourceMimeType : 'application/octet-stream';
+
+  const compressionRaw = typeof payloadObj.compression === 'object' && payloadObj.compression !== null
+    ? (payloadObj.compression as Record<string, unknown>)
+    : {};
 
   return {
-    type: typeRaw,
-    prompt
+    type: normalizeMediaType(payloadObj.type),
+    prompt,
+    sourceName,
+    sourceSize,
+    sourceMimeType,
+    compression: {
+      enabled: Boolean(compressionRaw.enabled),
+      quality: clampQuality(compressionRaw.quality)
+    }
   };
 }
 
@@ -61,12 +110,31 @@ function parseDeletePayload(payload: unknown): DeleteMediaTaskPayload {
   };
 }
 
+function parseRetryPayload(payload: unknown): RetryMediaTaskPayload {
+  if (typeof payload !== 'object' || payload === null) {
+    throw new Error('RETRY_MEDIA_TASK payload must be an object with id.');
+  }
+
+  return {
+    id: assertNonEmptyString('id', (payload as { id?: unknown }).id)
+  };
+}
+
 function normalizeTask(candidate: unknown): MediaTask | null {
   if (typeof candidate !== 'object' || candidate === null) return null;
 
-  const value = candidate as Partial<MediaTask>;
-  const validType = value.type === 'image' || value.type === 'sticker' || value.type === 'audio';
+  const value = candidate as Partial<MediaTask> & {
+    sourceName?: unknown;
+    sourceSize?: unknown;
+    sourceMimeType?: unknown;
+    compression?: unknown;
+  };
+
+  const validType = value.type === 'image' || value.type === 'sticker' || value.type === 'audio' || value.type === 'video' || value.type === 'document';
   const validStatus = value.status === 'pending' || value.status === 'completed' || value.status === 'failed';
+  const compression = typeof value.compression === 'object' && value.compression !== null
+    ? (value.compression as { enabled?: unknown; quality?: unknown })
+    : { enabled: false, quality: 0.7 };
 
   if (
     typeof value.id !== 'string' ||
@@ -87,7 +155,14 @@ function normalizeTask(candidate: unknown): MediaTask | null {
     status: value.status,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
-    outputPreview: value.outputPreview
+    outputPreview: value.outputPreview,
+    sourceName: typeof value.sourceName === 'string' ? value.sourceName : 'legacy-source.bin',
+    sourceSize: Number.isFinite(Number(value.sourceSize)) ? Math.max(0, Number(value.sourceSize)) : 0,
+    sourceMimeType: typeof value.sourceMimeType === 'string' ? value.sourceMimeType : 'application/octet-stream',
+    compression: {
+      enabled: Boolean(compression.enabled),
+      quality: clampQuality(compression.quality)
+    }
   };
 }
 
@@ -121,8 +196,8 @@ function summarize(tasks: MediaTask[]): { total: number; pending: number; comple
 }
 
 function shouldFail(task: MediaTask): boolean {
-  const signal = `${task.type}:${task.prompt}`.toLowerCase();
-  return signal.includes('[fail]') || signal.includes(' fail ');
+  const signal = `${task.type}:${task.prompt}:${task.sourceName}`.toLowerCase();
+  return signal.includes('[fail]') || signal.includes(' fail ') || signal.endsWith('0000');
 }
 
 function makeOutputPreview(type: MediaTaskType, prompt: string, id: string): string {
@@ -135,6 +210,14 @@ function makeOutputPreview(type: MediaTaskType, prompt: string, id: string): str
 
   if (type === 'sticker') {
     return `simulated://sticker/${id}.webp?preview=${encodeURIComponent(shortPrompt)}`;
+  }
+
+  if (type === 'video') {
+    return `simulated://video/${id}.mp4?preview=${encodeURIComponent(shortPrompt)}`;
+  }
+
+  if (type === 'document') {
+    return `simulated://document/${id}.pdf?preview=${encodeURIComponent(shortPrompt)}`;
   }
 
   return `simulated://image/${id}.png?preview=${encodeURIComponent(shortPrompt)}`;
@@ -171,6 +254,25 @@ function generateTaskId(): string {
   return `mt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function makeTask(payload: CreateMediaTaskPayload): MediaTask {
+  const now = Date.now();
+  const id = generateTaskId();
+
+  return {
+    id,
+    type: payload.type,
+    prompt: payload.prompt,
+    status: 'pending',
+    createdAt: now,
+    updatedAt: now,
+    outputPreview: makeOutputPreview(payload.type, payload.prompt, id),
+    sourceName: payload.sourceName,
+    sourceSize: payload.sourceSize,
+    sourceMimeType: payload.sourceMimeType,
+    compression: payload.compression
+  };
+}
+
 export function createMultimediaToolsPlugin(): RuntimePlugin {
   return {
     meta: {
@@ -191,24 +293,14 @@ export function createMultimediaToolsPlugin(): RuntimePlugin {
         return {
           enabled: true,
           health: 'healthy',
+          tasks,
           ...summarize(tasks)
         };
       }
 
       if (command === 'CREATE_MEDIA_TASK') {
         const parsed = parseCreatePayload(payload);
-        const now = Date.now();
-        const task: MediaTask = {
-          id: generateTaskId(),
-          type: parsed.type,
-          prompt: parsed.prompt,
-          status: 'pending',
-          createdAt: now,
-          updatedAt: now,
-          outputPreview: ''
-        };
-
-        task.outputPreview = makeOutputPreview(task.type, task.prompt, task.id);
+        const task = makeTask(parsed);
 
         const tasks = await loadSettledTasks();
         const nextTasks = [task, ...tasks].slice(0, TASK_LIMIT);
@@ -217,6 +309,7 @@ export function createMultimediaToolsPlugin(): RuntimePlugin {
         return {
           ok: true,
           task,
+          tasks: nextTasks,
           ...summarize(nextTasks)
         };
       }
@@ -242,6 +335,37 @@ export function createMultimediaToolsPlugin(): RuntimePlugin {
         return {
           ok: true,
           deletedId: parsed.id,
+          tasks: nextTasks,
+          ...summarize(nextTasks)
+        };
+      }
+
+      if (command === 'RETRY_MEDIA_TASK') {
+        const parsed = parseRetryPayload(payload);
+        const tasks = await loadSettledTasks();
+        const target = tasks.find((task) => task.id === parsed.id);
+
+        if (!target) {
+          throw new Error(`Task not found: ${parsed.id}`);
+        }
+
+        const retriedTask = makeTask({
+          type: target.type,
+          prompt: target.prompt,
+          sourceName: `${target.sourceName} (retry)`,
+          sourceSize: target.sourceSize,
+          sourceMimeType: target.sourceMimeType,
+          compression: target.compression
+        });
+
+        const nextTasks = [retriedTask, ...tasks].slice(0, TASK_LIMIT);
+        await writeTasks(nextTasks);
+
+        return {
+          ok: true,
+          retriedFromId: target.id,
+          task: retriedTask,
+          tasks: nextTasks,
           ...summarize(nextTasks)
         };
       }
@@ -255,6 +379,7 @@ export const __multimediaToolsInternals = {
   assertNonEmptyString,
   parseCreatePayload,
   parseDeletePayload,
+  parseRetryPayload,
   normalizeTask,
   summarize,
   shouldFail,
