@@ -211,6 +211,15 @@ interface SendToNonContactStatus {
   lastSentAt: number | null;
 }
 
+interface PrivateMessageStatus {
+  enabled: boolean;
+  health: string;
+  total: number;
+  sent: number;
+  failed: number;
+  lastSentAt: number | null;
+}
+
 interface ExtensionOptionsSettings {
   language: string;
   timezone: string;
@@ -280,10 +289,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [voiceCloningStatus, setVoiceCloningStatus] = useState<VoiceCloningStatus | null>(null);
   const [autoUpdateStatus, setAutoUpdateStatus] = useState<AutoUpdateStatus | null>(null);
   const [sendToNonContactStatus, setSendToNonContactStatus] = useState<SendToNonContactStatus | null>(null);
+  const [privateMessageStatus, setPrivateMessageStatus] = useState<PrivateMessageStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, postStatusResponse, stickerMakerResponse, voiceCloningResponse, autoUpdateResponse, sendToNonContactResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, postStatusResponse, stickerMakerResponse, voiceCloningResponse, autoUpdateResponse, sendToNonContactResponse, privateMessageResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -399,6 +409,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'send-to-non-contact',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'private-message',
           command: 'GET_STATUS'
         })
       ]);
@@ -517,6 +532,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (sendToNonContactResponse.ok && sendToNonContactResponse.type === 'PLUGIN_RESULT') {
         setSendToNonContactStatus(sendToNonContactResponse.result as SendToNonContactStatus);
+      }
+
+      if (privateMessageResponse.ok && privateMessageResponse.type === 'PLUGIN_RESULT') {
+        setPrivateMessageStatus(privateMessageResponse.result as PrivateMessageStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -725,6 +744,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last sent: {formatTime(sendToNonContactStatus?.lastSentAt ?? null)}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-private-message-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Private message</div>
+        <div style={{ fontSize: 11 }}>
+          total={privateMessageStatus?.total ?? 0} | sent={privateMessageStatus?.sent ?? 0} | failed={privateMessageStatus?.failed ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          Last sent: {formatTime(privateMessageStatus?.lastSentAt ?? null)}
         </div>
       </div>
 
