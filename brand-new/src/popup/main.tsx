@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { RuntimeDiagnostics, RuntimeRequest, RuntimeResponse } from '../shared/types';
 import { MessageBroadcastPanel } from './components/MessageBroadcastPanel';
@@ -6,6 +6,7 @@ import { AutomationRulesPanel } from './components/AutomationRulesPanel';
 import { ContactExportPanel } from './components/ContactExportPanel';
 import { GroupManagementToolsPanel } from './components/GroupManagementToolsPanel';
 import { GroupSingleLinkPanel } from './components/GroupSingleLinkPanel';
+import { AnalyticsDashboardPanel } from './components/AnalyticsDashboardPanel';
 
 interface PlatformIndicatorInfo {
   enabled: boolean;
@@ -194,10 +195,12 @@ function PopupApp(): JSX.Element {
       <ContactExportPanel send={send} />
       <GroupManagementToolsPanel send={send} />
       <GroupSingleLinkPanel send={send} />
+      <AnalyticsDashboardPanel send={send} />
     </main>
   );
 }
 
 createRoot(document.getElementById('root')!).render(<PopupApp />);
+
 
 
