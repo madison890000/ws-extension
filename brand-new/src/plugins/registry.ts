@@ -11,11 +11,11 @@ import { createMessageBroadcastPlugin } from './messageBroadcast';
 import { createMultimediaToolsPlugin } from './multimediaTools';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
+import { createWebhookIntegrationPlugin } from './webhookIntegration';
 
 const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
-  ['webhook-integration', 'Webhook Integration', 'integration'],
-  ['extension-options', 'Extension Options', 'settings'],
+    ['extension-options', 'Extension Options', 'settings'],
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['backup-restore-manager', 'Backup Restore Manager', 'data'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
@@ -64,6 +64,7 @@ export function createPluginRegistry(
     createContactExportPlugin(),
     createGroupManagementToolsPlugin(),
     createGroupSingleLinkPlugin(),
+    createWebhookIntegrationPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createMultimediaToolsPlugin(),

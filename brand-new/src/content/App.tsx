@@ -103,6 +103,17 @@ interface AnalyticsDashboardStatus {
   summary: AnalyticsDashboardSummary;
 }
 
+interface WebhookIntegrationStatus {
+  enabled: boolean;
+  health: string;
+  endpointConfigured: boolean;
+  endpoint: string | null;
+  queued: number;
+  delivered: number;
+  failed: number;
+  total: number;
+}
+
 interface MultimediaToolsStatus {
   enabled: boolean;
   health: string;
@@ -162,10 +173,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [groupSingleLinkStatus, setGroupSingleLinkStatus] = useState<GroupSingleLinkStatus | null>(null);
   const [analyticsDashboardStatus, setAnalyticsDashboardStatus] = useState<AnalyticsDashboardStatus | null>(null);
   const [multimediaToolsStatus, setMultimediaToolsStatus] = useState<MultimediaToolsStatus | null>(null);
+  const [webhookIntegrationStatus, setWebhookIntegrationStatus] = useState<WebhookIntegrationStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -221,6 +233,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'multimedia-tools',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'webhook-integration',
           command: 'GET_STATUS'
         })
       ]);
@@ -290,6 +307,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (multimediaTools.ok && multimediaTools.type === 'PLUGIN_RESULT') {
         setMultimediaToolsStatus(multimediaTools.result as MultimediaToolsStatus);
+      }
+
+      if (webhookIntegration.ok && webhookIntegration.type === 'PLUGIN_RESULT') {
+        setWebhookIntegrationStatus(webhookIntegration.result as WebhookIntegrationStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -425,6 +446,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         <div style={{ fontWeight: 600, fontSize: 12 }}>Multimedia tools</div>
         <div style={{ fontSize: 11 }}>
           total={multimediaToolsStatus?.total ?? 0} | pending={multimediaToolsStatus?.pending ?? 0} | completed={multimediaToolsStatus?.completed ?? 0} | failed={multimediaToolsStatus?.failed ?? 0}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-webhook-integration-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Webhook integration</div>
+        <div style={{ fontSize: 11 }}>
+          endpoint configured: {webhookIntegrationStatus?.endpointConfigured ? 'yes' : 'no'}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          queued={webhookIntegrationStatus?.queued ?? 0} | delivered={webhookIntegrationStatus?.delivered ?? 0} | failed={webhookIntegrationStatus?.failed ?? 0}
         </div>
       </div>
 
