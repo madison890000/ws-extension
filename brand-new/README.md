@@ -32,3 +32,10 @@
 - Output report: `docs/artifacts/release-readiness-latest.json`
 
 Strict mode can also be enabled via env var: `RELEASE_READINESS_STRICT_CURRENT_RUN=1 npm run check:release-readiness`.
+
+## CI-friendly release-readiness output
+- First stdout line is a single-line JSON summary (machine-readable).
+- Exit codes:
+  - `0` = PASS
+  - `2` = check failed / release gate failed
+  - `3` = required artifact missing or corrupted (`bridge-quickcheck-latest.json`, default mode)

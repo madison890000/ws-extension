@@ -26,6 +26,23 @@ The command will:
 3. Count current bridge history files under `docs/artifacts/history`
 4. Output report JSON:
    - `docs/artifacts/release-readiness-latest.json`
+5. Print a machine-readable single-line JSON summary to stdout (CI-friendly)
+
+## Exit codes
+
+- `0`: PASS
+- `2`: check failure (required checks failed, or release gate not met)
+- `3`: artifact missing/corrupt (default mode only, when `bridge-quickcheck-latest.json` is missing or invalid JSON)
+
+## CI-readable stdout summary
+
+The first stdout line is JSON (single line), for example:
+
+```json
+{"tool":"check:release-readiness","mode":"default","overallStatus":"PASS","exitCode":0,"failureCategory":null,"reportPath":"docs/artifacts/release-readiness-latest.json","checkStatus":[{"name":"check:bridge-quick","status":"PASS","exitCode":0},{"name":"check:content-injection","status":"PASS","exitCode":0}]}
+```
+
+Suggested CI usage: parse line 1 as JSON, then consume `overallStatus`, `exitCode`, and `checkStatus`.
 
 ## Report schema (minimum)
 
@@ -34,9 +51,12 @@ The command will:
 - `timestamp`: UTC ISO timestamp of report generation
 - `strictCurrentRun`: boolean flag for current-run-only gate mode
 - `overallStatus`: `PASS` or `FAIL`
+- `exitCode`: `0 | 2 | 3`
+- `failureCategory`: `checks-failed | artifact-missing-or-corrupt | release-gate-failed | null`
 - `checks`: required npm checks with status, exitCode, duration, summary
 - `artifacts`: bridge latest/summary snapshot + history file count + report path
-- `notes`: non-blocking findings (missing files, non-pass bridge artifact, no history)
+  - includes `exists`, `valid`, and `error` for latest/summary artifacts
+- `notes`: non-blocking findings (missing files, invalid JSON, non-pass bridge artifact, no history)
 
 ## How to interpret
 
@@ -44,10 +64,10 @@ The command will:
 
 - `overallStatus = PASS`
   - Both required checks passed
-  - Latest bridge quickcheck artifact exists and is `PASS`
+  - Latest bridge quickcheck artifact exists, is valid JSON, and is `PASS`
 - `overallStatus = FAIL`
   - At least one required check failed, or
-  - Latest bridge quickcheck artifact is missing/not `PASS`
+  - Latest bridge quickcheck artifact is missing/invalid/not `PASS`
 
 ### Strict current run mode (`--strict-current-run` or `RELEASE_READINESS_STRICT_CURRENT_RUN=1`)
 
