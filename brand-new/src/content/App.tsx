@@ -123,6 +123,13 @@ interface MultimediaToolsStatus {
   failed: number;
 }
 
+interface BackupRestoreStatus {
+  enabled: boolean;
+  health: string;
+  backupCount: number;
+  lastBackupAt: number | null;
+}
+
 interface ExtensionOptionsSettings {
   language: string;
   timezone: string;
@@ -182,10 +189,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [multimediaToolsStatus, setMultimediaToolsStatus] = useState<MultimediaToolsStatus | null>(null);
   const [webhookIntegrationStatus, setWebhookIntegrationStatus] = useState<WebhookIntegrationStatus | null>(null);
   const [extensionOptions, setExtensionOptions] = useState<ExtensionOptionsSettings | null>(null);
+  const [backupRestoreStatus, setBackupRestoreStatus] = useState<BackupRestoreStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -251,6 +259,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'extension-options',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'backup-restore-manager',
           command: 'GET_STATUS'
         })
       ]);
@@ -329,6 +342,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
       if (extensionOptionsResponse.ok && extensionOptionsResponse.type === 'PLUGIN_RESULT') {
         const result = extensionOptionsResponse.result as { options?: ExtensionOptionsSettings };
         setExtensionOptions(result.options ?? null);
+      }
+
+      if (backupRestoreResponse.ok && backupRestoreResponse.type === 'PLUGIN_RESULT') {
+        setBackupRestoreStatus(backupRestoreResponse.result as BackupRestoreStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -481,6 +498,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         <div style={{ fontWeight: 600, fontSize: 12 }}>Extension options</div>
         <div style={{ fontSize: 11 }}>
           language={extensionOptions?.language ?? 'n/a'} | autoStart={extensionOptions?.autoStart ? 'yes' : 'no'} | debugMode={extensionOptions?.debugMode ? 'on' : 'off'}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-backup-restore-manager-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Backup restore manager</div>
+        <div style={{ fontSize: 11 }}>
+          backups={backupRestoreStatus?.backupCount ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          Last backup: {formatTime(backupRestoreStatus?.lastBackupAt ?? null)}
         </div>
       </div>
 

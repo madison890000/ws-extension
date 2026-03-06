@@ -2,6 +2,7 @@ import type { RuntimeBootstrapController } from '../background/bootstrapControll
 import type { RuntimePlugin } from '../shared/types';
 import { createAnalyticsDashboardPlugin } from './analyticsDashboard';
 import { createAutomationRulesPlugin } from './automationRules';
+import { createBackupRestoreManagerPlugin } from './backupRestoreManager';
 import { createContactExportPlugin } from './contactExport';
 import { createExtensionOptionsPlugin } from './extensionOptions';
 import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
@@ -17,7 +18,6 @@ import { createWebhookIntegrationPlugin } from './webhookIntegration';
 const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
   ['privacy-manager', 'Privacy Manager', 'privacy'],
-  ['backup-restore-manager', 'Backup Restore Manager', 'data'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
   ['scheduled-messages', 'Scheduled Messages', 'messaging'],
@@ -61,6 +61,7 @@ export function createPluginRegistry(
     createMenuUxShellPlugin(),
     createAnalyticsDashboardPlugin(getPlugins),
     createAutomationRulesPlugin(),
+    createBackupRestoreManagerPlugin(),
     createContactExportPlugin(),
     createExtensionOptionsPlugin(),
     createGroupManagementToolsPlugin(),
@@ -77,3 +78,4 @@ export function createPluginRegistry(
 export function getPlugin(plugins: RuntimePlugin[], pluginId: string): RuntimePlugin | undefined {
   return plugins.find((plugin) => plugin.meta.id === pluginId);
 }
+
