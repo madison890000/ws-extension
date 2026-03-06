@@ -3,72 +3,132 @@ import type { RuntimePlugin } from '../shared/types';
 const STORAGE_KEY_OPTIONS = 'plugin:extension-options:settings';
 
 export interface ExtensionOptionsSettings {
-  language: string;
-  timezone: string;
-  autoStart: boolean;
-  debugMode: boolean;
+  privacy: {
+    statusDownload: boolean;
+    autoRejectCalls: boolean;
+    notificationSound: boolean;
+    unlimitedDelete: boolean;
+    showNameInMessage: boolean;
+    hideOnlineStatus: boolean;
+    hideTypingStatus: boolean;
+    disableReadReceipts: boolean;
+    contactOnlineNotify: boolean;
+    specificContactNotify: boolean;
+  };
+  messages: {
+    enableTags: boolean;
+    enableAutoMessage: boolean;
+  };
+  theme: {
+    current: 'light' | 'dark';
+    autoSwitch: boolean;
+  };
+  language: {
+    current: string;
+  };
+  runtime: {
+    timezone: string;
+    autoStart: boolean;
+    debugMode: boolean;
+  };
 }
 
 const DEFAULT_OPTIONS: ExtensionOptionsSettings = {
-  language: 'en',
-  timezone: 'Pacific/Auckland',
-  autoStart: true,
-  debugMode: false
+  privacy: {
+    statusDownload: false,
+    autoRejectCalls: false,
+    notificationSound: true,
+    unlimitedDelete: false,
+    showNameInMessage: false,
+    hideOnlineStatus: false,
+    hideTypingStatus: false,
+    disableReadReceipts: false,
+    contactOnlineNotify: false,
+    specificContactNotify: false
+  },
+  messages: {
+    enableTags: false,
+    enableAutoMessage: false
+  },
+  theme: {
+    current: 'light',
+    autoSwitch: false
+  },
+  language: {
+    current: 'en'
+  },
+  runtime: {
+    timezone: 'Pacific/Auckland',
+    autoStart: true,
+    debugMode: false
+  }
 };
 
-function assertNonEmptyString(field: string, value: unknown): string {
-  if (typeof value !== 'string' || value.trim().length === 0) {
-    throw new Error(`${field} must be a non-empty string.`);
+function asObject(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null) {
+    return {};
   }
-
-  return value.trim();
+  return value as Record<string, unknown>;
 }
 
-function assertBoolean(field: string, value: unknown): boolean {
-  if (typeof value !== 'boolean') {
-    throw new Error(`${field} must be a boolean.`);
-  }
+function asBoolean(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
 
-  return value;
+function asString(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback;
 }
 
 function normalizeSettings(candidate: unknown): ExtensionOptionsSettings {
-  if (typeof candidate !== 'object' || candidate === null) {
-    return { ...DEFAULT_OPTIONS };
-  }
+  const root = asObject(candidate);
 
-  const raw = candidate as Partial<ExtensionOptionsSettings>;
+  const legacyLanguage = asString(root.language, DEFAULT_OPTIONS.language.current);
+  const legacyTimezone = asString(root.timezone, DEFAULT_OPTIONS.runtime.timezone);
+  const legacyAutoStart = asBoolean(root.autoStart, DEFAULT_OPTIONS.runtime.autoStart);
+  const legacyDebugMode = asBoolean(root.debugMode, DEFAULT_OPTIONS.runtime.debugMode);
 
-  const language = typeof raw.language === 'string' && raw.language.trim().length > 0
-    ? raw.language.trim()
-    : DEFAULT_OPTIONS.language;
-  const timezone = typeof raw.timezone === 'string' && raw.timezone.trim().length > 0
-    ? raw.timezone.trim()
-    : DEFAULT_OPTIONS.timezone;
-  const autoStart = typeof raw.autoStart === 'boolean' ? raw.autoStart : DEFAULT_OPTIONS.autoStart;
-  const debugMode = typeof raw.debugMode === 'boolean' ? raw.debugMode : DEFAULT_OPTIONS.debugMode;
+  const privacyRaw = asObject(root.privacy);
+  const messagesRaw = asObject(root.messages);
+  const themeRaw = asObject(root.theme);
+  const languageRaw = asObject(root.language);
+  const runtimeRaw = asObject(root.runtime);
+
+  const currentTheme = asString(themeRaw.current, DEFAULT_OPTIONS.theme.current);
 
   return {
-    language,
-    timezone,
-    autoStart,
-    debugMode
+    privacy: {
+      statusDownload: asBoolean(privacyRaw.statusDownload, DEFAULT_OPTIONS.privacy.statusDownload),
+      autoRejectCalls: asBoolean(privacyRaw.autoRejectCalls, DEFAULT_OPTIONS.privacy.autoRejectCalls),
+      notificationSound: asBoolean(privacyRaw.notificationSound, DEFAULT_OPTIONS.privacy.notificationSound),
+      unlimitedDelete: asBoolean(privacyRaw.unlimitedDelete, DEFAULT_OPTIONS.privacy.unlimitedDelete),
+      showNameInMessage: asBoolean(privacyRaw.showNameInMessage, DEFAULT_OPTIONS.privacy.showNameInMessage),
+      hideOnlineStatus: asBoolean(privacyRaw.hideOnlineStatus, DEFAULT_OPTIONS.privacy.hideOnlineStatus),
+      hideTypingStatus: asBoolean(privacyRaw.hideTypingStatus, DEFAULT_OPTIONS.privacy.hideTypingStatus),
+      disableReadReceipts: asBoolean(privacyRaw.disableReadReceipts, DEFAULT_OPTIONS.privacy.disableReadReceipts),
+      contactOnlineNotify: asBoolean(privacyRaw.contactOnlineNotify, DEFAULT_OPTIONS.privacy.contactOnlineNotify),
+      specificContactNotify: asBoolean(privacyRaw.specificContactNotify, DEFAULT_OPTIONS.privacy.specificContactNotify)
+    },
+    messages: {
+      enableTags: asBoolean(messagesRaw.enableTags, DEFAULT_OPTIONS.messages.enableTags),
+      enableAutoMessage: asBoolean(messagesRaw.enableAutoMessage, DEFAULT_OPTIONS.messages.enableAutoMessage)
+    },
+    theme: {
+      current: currentTheme === 'dark' ? 'dark' : 'light',
+      autoSwitch: asBoolean(themeRaw.autoSwitch, DEFAULT_OPTIONS.theme.autoSwitch)
+    },
+    language: {
+      current: asString(languageRaw.current, legacyLanguage)
+    },
+    runtime: {
+      timezone: asString(runtimeRaw.timezone, legacyTimezone),
+      autoStart: asBoolean(runtimeRaw.autoStart, legacyAutoStart),
+      debugMode: asBoolean(runtimeRaw.debugMode, legacyDebugMode)
+    }
   };
 }
 
 function parseSetOptionsPayload(payload: unknown): ExtensionOptionsSettings {
-  if (typeof payload !== 'object' || payload === null) {
-    throw new Error('SET_OPTIONS payload must be an object.');
-  }
-
-  const source = payload as Partial<ExtensionOptionsSettings>;
-
-  return {
-    language: assertNonEmptyString('language', source.language),
-    timezone: assertNonEmptyString('timezone', source.timezone),
-    autoStart: assertBoolean('autoStart', source.autoStart),
-    debugMode: assertBoolean('debugMode', source.debugMode)
-  };
+  return normalizeSettings(payload);
 }
 
 async function readOptions(): Promise<ExtensionOptionsSettings> {
@@ -80,11 +140,22 @@ async function writeOptions(options: ExtensionOptionsSettings): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEY_OPTIONS]: options });
 }
 
-function createStatus(options: ExtensionOptionsSettings): { enabled: boolean; health: 'healthy'; options: ExtensionOptionsSettings } {
+function createStatus(options: ExtensionOptionsSettings): {
+  enabled: boolean;
+  health: 'healthy';
+  options: ExtensionOptionsSettings;
+  summary: { language: string; autoStart: boolean; debugMode: boolean; theme: string };
+} {
   return {
     enabled: true,
     health: 'healthy',
-    options
+    options,
+    summary: {
+      language: options.language.current,
+      autoStart: options.runtime.autoStart,
+      debugMode: options.runtime.debugMode,
+      theme: options.theme.current
+    }
   };
 }
 
@@ -137,8 +208,6 @@ export function createExtensionOptionsPlugin(): RuntimePlugin {
 
 export const __extensionOptionsInternals = {
   DEFAULT_OPTIONS,
-  assertNonEmptyString,
-  assertBoolean,
   normalizeSettings,
   parseSetOptionsPayload
 };

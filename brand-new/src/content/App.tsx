@@ -230,10 +230,34 @@ interface SyncManagerStatus {
 }
 
 interface ExtensionOptionsSettings {
-  language: string;
-  timezone: string;
-  autoStart: boolean;
-  debugMode: boolean;
+  privacy: {
+    statusDownload: boolean;
+    autoRejectCalls: boolean;
+    notificationSound: boolean;
+    unlimitedDelete: boolean;
+    showNameInMessage: boolean;
+    hideOnlineStatus: boolean;
+    hideTypingStatus: boolean;
+    disableReadReceipts: boolean;
+    contactOnlineNotify: boolean;
+    specificContactNotify: boolean;
+  };
+  messages: {
+    enableTags: boolean;
+    enableAutoMessage: boolean;
+  };
+  theme: {
+    current: 'light' | 'dark';
+    autoSwitch: boolean;
+  };
+  language: {
+    current: string;
+  };
+  runtime: {
+    timezone: string;
+    autoStart: boolean;
+    debugMode: boolean;
+  };
 }
 
 export type InjectState = 'attached' | 'recovered';
@@ -742,7 +766,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
       <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-extension-options-inline">
         <div style={{ fontWeight: 600, fontSize: 12 }}>Extension options</div>
         <div style={{ fontSize: 11 }}>
-          language={extensionOptions?.language ?? 'n/a'} | autoStart={extensionOptions?.autoStart ? 'yes' : 'no'} | debugMode={extensionOptions?.debugMode ? 'on' : 'off'}
+          language={extensionOptions?.language.current ?? 'n/a'} | autoStart={extensionOptions?.runtime.autoStart ? 'yes' : 'no'} | debugMode={extensionOptions?.runtime.debugMode ? 'on' : 'off'} | theme={extensionOptions?.theme.current ?? 'n/a'}
         </div>
       </div>
 
