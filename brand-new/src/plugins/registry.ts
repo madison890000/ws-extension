@@ -14,6 +14,7 @@ import { createMultimediaToolsPlugin } from './multimediaTools';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
 import { createScheduledMessagesPlugin } from './scheduledMessages';
+import { createStickerMakerPlugin } from './stickerMaker';
 import { createWebhookIntegrationPlugin } from './webhookIntegration';
 import { createVoiceCloningPlugin } from './voiceCloning';
 
@@ -22,7 +23,6 @@ const STUB_FEATURES = [
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
-  ['sticker-maker', 'Sticker Maker', 'media'],
   ['group-commands', 'Group Commands', 'groups'],
   ['group-clone', 'Group Clone', 'groups'],
   ['message-translator', 'Message Translator', 'ai'],
@@ -69,6 +69,7 @@ export function createPluginRegistry(
     createWebhookIntegrationPlugin(),
     createScheduledMessagesPlugin(),
     createVoiceCloningPlugin(),
+    createStickerMakerPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createMultimediaToolsPlugin(),
@@ -80,4 +81,3 @@ export function createPluginRegistry(
 export function getPlugin(plugins: RuntimePlugin[], pluginId: string): RuntimePlugin | undefined {
   return plugins.find((plugin) => plugin.meta.id === pluginId);
 }
-

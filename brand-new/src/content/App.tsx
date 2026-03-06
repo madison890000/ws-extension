@@ -123,6 +123,15 @@ interface MultimediaToolsStatus {
   failed: number;
 }
 
+interface StickerMakerStatus {
+  enabled: boolean;
+  health: string;
+  total: number;
+  ready: number;
+  failed: number;
+  pending: number;
+}
+
 interface BackupRestoreStatus {
   enabled: boolean;
   health: string;
@@ -206,6 +215,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [groupSingleLinkStatus, setGroupSingleLinkStatus] = useState<GroupSingleLinkStatus | null>(null);
   const [analyticsDashboardStatus, setAnalyticsDashboardStatus] = useState<AnalyticsDashboardStatus | null>(null);
   const [multimediaToolsStatus, setMultimediaToolsStatus] = useState<MultimediaToolsStatus | null>(null);
+  const [stickerMakerStatus, setStickerMakerStatus] = useState<StickerMakerStatus | null>(null);
   const [webhookIntegrationStatus, setWebhookIntegrationStatus] = useState<WebhookIntegrationStatus | null>(null);
   const [extensionOptions, setExtensionOptions] = useState<ExtensionOptionsSettings | null>(null);
   const [backupRestoreStatus, setBackupRestoreStatus] = useState<BackupRestoreStatus | null>(null);
@@ -214,7 +224,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, voiceCloningResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -290,6 +300,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'scheduled-messages',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'sticker-maker',
           command: 'GET_STATUS'
         }),
         send<RuntimeResponse>({
@@ -381,6 +396,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (scheduledMessagesResponse.ok && scheduledMessagesResponse.type === 'PLUGIN_RESULT') {
         setScheduledMessagesStatus(scheduledMessagesResponse.result as ScheduledMessagesStatus);
+      }
+
+      if (stickerMakerResponse.ok && stickerMakerResponse.type === 'PLUGIN_RESULT') {
+        setStickerMakerStatus(stickerMakerResponse.result as StickerMakerStatus);
       }
 
       if (voiceCloningResponse.ok && voiceCloningResponse.type === 'PLUGIN_RESULT') {
@@ -554,6 +573,13 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         <div style={{ fontWeight: 600, fontSize: 12 }}>Scheduled messages</div>
         <div style={{ fontSize: 11 }}>
           total={scheduledMessagesStatus?.total ?? 0} | pending={scheduledMessagesStatus?.pending ?? 0} | completed={scheduledMessagesStatus?.completed ?? 0} | canceled={scheduledMessagesStatus?.canceled ?? 0}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-sticker-maker-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Sticker maker</div>
+        <div style={{ fontSize: 11 }}>
+          total={stickerMakerStatus?.total ?? 0} | ready={stickerMakerStatus?.ready ?? 0} | failed={stickerMakerStatus?.failed ?? 0}
         </div>
       </div>
 
