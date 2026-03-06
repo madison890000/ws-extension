@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import type { RuntimeDiagnostics, RuntimeRequest, RuntimeResponse } from '../shared/types';
 import { MessageBroadcastPanel } from './components/MessageBroadcastPanel';
 import { AutomationRulesPanel } from './components/AutomationRulesPanel';
+import { ContactExportPanel } from './components/ContactExportPanel';
 
 interface PlatformIndicatorInfo {
   enabled: boolean;
@@ -188,6 +189,7 @@ function PopupApp(): JSX.Element {
 
       <MessageBroadcastPanel send={send} />
       <AutomationRulesPanel send={send} />
+      <ContactExportPanel send={send} />
     </main>
   );
 }
