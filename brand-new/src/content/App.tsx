@@ -54,6 +54,12 @@ interface MessageBroadcastStatus {
   lastSummary: MessageBroadcastSummary | null;
 }
 
+interface AutomationRulesStatus {
+  total: number;
+  enabled: number;
+  lastUpdatedAt: number | null;
+}
+
 export type InjectState = 'attached' | 'recovered';
 
 interface RuntimeMonitorAppProps {
@@ -98,10 +104,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [coreStatus, setCoreStatus] = useState<CoreBootstrapStatus | null>(null);
   const [menuUxStatus, setMenuUxStatus] = useState<MenuUxShellStatus | null>(null);
   const [messageBroadcastStatus, setMessageBroadcastStatus] = useState<MessageBroadcastStatus | null>(null);
+  const [automationRulesStatus, setAutomationRulesStatus] = useState<AutomationRulesStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -127,6 +134,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'message-broadcast',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'automation-rules',
           command: 'GET_STATUS'
         })
       ]);
@@ -172,6 +184,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (broadcastStatus.ok && broadcastStatus.type === 'PLUGIN_RESULT') {
         setMessageBroadcastStatus(broadcastStatus.result as MessageBroadcastStatus);
+      }
+
+      if (automationStatus.ok && automationStatus.type === 'PLUGIN_RESULT') {
+        setAutomationRulesStatus(automationStatus.result as AutomationRulesStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -258,6 +274,20 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last run: {formatTime(messageBroadcastStatus?.lastSummary?.finishedAt ?? null)}
+        </div>
+      </div>
+
+
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-automation-rules-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Automation rules</div>
+        <div style={{ fontSize: 11 }}>
+          {automationRulesStatus
+            ? `rules total=${automationRulesStatus.total} | enabled=${automationRulesStatus.enabled}`
+            : 'Status: n/a'}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          Last updated: {formatTime(automationRulesStatus?.lastUpdatedAt ?? null)}
         </div>
       </div>
 
