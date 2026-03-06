@@ -1,4 +1,4 @@
-import type { RuntimePlugin } from '../shared/types';
+﻿import type { RuntimePlugin } from '../shared/types';
 
 const STORAGE_KEY_PROFILES = 'plugin:voice-cloning:profiles';
 const STORAGE_KEY_TASKS = 'plugin:voice-cloning:tasks';
@@ -6,8 +6,10 @@ const STORAGE_KEY_TASKS = 'plugin:voice-cloning:tasks';
 const PROFILE_LIMIT = 50;
 const TASK_LIMIT = 100;
 const TASK_SETTLE_MS = 1800;
+const PROFILE_TRAIN_SETTLE_MS = 4000;
 
 type CloneTaskStatus = 'pending' | 'completed' | 'failed';
+type VoiceProfileStatus = 'training' | 'ready' | 'failed';
 
 export interface VoiceProfile {
   id: string;
@@ -15,6 +17,8 @@ export interface VoiceProfile {
   language: string;
   createdAt: number;
   sampleCount: number;
+  status: VoiceProfileStatus;
+  updatedAt: number;
 }
 
 export interface CloneTask {
@@ -42,6 +46,10 @@ interface DeleteVoiceProfilePayload {
   id: string;
 }
 
+interface DeleteCloneTaskPayload {
+  id: string;
+}
+
 function assertNonEmptyString(field: string, value: unknown): string {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new Error(`${field} must be a non-empty string.`);
@@ -59,14 +67,14 @@ function parseCreateVoiceProfilePayload(payload: unknown): CreateVoiceProfilePay
   const language = assertNonEmptyString('language', (payload as { language?: unknown }).language);
   const sampleCountRaw = (payload as { sampleCount?: unknown }).sampleCount;
 
-  if (sampleCountRaw !== undefined && (typeof sampleCountRaw !== 'number' || !Number.isInteger(sampleCountRaw) || sampleCountRaw < 1)) {
-    throw new Error('sampleCount must be a positive integer when provided.');
+  if (sampleCountRaw !== undefined && (typeof sampleCountRaw !== 'number' || !Number.isInteger(sampleCountRaw) || sampleCountRaw < 3 || sampleCountRaw > 10)) {
+    throw new Error('sampleCount must be an integer between 3 and 10 when provided.');
   }
 
   return {
     name,
     language,
-    sampleCount: sampleCountRaw ?? 1
+    sampleCount: sampleCountRaw ?? 3
   };
 }
 
@@ -91,10 +99,22 @@ function parseDeleteVoiceProfilePayload(payload: unknown): DeleteVoiceProfilePay
   };
 }
 
+function parseDeleteCloneTaskPayload(payload: unknown): DeleteCloneTaskPayload {
+  if (typeof payload !== 'object' || payload === null) {
+    throw new Error('DELETE_CLONE_TASK payload must be an object with id.');
+  }
+
+  return {
+    id: assertNonEmptyString('id', (payload as { id?: unknown }).id)
+  };
+}
+
 function normalizeVoiceProfile(candidate: unknown): VoiceProfile | null {
   if (typeof candidate !== 'object' || candidate === null) return null;
 
   const value = candidate as Partial<VoiceProfile>;
+  const validStatus = value.status === 'training' || value.status === 'ready' || value.status === 'failed';
+
   if (
     typeof value.id !== 'string' ||
     typeof value.name !== 'string' ||
@@ -110,7 +130,9 @@ function normalizeVoiceProfile(candidate: unknown): VoiceProfile | null {
     name: value.name,
     language: value.language,
     createdAt: value.createdAt,
-    sampleCount: value.sampleCount
+    sampleCount: value.sampleCount,
+    status: validStatus ? value.status : 'ready',
+    updatedAt: typeof value.updatedAt === 'number' ? value.updatedAt : value.createdAt
   };
 }
 
@@ -152,9 +174,22 @@ function summarizeTasks(tasks: CloneTask[]): { total: number; pending: number; c
   };
 }
 
+function summarizeProfiles(profiles: VoiceProfile[]): { profiles: number; training: number; ready: number; failedProfiles: number } {
+  return {
+    profiles: profiles.length,
+    training: profiles.filter((profile) => profile.status === 'training').length,
+    ready: profiles.filter((profile) => profile.status === 'ready').length,
+    failedProfiles: profiles.filter((profile) => profile.status === 'failed').length
+  };
+}
+
 function shouldFailTask(text: string): boolean {
   const normalized = text.toLowerCase();
   return normalized.includes('[fail]') || normalized.includes(' fail ');
+}
+
+function shouldFailProfile(profile: VoiceProfile): boolean {
+  return profile.name.toLowerCase().includes('[fail]');
 }
 
 function makeOutputPreview(profile: VoiceProfile, task: CloneTask): string {
@@ -179,6 +214,23 @@ function settleTasks(tasks: CloneTask[], now: number): { tasks: CloneTask[]; cha
   });
 
   return { tasks: nextTasks, changed };
+}
+
+function settleProfiles(profiles: VoiceProfile[], now: number): { profiles: VoiceProfile[]; changed: boolean } {
+  let changed = false;
+  const nextProfiles = profiles.map((profile) => {
+    if (profile.status !== 'training') return profile;
+    if (now - profile.createdAt < PROFILE_TRAIN_SETTLE_MS) return profile;
+
+    changed = true;
+    return {
+      ...profile,
+      status: shouldFailProfile(profile) ? 'failed' : 'ready',
+      updatedAt: now
+    };
+  });
+
+  return { profiles: nextProfiles, changed };
 }
 
 async function readProfiles(): Promise<VoiceProfile[]> {
@@ -223,6 +275,15 @@ async function writeTasks(tasks: CloneTask[]): Promise<void> {
   });
 }
 
+async function loadSettledProfiles(): Promise<VoiceProfile[]> {
+  const profiles = await readProfiles();
+  const { profiles: settled, changed } = settleProfiles(profiles, Date.now());
+  if (changed) {
+    await writeProfiles(settled);
+  }
+  return settled;
+}
+
 async function loadSettledTasks(): Promise<CloneTask[]> {
   const tasks = await readTasks();
   const { tasks: settled, changed } = settleTasks(tasks, Date.now());
@@ -252,30 +313,33 @@ export function createVoiceCloningPlugin(): RuntimePlugin {
     },
     async execute(command, payload) {
       if (command === 'GET_STATUS') {
-        const [profiles, tasks] = await Promise.all([readProfiles(), loadSettledTasks()]);
+        const [profiles, tasks] = await Promise.all([loadSettledProfiles(), loadSettledTasks()]);
         return {
           enabled: true,
           health: 'healthy',
-          profiles: profiles.length,
           tasks: tasks.length,
+          ...summarizeProfiles(profiles),
           ...summarizeTasks(tasks)
         };
       }
 
       if (command === 'CREATE_VOICE_PROFILE') {
         const parsed = parseCreateVoiceProfilePayload(payload);
-        const profiles = await readProfiles();
+        const profiles = await loadSettledProfiles();
 
         if (profiles.length >= PROFILE_LIMIT) {
           throw new Error(`Profile limit reached (${PROFILE_LIMIT}). Delete a profile before creating a new one.`);
         }
 
+        const now = Date.now();
         const profile: VoiceProfile = {
           id: generateId('vp'),
           name: parsed.name,
           language: parsed.language,
-          createdAt: Date.now(),
-          sampleCount: parsed.sampleCount
+          createdAt: now,
+          sampleCount: parsed.sampleCount,
+          status: 'training',
+          updatedAt: now
         };
 
         const nextProfiles = [profile, ...profiles].slice(0, PROFILE_LIMIT);
@@ -289,21 +353,26 @@ export function createVoiceCloningPlugin(): RuntimePlugin {
       }
 
       if (command === 'LIST_VOICE_PROFILES') {
-        const profiles = await readProfiles();
+        const profiles = await loadSettledProfiles();
         return {
           profiles,
           total: profiles.length,
-          limit: PROFILE_LIMIT
+          limit: PROFILE_LIMIT,
+          ...summarizeProfiles(profiles)
         };
       }
 
       if (command === 'CLONE_TEXT') {
         const parsed = parseCloneTextPayload(payload);
-        const [profiles, tasks] = await Promise.all([readProfiles(), loadSettledTasks()]);
+        const [profiles, tasks] = await Promise.all([loadSettledProfiles(), loadSettledTasks()]);
 
         const profile = profiles.find((entry) => entry.id === parsed.profileId);
         if (!profile) {
           throw new Error(`Voice profile not found: ${parsed.profileId}`);
+        }
+
+        if (profile.status !== 'ready') {
+          throw new Error(`Voice profile is not ready: ${profile.name} (${profile.status}).`);
         }
 
         if (tasks.length >= TASK_LIMIT) {
@@ -342,9 +411,27 @@ export function createVoiceCloningPlugin(): RuntimePlugin {
         };
       }
 
+      if (command === 'DELETE_CLONE_TASK') {
+        const parsed = parseDeleteCloneTaskPayload(payload);
+        const tasks = await loadSettledTasks();
+
+        const nextTasks = tasks.filter((task) => task.id !== parsed.id);
+        if (nextTasks.length === tasks.length) {
+          throw new Error(`Clone task not found: ${parsed.id}`);
+        }
+
+        await writeTasks(nextTasks);
+
+        return {
+          ok: true,
+          deletedTaskId: parsed.id,
+          ...summarizeTasks(nextTasks)
+        };
+      }
+
       if (command === 'DELETE_VOICE_PROFILE') {
         const parsed = parseDeleteVoiceProfilePayload(payload);
-        const [profiles, tasks] = await Promise.all([readProfiles(), loadSettledTasks()]);
+        const [profiles, tasks] = await Promise.all([loadSettledProfiles(), loadSettledTasks()]);
 
         const nextProfiles = profiles.filter((entry) => entry.id !== parsed.id);
         if (nextProfiles.length === profiles.length) {
@@ -374,10 +461,14 @@ export const __voiceCloningInternals = {
   parseCreateVoiceProfilePayload,
   parseCloneTextPayload,
   parseDeleteVoiceProfilePayload,
+  parseDeleteCloneTaskPayload,
   normalizeVoiceProfile,
   normalizeCloneTask,
+  summarizeProfiles,
   summarizeTasks,
   shouldFailTask,
+  shouldFailProfile,
+  settleProfiles,
   settleTasks,
   makeOutputPreview
 };

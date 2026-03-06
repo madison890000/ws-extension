@@ -11,6 +11,7 @@ import { MultimediaToolsPanel } from './components/MultimediaToolsPanel';
 import { WebhookIntegrationPanel } from './components/WebhookIntegrationPanel';
 import { ScheduledMessagesPanel } from './components/ScheduledMessagesPanel';
 import { PostStatusPanel } from './components/PostStatusPanel';
+import { VoiceCloningPanel } from './components/VoiceCloningPanel';
 
 interface PlatformIndicatorInfo {
   enabled: boolean;
@@ -204,11 +205,13 @@ function PopupApp(): JSX.Element {
       <WebhookIntegrationPanel send={send} />
       <ScheduledMessagesPanel send={send} />
       <PostStatusPanel send={send} />
+      <VoiceCloningPanel send={send} />
     </main>
   );
 }
 
 createRoot(document.getElementById('root')!).render(<PopupApp />);
+
 
 
 
