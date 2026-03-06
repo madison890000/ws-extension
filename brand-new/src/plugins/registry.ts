@@ -3,6 +3,7 @@ import type { RuntimePlugin } from '../shared/types';
 import { createAnalyticsDashboardPlugin } from './analyticsDashboard';
 import { createAutomationRulesPlugin } from './automationRules';
 import { createContactExportPlugin } from './contactExport';
+import { createExtensionOptionsPlugin } from './extensionOptions';
 import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
 import { createGroupManagementToolsPlugin } from './groupManagementTools';
 import { createGroupSingleLinkPlugin } from './groupSingleLink';
@@ -15,7 +16,6 @@ import { createWebhookIntegrationPlugin } from './webhookIntegration';
 
 const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
-    ['extension-options', 'Extension Options', 'settings'],
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['backup-restore-manager', 'Backup Restore Manager', 'data'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
@@ -62,6 +62,7 @@ export function createPluginRegistry(
     createAnalyticsDashboardPlugin(getPlugins),
     createAutomationRulesPlugin(),
     createContactExportPlugin(),
+    createExtensionOptionsPlugin(),
     createGroupManagementToolsPlugin(),
     createGroupSingleLinkPlugin(),
     createWebhookIntegrationPlugin(),
