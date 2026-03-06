@@ -1,14 +1,15 @@
 import type { RuntimeBootstrapController } from '../background/bootstrapController';
 import type { RuntimePlugin } from '../shared/types';
+import { createAutomationRulesPlugin } from './automationRules';
+import { createContactExportPlugin } from './contactExport';
 import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
 import { createMenuUxShellPlugin } from './menuUxShell';
+import { createMessageBroadcastPlugin } from './messageBroadcast';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
-import { createMessageBroadcastPlugin } from './messageBroadcast';
-import { createAutomationRulesPlugin } from './automationRules';
 
-const STUB_FEATURES = [  ['proxy-network', 'Proxy Network', 'network'],
-  ['contact-export', 'Contact Export', 'contacts'],
+const STUB_FEATURES = [
+  ['proxy-network', 'Proxy Network', 'network'],
   ['group-management-tools', 'Group Management Tools', 'groups'],
   ['group-single-link', 'Group Single Link', 'groups'],
   ['analytics-dashboard', 'Analytics Dashboard', 'analytics'],
@@ -56,6 +57,7 @@ export function createPluginRegistry(controller: RuntimeBootstrapController): Ru
     createCoreBootstrapRuntimePlugin(controller),
     createMenuUxShellPlugin(),
     createAutomationRulesPlugin(),
+    createContactExportPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createPlatformIndicatorPlugin(),

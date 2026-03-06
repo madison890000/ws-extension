@@ -1,4 +1,4 @@
-﻿export type PluginHealth = 'healthy' | 'degraded' | 'stopped';
+export type PluginHealth = 'healthy' | 'degraded' | 'stopped';
 
 export interface PluginMeta {
   id: string;

@@ -60,6 +60,18 @@ interface AutomationRulesStatus {
   lastUpdatedAt: number | null;
 }
 
+interface ContactExportSummary {
+  count: number;
+  format: 'csv';
+  exportedAt: number;
+}
+
+interface ContactExportStatus {
+  enabled: boolean;
+  health: string;
+  lastSummary: ContactExportSummary | null;
+}
+
 export type InjectState = 'attached' | 'recovered';
 
 interface RuntimeMonitorAppProps {
@@ -105,10 +117,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [menuUxStatus, setMenuUxStatus] = useState<MenuUxShellStatus | null>(null);
   const [messageBroadcastStatus, setMessageBroadcastStatus] = useState<MessageBroadcastStatus | null>(null);
   const [automationRulesStatus, setAutomationRulesStatus] = useState<AutomationRulesStatus | null>(null);
+  const [contactExportStatus, setContactExportStatus] = useState<ContactExportStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -139,6 +152,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'automation-rules',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'contact-export',
           command: 'GET_STATUS'
         })
       ]);
@@ -188,6 +206,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (automationStatus.ok && automationStatus.type === 'PLUGIN_RESULT') {
         setAutomationRulesStatus(automationStatus.result as AutomationRulesStatus);
+      }
+
+      if (contactExport.ok && contactExport.type === 'PLUGIN_RESULT') {
+        setContactExportStatus(contactExport.result as ContactExportStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -277,8 +299,6 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
       </div>
 
-
-
       <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-automation-rules-inline">
         <div style={{ fontWeight: 600, fontSize: 12 }}>Automation rules</div>
         <div style={{ fontSize: 11 }}>
@@ -288,6 +308,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last updated: {formatTime(automationRulesStatus?.lastUpdatedAt ?? null)}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-contact-export-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Contact export</div>
+        <div style={{ fontSize: 11 }}>
+          Export count: {contactExportStatus?.lastSummary?.count ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          Last export: {formatTime(contactExportStatus?.lastSummary?.exportedAt ?? null)}
         </div>
       </div>
 
