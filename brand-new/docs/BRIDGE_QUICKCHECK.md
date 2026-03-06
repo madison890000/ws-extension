@@ -14,6 +14,7 @@ It also detects and reports `Extension context invalidated.` with a direct recov
 ## Files
 - Browser snippet: `scripts/bridge-quickcheck.page.js`
 - Local guard script: `scripts/check-bridge-quick.mjs`
+- Latest artifact (auto-generated): `docs/artifacts/bridge-quickcheck-latest.json`
 
 ## npm command
 ```bash
@@ -22,8 +23,27 @@ npm run check:bridge-quick
 
 Expected output:
 - `PASS check:bridge-quick: ...`
+- `Artifact written: docs/artifacts/bridge-quickcheck-latest.json`
 
 This command validates the quickcheck script is present, UTF-8 without BOM, and includes required bridge checks.
+It also rewrites the latest quickcheck artifact JSON on every run.
+
+## Artifact format (delivery evidence)
+`docs/artifacts/bridge-quickcheck-latest.json` includes at least:
+- `timestamp`
+- `overallStatus`
+- `checks` (`PING` / `SNAPSHOT` / `PLATFORM`)
+- `failureReasons`
+
+Quick read examples:
+
+```bash
+cat docs/artifacts/bridge-quickcheck-latest.json
+```
+
+```bash
+node -e "const r=require('./docs/artifacts/bridge-quickcheck-latest.json'); console.log(r.overallStatus, r.failureReasons)"
+```
 
 ## Run on page (logged-in WhatsApp)
 1. Open DevTools Console on `https://web.whatsapp.com/`.
