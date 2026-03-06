@@ -72,6 +72,12 @@ interface ContactExportStatus {
   lastSummary: ContactExportSummary | null;
 }
 
+interface GroupManagementStatus {
+  groups: number;
+  members: number;
+  lastUpdatedAt: number | null;
+}
+
 export type InjectState = 'attached' | 'recovered';
 
 interface RuntimeMonitorAppProps {
@@ -118,10 +124,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [messageBroadcastStatus, setMessageBroadcastStatus] = useState<MessageBroadcastStatus | null>(null);
   const [automationRulesStatus, setAutomationRulesStatus] = useState<AutomationRulesStatus | null>(null);
   const [contactExportStatus, setContactExportStatus] = useState<ContactExportStatus | null>(null);
+  const [groupManagementStatus, setGroupManagementStatus] = useState<GroupManagementStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -157,6 +164,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'contact-export',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'group-management-tools',
           command: 'GET_STATUS'
         })
       ]);
@@ -210,6 +222,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (contactExport.ok && contactExport.type === 'PLUGIN_RESULT') {
         setContactExportStatus(contactExport.result as ContactExportStatus);
+      }
+
+      if (groupManagement.ok && groupManagement.type === 'PLUGIN_RESULT') {
+        setGroupManagementStatus(groupManagement.result as GroupManagementStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -308,6 +324,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last updated: {formatTime(automationRulesStatus?.lastUpdatedAt ?? null)}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-group-management-tools-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Group management tools</div>
+        <div style={{ fontSize: 11 }}>
+          Groups: {groupManagementStatus?.groups ?? 0} | Members: {groupManagementStatus?.members ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          Last updated: {formatTime(groupManagementStatus?.lastUpdatedAt ?? null)}
         </div>
       </div>
 
