@@ -54,6 +54,15 @@ interface MessageBroadcastStatus {
   lastSummary: MessageBroadcastSummary | null;
 }
 
+interface MessageTranslatorStatus {
+  enabled: boolean;
+  health: string;
+  total: number;
+  success: number;
+  failed: number;
+  lastTargetLang: string | null;
+}
+
 interface AutomationRulesStatus {
   total: number;
   enabled: number;
@@ -225,6 +234,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [coreStatus, setCoreStatus] = useState<CoreBootstrapStatus | null>(null);
   const [menuUxStatus, setMenuUxStatus] = useState<MenuUxShellStatus | null>(null);
   const [messageBroadcastStatus, setMessageBroadcastStatus] = useState<MessageBroadcastStatus | null>(null);
+  const [messageTranslatorStatus, setMessageTranslatorStatus] = useState<MessageTranslatorStatus | null>(null);
   const [automationRulesStatus, setAutomationRulesStatus] = useState<AutomationRulesStatus | null>(null);
   const [contactExportStatus, setContactExportStatus] = useState<ContactExportStatus | null>(null);
   const [groupManagementStatus, setGroupManagementStatus] = useState<GroupManagementStatus | null>(null);
@@ -242,7 +252,7 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, messageTranslator, automationStatus, contactExport, groupManagement, groupCommands, groupSingleLink, groupClone, analyticsDashboard, multimediaTools, webhookIntegration, extensionOptionsResponse, backupRestoreResponse, scheduledMessagesResponse, stickerMakerResponse, voiceCloningResponse] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -268,6 +278,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'message-broadcast',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'message-translator',
           command: 'GET_STATUS'
         }),
         send<RuntimeResponse>({
@@ -383,6 +398,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (broadcastStatus.ok && broadcastStatus.type === 'PLUGIN_RESULT') {
         setMessageBroadcastStatus(broadcastStatus.result as MessageBroadcastStatus);
+      }
+
+      if (messageTranslator.ok && messageTranslator.type === 'PLUGIN_RESULT') {
+        setMessageTranslatorStatus(messageTranslator.result as MessageTranslatorStatus);
       }
 
       if (automationStatus.ok && automationStatus.type === 'PLUGIN_RESULT') {
@@ -526,6 +545,16 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Last run: {formatTime(messageBroadcastStatus?.lastSummary?.finishedAt ?? null)}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-message-translator-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Message translator</div>
+        <div style={{ fontSize: 11 }}>
+          total={messageTranslatorStatus?.total ?? 0} | success={messageTranslatorStatus?.success ?? 0} | failed={messageTranslatorStatus?.failed ?? 0}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          lastTargetLang={messageTranslatorStatus?.lastTargetLang ?? 'n/a'}
         </div>
       </div>
 

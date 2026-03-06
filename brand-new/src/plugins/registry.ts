@@ -12,6 +12,7 @@ import { createGroupClonePlugin } from './groupClone';
 import { createGroupSingleLinkPlugin } from './groupSingleLink';
 import { createMenuUxShellPlugin } from './menuUxShell';
 import { createMessageBroadcastPlugin } from './messageBroadcast';
+import { createMessageTranslatorPlugin } from './messageTranslator';
 import { createMultimediaToolsPlugin } from './multimediaTools';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
@@ -25,7 +26,6 @@ const STUB_FEATURES = [
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
-  ['message-translator', 'Message Translator', 'ai'],
   ['auto-update', 'Auto Update', 'core'],
   ['post-status', 'Post Status', 'status'],
   ['send-to-non-contact', 'Send to Non Contact', 'messaging'],
@@ -74,6 +74,7 @@ export function createPluginRegistry(
     createStickerMakerPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
+    createMessageTranslatorPlugin(),
     createMultimediaToolsPlugin(),
     createPlatformIndicatorPlugin(),
     createNumberCheckerPlugin()
@@ -83,4 +84,5 @@ export function createPluginRegistry(
 export function getPlugin(plugins: RuntimePlugin[], pluginId: string): RuntimePlugin | undefined {
   return plugins.find((plugin) => plugin.meta.id === pluginId);
 }
+
 
