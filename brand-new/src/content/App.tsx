@@ -103,6 +103,15 @@ interface AnalyticsDashboardStatus {
   summary: AnalyticsDashboardSummary;
 }
 
+interface MultimediaToolsStatus {
+  enabled: boolean;
+  health: string;
+  total: number;
+  pending: number;
+  completed: number;
+  failed: number;
+}
+
 export type InjectState = 'attached' | 'recovered';
 
 interface RuntimeMonitorAppProps {
@@ -151,10 +160,12 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [contactExportStatus, setContactExportStatus] = useState<ContactExportStatus | null>(null);
   const [groupManagementStatus, setGroupManagementStatus] = useState<GroupManagementStatus | null>(null);
   const [groupSingleLinkStatus, setGroupSingleLinkStatus] = useState<GroupSingleLinkStatus | null>(null);
+  const [analyticsDashboardStatus, setAnalyticsDashboardStatus] = useState<AnalyticsDashboardStatus | null>(null);
+  const [multimediaToolsStatus, setMultimediaToolsStatus] = useState<MultimediaToolsStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus, automationStatus, contactExport, groupManagement, groupSingleLink, analyticsDashboard, multimediaTools] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -205,6 +216,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'analytics-dashboard',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'multimedia-tools',
           command: 'GET_STATUS'
         })
       ]);
@@ -270,6 +286,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (analyticsDashboard.ok && analyticsDashboard.type === 'PLUGIN_RESULT') {
         setAnalyticsDashboardStatus(analyticsDashboard.result as AnalyticsDashboardStatus);
+      }
+
+      if (multimediaTools.ok && multimediaTools.type === 'PLUGIN_RESULT') {
+        setMultimediaToolsStatus(multimediaTools.result as MultimediaToolsStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -398,6 +418,13 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         </div>
         <div style={{ fontSize: 11 }}>
           Generated: {formatTime(analyticsDashboardStatus?.summary.generatedAt ?? null)}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-multimedia-tools-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Multimedia tools</div>
+        <div style={{ fontSize: 11 }}>
+          total={multimediaToolsStatus?.total ?? 0} | pending={multimediaToolsStatus?.pending ?? 0} | completed={multimediaToolsStatus?.completed ?? 0} | failed={multimediaToolsStatus?.failed ?? 0}
         </div>
       </div>
 

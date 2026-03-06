@@ -8,12 +8,12 @@ import { createGroupManagementToolsPlugin } from './groupManagementTools';
 import { createGroupSingleLinkPlugin } from './groupSingleLink';
 import { createMenuUxShellPlugin } from './menuUxShell';
 import { createMessageBroadcastPlugin } from './messageBroadcast';
+import { createMultimediaToolsPlugin } from './multimediaTools';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
 
 const STUB_FEATURES = [
   ['proxy-network', 'Proxy Network', 'network'],
-  ['multimedia-tools', 'Multimedia Tools', 'media'],
   ['webhook-integration', 'Webhook Integration', 'integration'],
   ['extension-options', 'Extension Options', 'settings'],
   ['privacy-manager', 'Privacy Manager', 'privacy'],
@@ -66,6 +66,7 @@ export function createPluginRegistry(
     createGroupSingleLinkPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
+    createMultimediaToolsPlugin(),
     createPlatformIndicatorPlugin(),
     createNumberCheckerPlugin()
   ];
