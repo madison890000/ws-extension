@@ -78,3 +78,20 @@ Suggested CI usage: parse line 1 as JSON, then consume `overallStatus`, `exitCod
 - Historical `bridge-quickcheck-latest.json` status is still recorded in artifacts/notes, but does not block `overallStatus`.
 
 Recommended release gate: only proceed when `overallStatus` is `PASS`, and pick mode according to your release policy.
+## GitHub Actions CI
+
+Release readiness is automated in `.github/workflows/release-readiness.yml`.
+
+Triggers:
+
+- `pull_request`
+- `push` to `main`
+
+CI steps:
+
+1. `npm ci`
+2. `npm run check:release-readiness`
+3. `npm run check:release-readiness:strict`
+4. Upload `docs/artifacts/release-readiness-latest.json` as artifact `release-readiness-latest`
+
+This makes every PR and mainline push publish the latest release-readiness report for traceability.

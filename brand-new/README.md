@@ -33,6 +33,18 @@
 
 Strict mode can also be enabled via env var: `RELEASE_READINESS_STRICT_CURRENT_RUN=1 npm run check:release-readiness`.
 
+## CI release readiness workflow
+- Workflow file: `.github/workflows/release-readiness.yml`
+- Trigger conditions:
+  - Pull requests (all branches)
+  - Push to `main`
+- CI runs both checks after dependency installation:
+  - `npm run check:release-readiness`
+  - `npm run check:release-readiness:strict`
+- CI artifact upload:
+  - Artifact name: `release-readiness-latest`
+  - Artifact source: `docs/artifacts/release-readiness-latest.json`
+
 ## CI-friendly release-readiness output
 - First stdout line is a single-line JSON summary (machine-readable).
 - Exit codes:
