@@ -39,6 +39,21 @@ interface MenuUxShellStatus {
   health: string;
 }
 
+interface MessageBroadcastSummary {
+  total: number;
+  sent: number;
+  failed: number;
+  dryRun: boolean;
+  startedAt: number;
+  finishedAt: number;
+}
+
+interface MessageBroadcastStatus {
+  enabled: boolean;
+  health: string;
+  lastSummary: MessageBroadcastSummary | null;
+}
+
 export type InjectState = 'attached' | 'recovered';
 
 interface RuntimeMonitorAppProps {
@@ -82,10 +97,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
   const [numberError, setNumberError] = useState<string | null>(null);
   const [coreStatus, setCoreStatus] = useState<CoreBootstrapStatus | null>(null);
   const [menuUxStatus, setMenuUxStatus] = useState<MenuUxShellStatus | null>(null);
+  const [messageBroadcastStatus, setMessageBroadcastStatus] = useState<MessageBroadcastStatus | null>(null);
 
   const refresh = async (): Promise<void> => {
     try {
-      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus] = await Promise.all([
+      const [snapshot, pong, platformInfo, numberStatus, coreBootstrapStatus, menuStatus, broadcastStatus] = await Promise.all([
         send<RuntimeResponse>({ type: 'GET_RUNTIME_SNAPSHOT' }),
         send<RuntimeResponse>({ type: 'PING', sentAt: Date.now() }),
         send<RuntimeResponse>({
@@ -106,6 +122,11 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         send<RuntimeResponse>({
           type: 'RUN_PLUGIN_COMMAND',
           pluginId: 'menu-ux-shell',
+          command: 'GET_STATUS'
+        }),
+        send<RuntimeResponse>({
+          type: 'RUN_PLUGIN_COMMAND',
+          pluginId: 'message-broadcast',
           command: 'GET_STATUS'
         })
       ]);
@@ -147,6 +168,10 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
 
       if (menuStatus.ok && menuStatus.type === 'PLUGIN_RESULT') {
         setMenuUxStatus(menuStatus.result as MenuUxShellStatus);
+      }
+
+      if (broadcastStatus.ok && broadcastStatus.type === 'PLUGIN_RESULT') {
+        setMessageBroadcastStatus(broadcastStatus.result as MessageBroadcastStatus);
       }
     } catch (error) {
       if (isExtensionContextInvalidatedError(error)) {
@@ -222,6 +247,18 @@ export function RuntimeMonitorApp({ injectState }: RuntimeMonitorAppProps): JSX.
         <div style={{ fontSize: 11 }}>Uptime: {coreStatus ? `${Math.floor(coreStatus.uptimeMs / 1000)}s` : 'n/a'}</div>
         <div style={{ fontSize: 11 }}>Bootstrap count: {coreStatus?.bootstrapCount ?? 'n/a'}</div>
         <div style={{ fontSize: 11 }}>Last bootstrap: {formatTime(coreStatus?.lastBootstrapAt ?? null)}</div>
+      </div>
+
+      <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-message-broadcast-inline">
+        <div style={{ fontWeight: 600, fontSize: 12 }}>Message broadcast</div>
+        <div style={{ fontSize: 11 }}>
+          {messageBroadcastStatus?.lastSummary
+            ? `total=${messageBroadcastStatus.lastSummary.total} | sent=${messageBroadcastStatus.lastSummary.sent} | failed=${messageBroadcastStatus.lastSummary.failed} | dryRun=${messageBroadcastStatus.lastSummary.dryRun ? 'yes' : 'no'}`
+            : 'No broadcast run yet'}
+        </div>
+        <div style={{ fontSize: 11 }}>
+          Last run: {formatTime(messageBroadcastStatus?.lastSummary?.finishedAt ?? null)}
+        </div>
       </div>
 
       <div style={{ marginBottom: 8, padding: 8, border: '1px solid #ddd', borderRadius: 6 }} data-testid="ws-number-checker-inline">

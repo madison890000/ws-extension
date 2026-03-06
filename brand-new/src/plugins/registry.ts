@@ -4,9 +4,9 @@ import { createCoreBootstrapRuntimePlugin } from './coreBootstrapRuntime';
 import { createMenuUxShellPlugin } from './menuUxShell';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
+import { createMessageBroadcastPlugin } from './messageBroadcast';
 
 const STUB_FEATURES = [
-  ['message-broadcast', 'Message Broadcast', 'messaging'],
   ['automation-rules', 'Automation Rules', 'automation'],
   ['proxy-network', 'Proxy Network', 'network'],
   ['contact-export', 'Contact Export', 'contacts'],
@@ -57,6 +57,7 @@ export function createPluginRegistry(controller: RuntimeBootstrapController): Ru
     createCoreBootstrapRuntimePlugin(controller),
     createMenuUxShellPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
+    createMessageBroadcastPlugin(),
     createPlatformIndicatorPlugin(),
     createNumberCheckerPlugin()
   ];
