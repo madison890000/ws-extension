@@ -18,6 +18,7 @@ import { createMultimediaToolsPlugin } from './multimediaTools';
 import { createNumberCheckerPlugin } from './numberChecker';
 import { createPlatformIndicatorPlugin } from './platformIndicator';
 import { createPostStatusPlugin } from './postStatus';
+import { createSendToNonContactPlugin } from './sendToNonContact';
 import { createScheduledMessagesPlugin } from './scheduledMessages';
 import { createStickerMakerPlugin } from './stickerMaker';
 import { createWebhookIntegrationPlugin } from './webhookIntegration';
@@ -28,7 +29,6 @@ const STUB_FEATURES = [
   ['privacy-manager', 'Privacy Manager', 'privacy'],
   ['chatbot-flow-builder', 'Chatbot Flow Builder', 'automation'],
   ['ai-assistant', 'AI Assistant', 'ai'],
-  ['send-to-non-contact', 'Send to Non Contact', 'messaging'],
   ['private-message', 'Private Message', 'messaging'],
   ['sync-manager', 'Sync Manager', 'sync']
 ] as const;
@@ -74,6 +74,7 @@ export function createPluginRegistry(
     createPostStatusPlugin(),
     createVoiceCloningPlugin(),
     createStickerMakerPlugin(),
+    createSendToNonContactPlugin(),
     ...STUB_FEATURES.map(([id, title, category]) => createStubPlugin(id, title, category)),
     createMessageBroadcastPlugin(),
     createMessageTranslatorPlugin(),
