@@ -1,6 +1,18 @@
 import type { RuntimePlugin } from '../shared/types';
 
 const STORAGE_KEY_RULES = 'plugin:automation-rules:rules';
+const STORAGE_KEY_RUN_LOGS = 'plugin:automation-rules:run-logs';
+const STORAGE_KEY_STATS = 'plugin:automation-rules:stats';
+const MAX_RUN_LOGS = 100;
+
+type AutomationRunStatus = 'matched' | 'executed' | 'failed';
+
+interface AutomationRuleStats {
+  matched: number;
+  executed: number;
+  failed: number;
+  lastRunAt: number | null;
+}
 
 export interface AutomationRule {
   id: string;
@@ -10,6 +22,17 @@ export interface AutomationRule {
   action: string;
   createdAt: number;
   updatedAt: number;
+}
+
+interface RuleRunLog {
+  id: string;
+  ruleId: string;
+  ruleName: string;
+  triggerText: string;
+  actionText: string;
+  message: string;
+  status: AutomationRunStatus;
+  executedAt: number;
 }
 
 interface UpsertRulePayload {
@@ -31,6 +54,12 @@ interface ToggleRulePayload {
   enabled?: boolean;
 }
 
+interface TriggerRulePayload {
+  id: string;
+  message?: unknown;
+  forceFail?: unknown;
+}
+
 function assertNonEmptyString(field: string, value: unknown): string {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new Error(`${field} must be a non-empty string.`);
@@ -40,8 +69,8 @@ function assertNonEmptyString(field: string, value: unknown): string {
 
 function assertValidRuleText(field: string, value: unknown): string {
   const text = assertNonEmptyString(field, value);
-  if (!/^[a-zA-Z0-9._:-]+$/.test(text)) {
-    throw new Error(`${field} contains invalid characters. Allowed: letters, numbers, dot, underscore, colon, hyphen.`);
+  if (!/^[a-zA-Z0-9._:\-\s]+$/.test(text)) {
+    throw new Error(`${field} contains invalid characters. Allowed: letters, numbers, spaces, dot, underscore, colon, hyphen.`);
   }
   return text;
 }
@@ -81,6 +110,26 @@ function parseTogglePayload(payload: unknown): ToggleRulePayload {
   return { id, enabled };
 }
 
+function parseTriggerRulePayload(payload: unknown): TriggerRulePayload {
+  if (typeof payload !== 'object' || payload === null || !('id' in payload)) {
+    throw new Error('TRIGGER_RULE payload must be an object with string `id`.');
+  }
+
+  const id = assertNonEmptyString('id', (payload as { id: unknown }).id);
+  const message = (payload as { message?: unknown }).message;
+  const forceFail = (payload as { forceFail?: unknown }).forceFail;
+
+  if (message !== undefined && typeof message !== 'string') {
+    throw new Error('TRIGGER_RULE payload `message` must be string when provided.');
+  }
+
+  if (forceFail !== undefined && typeof forceFail !== 'boolean') {
+    throw new Error('TRIGGER_RULE payload `forceFail` must be boolean when provided.');
+  }
+
+  return { id, message, forceFail };
+}
+
 function normalizeRule(candidate: unknown): AutomationRule | null {
   if (typeof candidate !== 'object' || candidate === null) return null;
 
@@ -108,6 +157,67 @@ function normalizeRule(candidate: unknown): AutomationRule | null {
   };
 }
 
+function normalizeRunLog(candidate: unknown): RuleRunLog | null {
+  if (typeof candidate !== 'object' || candidate === null) return null;
+  const value = candidate as Partial<RuleRunLog>;
+  if (
+    typeof value.id !== 'string' ||
+    typeof value.ruleId !== 'string' ||
+    typeof value.ruleName !== 'string' ||
+    typeof value.triggerText !== 'string' ||
+    typeof value.actionText !== 'string' ||
+    typeof value.message !== 'string' ||
+    typeof value.status !== 'string' ||
+    typeof value.executedAt !== 'number'
+  ) {
+    return null;
+  }
+
+  if (value.status !== 'matched' && value.status !== 'executed' && value.status !== 'failed') {
+    return null;
+  }
+
+  return {
+    id: value.id,
+    ruleId: value.ruleId,
+    ruleName: value.ruleName,
+    triggerText: value.triggerText,
+    actionText: value.actionText,
+    message: value.message,
+    status: value.status,
+    executedAt: value.executedAt
+  };
+}
+
+function normalizeStatsEntry(candidate: unknown): AutomationRuleStats | null {
+  if (typeof candidate !== 'object' || candidate === null) return null;
+  const value = candidate as Partial<AutomationRuleStats>;
+  if (
+    typeof value.matched !== 'number' ||
+    typeof value.executed !== 'number' ||
+    typeof value.failed !== 'number' ||
+    (value.lastRunAt !== null && typeof value.lastRunAt !== 'number')
+  ) {
+    return null;
+  }
+
+  return {
+    matched: value.matched,
+    executed: value.executed,
+    failed: value.failed,
+    lastRunAt: value.lastRunAt
+  };
+}
+
+function emptyStats(): AutomationRuleStats {
+  return {
+    matched: 0,
+    executed: 0,
+    failed: 0,
+    lastRunAt: null
+  };
+}
+
 async function readRules(): Promise<AutomationRule[]> {
   const stored = await chrome.storage.local.get(STORAGE_KEY_RULES);
   const value = stored[STORAGE_KEY_RULES];
@@ -124,8 +234,51 @@ async function writeRules(rules: AutomationRule[]): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEY_RULES]: rules });
 }
 
+async function readRunLogs(): Promise<RuleRunLog[]> {
+  const stored = await chrome.storage.local.get(STORAGE_KEY_RUN_LOGS);
+  const value = stored[STORAGE_KEY_RUN_LOGS];
+
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .map((entry) => normalizeRunLog(entry))
+    .filter((entry): entry is RuleRunLog => entry !== null)
+    .sort((a, b) => b.executedAt - a.executedAt)
+    .slice(0, MAX_RUN_LOGS);
+}
+
+async function writeRunLogs(logs: RuleRunLog[]): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEY_RUN_LOGS]: logs.slice(0, MAX_RUN_LOGS) });
+}
+
+async function readStatsMap(): Promise<Record<string, AutomationRuleStats>> {
+  const stored = await chrome.storage.local.get(STORAGE_KEY_STATS);
+  const value = stored[STORAGE_KEY_STATS];
+  if (typeof value !== 'object' || value === null) {
+    return {};
+  }
+
+  const map: Record<string, AutomationRuleStats> = {};
+  for (const [ruleId, entry] of Object.entries(value as Record<string, unknown>)) {
+    const normalized = normalizeStatsEntry(entry);
+    if (normalized) {
+      map[ruleId] = normalized;
+    }
+  }
+
+  return map;
+}
+
+async function writeStatsMap(statsMap: Record<string, AutomationRuleStats>): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEY_STATS]: statsMap });
+}
+
 function generateRuleId(): string {
   return `rule_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function generateRunId(): string {
+  return `run_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function buildStatus(rules: AutomationRule[]): { total: number; enabled: number; lastUpdatedAt: number | null } {
@@ -133,6 +286,83 @@ function buildStatus(rules: AutomationRule[]): { total: number; enabled: number;
   const enabled = rules.filter((rule) => rule.enabled).length;
   const lastUpdatedAt = total === 0 ? null : Math.max(...rules.map((rule) => rule.updatedAt));
   return { total, enabled, lastUpdatedAt };
+}
+
+function aggregateStats(statsMap: Record<string, AutomationRuleStats>): AutomationRuleStats {
+  return Object.values(statsMap).reduce(
+    (acc, item) => ({
+      matched: acc.matched + item.matched,
+      executed: acc.executed + item.executed,
+      failed: acc.failed + item.failed,
+      lastRunAt: [acc.lastRunAt, item.lastRunAt].filter((value): value is number => typeof value === 'number').sort((a, b) => b - a)[0] ?? null
+    }),
+    emptyStats()
+  );
+}
+
+async function composeResult(rules: AutomationRule[]) {
+  const [runLogs, statsMap] = await Promise.all([readRunLogs(), readStatsMap()]);
+
+  const rulesWithStats = rules.map((rule) => ({
+    ...rule,
+    stats: statsMap[rule.id] ?? emptyStats()
+  }));
+
+  return {
+    rules: rulesWithStats,
+    runLogs,
+    stats: aggregateStats(statsMap),
+    ...buildStatus(rules)
+  };
+}
+
+async function runRule(rules: AutomationRule[], payload: TriggerRulePayload) {
+  const rule = rules.find((entry) => entry.id === payload.id);
+  if (!rule) {
+    throw new Error(`Rule not found: ${payload.id}`);
+  }
+
+  if (!rule.enabled) {
+    throw new Error(`Rule is disabled: ${payload.id}`);
+  }
+
+  const runMessage = typeof payload.message === 'string' && payload.message.trim().length > 0
+    ? payload.message.trim()
+    : `Incoming message contains trigger: ${rule.trigger}`;
+
+  const shouldFail = payload.forceFail ?? (rule.action.toLowerCase().includes('fail') || runMessage.toLowerCase().includes('fail')); 
+  const status: AutomationRunStatus = shouldFail ? 'failed' : 'executed';
+  const executedAt = Date.now();
+
+  const logEntry: RuleRunLog = {
+    id: generateRunId(),
+    ruleId: rule.id,
+    ruleName: rule.name,
+    triggerText: rule.trigger,
+    actionText: rule.action,
+    message: runMessage,
+    status,
+    executedAt
+  };
+
+  const [runLogs, statsMap] = await Promise.all([readRunLogs(), readStatsMap()]);
+  const nextLogs = [logEntry, ...runLogs].slice(0, MAX_RUN_LOGS);
+
+  const currentStats = statsMap[rule.id] ?? emptyStats();
+  statsMap[rule.id] = {
+    matched: currentStats.matched + 1,
+    executed: currentStats.executed + (status === 'executed' ? 1 : 0),
+    failed: currentStats.failed + (status === 'failed' ? 1 : 0),
+    lastRunAt: executedAt
+  };
+
+  await Promise.all([writeRunLogs(nextLogs), writeStatsMap(statsMap)]);
+
+  return {
+    ok: true,
+    run: logEntry,
+    ...(await composeResult(rules))
+  };
 }
 
 export function createAutomationRulesPlugin(): RuntimePlugin {
@@ -154,15 +384,12 @@ export function createAutomationRulesPlugin(): RuntimePlugin {
     async execute(command, payload) {
       if (command === 'GET_STATUS') {
         const rules = await readRules();
-        return buildStatus(rules);
+        return composeResult(rules);
       }
 
       if (command === 'LIST_RULES') {
         const rules = await readRules();
-        return {
-          rules,
-          ...buildStatus(rules)
-        };
+        return composeResult(rules);
       }
 
       if (command === 'UPSERT_RULE') {
@@ -212,7 +439,7 @@ export function createAutomationRulesPlugin(): RuntimePlugin {
         return {
           ok: true,
           rule: savedRule,
-          ...buildStatus(sortedRules)
+          ...(await composeResult(sortedRules))
         };
       }
 
@@ -225,11 +452,15 @@ export function createAutomationRulesPlugin(): RuntimePlugin {
           throw new Error(`Rule not found: ${parsed.id}`);
         }
 
-        await writeRules(nextRules);
+        const [statsMap] = await Promise.all([readStatsMap()]);
+        delete statsMap[parsed.id];
+
+        await Promise.all([writeRules(nextRules), writeStatsMap(statsMap)]);
+
         return {
           ok: true,
           deletedId: parsed.id,
-          ...buildStatus(nextRules)
+          ...(await composeResult(nextRules))
         };
       }
 
@@ -257,7 +488,22 @@ export function createAutomationRulesPlugin(): RuntimePlugin {
         return {
           ok: true,
           rule: updatedRule,
-          ...buildStatus(sortedRules)
+          ...(await composeResult(sortedRules))
+        };
+      }
+
+      if (command === 'TRIGGER_RULE') {
+        const rules = await readRules();
+        const parsed = parseTriggerRulePayload(payload);
+        return runRule(rules, parsed);
+      }
+
+      if (command === 'CLEAR_RUN_LOGS') {
+        await writeRunLogs([]);
+        const rules = await readRules();
+        return {
+          ok: true,
+          ...(await composeResult(rules))
         };
       }
 
@@ -274,6 +520,11 @@ export const __automationRulesInternals = {
   parseUpsertPayload,
   parseDeletePayload,
   parseTogglePayload,
+  parseTriggerRulePayload,
   normalizeRule,
-  buildStatus
+  normalizeRunLog,
+  normalizeStatsEntry,
+  buildStatus,
+  aggregateStats,
+  emptyStats
 };

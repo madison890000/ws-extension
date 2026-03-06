@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import type { RuntimeRequest, RuntimeResponse } from '../../shared/types';
+import { FeaturePanel } from './FeaturePanel';
 
 interface MessageBroadcastSummary {
   total: number;
@@ -165,10 +166,11 @@ export function MessageBroadcastPanel({ send }: MessageBroadcastPanelProps): JSX
   const failedCount = status?.lastSummary?.failed ?? 0;
 
   return (
-    <section style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12, marginTop: 12 }} data-testid="ws-message-broadcast-panel">
-      <div style={{ fontWeight: 700 }}>Message Broadcast</div>
-      <div style={{ fontSize: 11, opacity: 0.8, marginBottom: 8 }}>Legacy-aligned flow: recipients 鈫?template 鈫?attachments 鈫?queue 鈫?retry/export</div>
-
+    <FeaturePanel
+      title="Message Broadcast"
+      subtitle="Legacy-aligned flow: recipients -> template -> attachments -> queue -> retry/export"
+      testId="ws-message-broadcast-panel"
+    >
       <label style={{ fontSize: 12, fontWeight: 600 }}>Recipients (manual)</label>
       <textarea
         value={recipientInput}
@@ -227,6 +229,6 @@ export function MessageBroadcastPanel({ send }: MessageBroadcastPanelProps): JSX
       </div>
 
       {error ? <div style={{ color: '#b00020', marginTop: 8, fontSize: 11 }}>{error}</div> : null}
-    </section>
+    </FeaturePanel>
   );
 }

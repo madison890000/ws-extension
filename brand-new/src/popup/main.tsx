@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { RuntimeDiagnostics, RuntimeRequest, RuntimeResponse } from '../shared/types';
 import { MessageBroadcastPanel } from './components/MessageBroadcastPanel';
+import { AutomationRulesPanel } from './components/AutomationRulesPanel';
 
 interface PlatformIndicatorInfo {
   enabled: boolean;
@@ -186,6 +187,7 @@ function PopupApp(): JSX.Element {
       <button onClick={() => void refresh()} style={{ marginTop: 10, marginLeft: 8 }}>Refresh diagnostics</button>
 
       <MessageBroadcastPanel send={send} />
+      <AutomationRulesPanel send={send} />
     </main>
   );
 }
